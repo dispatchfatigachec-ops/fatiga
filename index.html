@@ -478,6 +478,7 @@ table.t tbody tr:last-child td{border-bottom:none}
 .sh-head.c .logo{background:#fff;border:0;border-radius:10px;padding:8px 12px;flex:none}.sh-head.c .logo img{height:36px}
 .rk-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .rk-row.rk4,.sheet:not(.pres) .rk-row.rk4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rk-row.rk5,.sheet:not(.pres) .rk-row.rk5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .tp-lid{display:block;font-style:normal;font-size:20px;line-height:1.25;padding:6px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tp-r{display:grid;grid-template-columns:1.75fr 1fr;gap:14px;align-items:start}.tp-col{display:flex;flex-direction:column;gap:14px}
 .tp-t td{vertical-align:middle}.tp-pos{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;background:#EEF1F6;color:#344054}
@@ -2121,7 +2122,6 @@ function rsConclusiones(d, prev, per, hayPrev){
   const gt = new Map(); d.forEach(r=>{ const kk = r.g+'|'+r.turno; gt.set(kk,(gt.get(kk)||[]).concat(r)); });
   const top = [...gt].sort((a,b)=>b[1].length-a[1].length)[0];
   if (top && gt.size>1){ const [g,tu] = top[0].split('|'); c.push(`La guardia <b>${g}</b> en turno ${tu.toLowerCase()} concentró ${top[1].length} alertas, ${count(top[1],r=>r.nivel==='Crítico')} críticas.`); }
-  if (cs.n) c.push(`<b>${pctTxt(cs.ok2, cs.n)}</b> de las alertas se comunicó en 2 minutos o menos (mediana ${minTxt(cs.med)}).`);
   const fat = count(d, r=>r.fat), k = new Map(); d.filter(r=>r.fat).forEach(r=>{ const kk = r.oper+'|'+r.fg+'|'+r.turno; k.set(kk,(k.get(kk)||0)+1); });
   const dos = new Set([...k].filter(x=>x[1]>=2).map(x=>x[0].split('|')[0]));
   c.push(fat ? `Hubo <b>${fat}</b> evento${fat===1?'':'s'} de fatiga; ${dos.size ? `<b>${dos.size}</b> operador${dos.size===1?'':'es'} llegó a 2 eventos en un mismo turno.` : 'ningún operador llegó a 2 eventos en un mismo turno.'}` : 'No hubo eventos de fatiga.');
@@ -2157,10 +2157,9 @@ function rsHoja1(per, P){
   const tiles = tile('Alertas', n, S.tipo==='operador' ? vs : n ? `en ${nEq} equipo${nEq===1?'':'s'} · ${nOp} operador${nOp===1?'':'es'}` : 'sin alertas registradas')
     + tile('Críticas', cr, n ? `${pctTxt(cr, n)} del total` : '—', 'c')
     + tile('Eventos de fatiga', count(d,r=>r.fat), 'bostezo frecuente y conducción con fatiga', 'f')
-    + tile('Comunicadas ≤ 2 min', pctTxt(cs.ok2, cs.n), cs.n ? `mediana ${minTxt(cs.med)} · prom. ${minTxt(cs.prom)}` : 'sin hora de comunicación')
     + tile('Pausas activas', obl, `obligatorias · ${vol} voluntaria${vol===1?'':'s'}`)
     + tile('Declaraciones de fatiga', decl, 'con declaración registrada', 'd');
-  let h = `<section class="sheet${P?' pres':''} rs">${head(info.tit, info.sub, info.chips)}${notaData(per.ini)}<div class="rk-row">${tiles}</div>`;
+  let h = `<section class="sheet${P?' pres':''} rs">${head(info.tit, info.sub, info.chips)}${notaData(per.ini)}<div class="rk-row rk5">${tiles}</div>`;
   if (!n) return h + `<div class="empty">No hay alertas registradas en el periodo.</div></section>`;
   const con = rsConclusiones(d, prev, per, hayPrev);
   const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${con.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
@@ -2265,12 +2264,11 @@ function topHojaOp(o, k, per, T, P, sub){
   const crit = count(all, r=>r.nivel==='Crítico'), decl = count(ev, r=>tieneDecl(r.acta, r.acc, r.evid));
   const tur = new Map(); ev.forEach(r=>{ const kk = r.fg+'|'+r.turno; tur.set(kk, (tur.get(kk)||0)+1); });
   const tile = (l, v, sb, c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${sb}</i></div>`;
-  const kp = `<div class="rk-row">`
+  const kp = `<div class="rk-row rk5">`
     + tile('Eventos de fatiga', o.n, `puesto ${k} de ${T.ops.length} · ${pct(o.n, T.idn)} del total`, 'f')
     + tile('Alertas en el periodo', all.length, `${all.length - o.n} de otros tipos`)
     + tile('Críticas', crit, all.length ? `${pct(crit, all.length)} de sus alertas` : '—', 'c')
     + tile('Turnos con 2+ eventos', o.dobles, `de ${tur.size} turno${tur.size===1?'':'s'} con eventos`)
-    + tile('Comunicadas ≤ 2 min', pct(cs.ok2, cs.n), cs.n ? `mediana ${minTxt(cs.med)} · ${cs.n} con hora` : 'sin hora de comunicación')
     + tile('Declaraciones de fatiga', decl, `de ${ev.length} evento${ev.length===1?'':'s'}`) + `</div>`;
   const med = ['o','p','b'][k-1] || '';
   const banda = `<div class="tp-opb ${med ? 'tp-'+med : ''}"><span class="tp-pos">${k}</span><div><b>${esc(o.op)}</b><span>Guardia ${gChip(o.g)} · equipo más frecuente ${esc(o.eqTxt)} · último evento ${topUlt(o)}</span></div></div>`;
