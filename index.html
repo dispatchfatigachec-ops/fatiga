@@ -2097,7 +2097,8 @@ function rsEvoBox(d, per, W, H){
   const sub = e.tipo==='hora' ? (S.tipo==='guardia' ? 'Por hora · 07–18 turno día, 19–06 turno noche (fondo gris) · color = nivel' : 'Por hora del turno · color = nivel')
     : e.tipo==='dia' ? 'Por día · barra izquierda = turno día, derecha (fondo gris) = turno noche' + (S.tipo==='operador' ? '' : ' · la letra es la guardia') + ' · color = nivel'
     : 'Por semana (miércoles a martes) · barra izquierda = turno día, derecha (fondo gris) = turno noche · color = nivel';
-  return `<div class="box"><h3>Evolución de alertas</h3><div class="sub">${sub}</div>${vCols(e.cols,{W, H, highlight:e.hl})}${LEG_NIV}</div>`;
+  const tit = e.tipo==='hora' ? 'Alertas por hora' : e.tipo==='dia' ? 'Alertas por día' : 'Alertas por semana';
+  return `<div class="box"><h3>${tit}</h3><div class="sub">${sub}</div>${vCols(e.cols,{W, H, highlight:e.hl})}${LEG_NIV}</div>`;
 }
 function rsOpsEstado(d, per){
   const reinc = new Map(); try { reincidentes(S.data.recs, S.data).filter(o=>o.dias>=UMBRAL_DIAS && o.b<=per.fin && o.b+13>=per.ini).forEach(o=>reinc.set(o.op, !!(((REG.seg||{})[segKey(o.op,o.b)]||{}).texto))); } catch(e){}
@@ -2164,7 +2165,7 @@ function rsHoja1(per, P){
   const con = rsConclusiones(d, prev, per, hayPrev);
   const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${con.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   const corto = P && ['dia','noche','guardia'].includes(S.tipo);
-  const evo = rsEvoBox(d, per, P ? 930 : 1040, corto ? 170 : P ? 250 : 220);
+  const evo = rsEvoBox(d, per, P ? 930 : 1040, corto ? 170 : P ? 228 : 220);
   const tipos = [...groupBy(d,'tipo')].sort((a,b)=>b[1].length-a[1].length), tm = tipos[0][1].length;
   const cero = (S.data.tipos||[]).filter(t=>!S.excl.has(t) && !tipos.some(x=>x[0]===t));
   const boxTipo = `<div class="box"><h3>Por tipo de alerta</h3><div class="${corto && tipos.length>3 ? 'rs-tipo2' : ''}">${tipos.map(([t,rs])=>`<div class="rs-hb"><span>${esc(t)}</span><div class="t"><i style="width:${rs.length/tm*100}%;background:${NIV_COL[S.data.matriz[t]]||'#A5ADBA'}"></i></div><b>${rs.length}</b><em>${pctTxt(rs.length,n)}</em></div>`).join('')}</div>${cero.length?`<div class="nota" style="margin-top:6px">Sin alertas: ${cero.map(esc).join(', ')}</div>`:''}</div>`;
@@ -2176,7 +2177,11 @@ function rsHoja1(per, P){
   const nv = NIVELES.map(x=>[x, count(d,r=>r.nivel===x)]).filter(x=>x[1]);
   const boxN = `<h3 style="margin-top:16px">Por nivel de riesgo</h3><div class="rs-nv">${nv.map(([x,v])=>`<span style="flex:${v};background:${NIV_COL[x]}" title="${esc(x)}">${v/n>=0.05?v:''}</span>`).join('')}</div>${legendHTML(nv.map(([x,v])=>[`${x} ${v}`, NIV_COL[x]]))}`;
   const boxGN = `<div class="box">${boxG}${boxN}</div>`;
-  return h + (P ? `<div class="rs-r1">${evo}${imp}</div><div class="rs-r2">${boxTipo}${boxGN}</div>${corto ? rsTablaCM(critMod(d), true) : ''}` : `${evo}<div class="grid2"><div class="rs-col">${imp}${boxGN}</div>${boxTipo}</div>`) + `</section>`;
+  // comparación por guardia (todas las alertas de cada guardia, color = nivel); solo si hay más de una guardia en el periodo
+  const gs = [...groupBy(d,'g')].filter(([g])=>g).sort((a,b)=>a[0].localeCompare(b[0]));
+  const boxComp = gs.length>1 ? `<div class="box"><h3>Comparación por guardia</h3>${hBars(gs.map(([g,rs])=>({label:`Guardia ${g}`, segs: NIVELES.map(nv=>({n:nv, v:count(rs,r=>r.nivel===nv), c:NIV_COL[nv]})), note: pctTxt(rs.length, n)})), {W: P ? 900 : 640, rowH: 26})}${LEG_NIV}</div>` : '';
+  const colTipo = boxComp ? `<div class="rs-col">${boxTipo}${boxComp}</div>` : boxTipo;
+  return h + (P ? `<div class="rs-r1">${evo}${imp}</div><div class="rs-r2">${colTipo}${boxGN}</div>${corto ? rsTablaCM(critMod(d), true) : ''}` : `${evo}<div class="grid2"><div class="rs-col">${imp}${boxGN}</div>${colTipo}</div>`) + `</section>`;
 }
 function rsHoja2(per, P){
   const d = per.d; if (!d.length) return '';
