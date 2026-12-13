@@ -2337,6 +2337,8 @@ function topHojaOp(o, k, per, T, P, sub){
    Sistema = eventos de fatiga del E-Mine (misma regla del Top 10). Mano = registros «Levantó la mano». SIN ASIGNAR va aparte. */
 S.acum = '';
 const acuMano = () => (S.full && S.full.mano) || (S.data && S.data.mano) || [];
+/* vuelve Reportes al tipo «Alertas» (lo usan el correo diario y el Inicio, que abren reportes concretos) */
+function repModoAlertas(){ S.top = false; S.acum = ''; if (S.tipo==='operador') S.tipo = S.operBase || 'rango'; S.operBase = null; }
 function acuModo(m){
   S.top = false; S.acum = m==='acum' ? 'guardia' : 'noche';
   if (S.tipo==='operador'){ S.tipo = S.operBase || 'rango'; S.operBase = null; }
@@ -4107,8 +4109,8 @@ async function diaGuardarCorreo(){
 }
 /* reporte diario adjunto: el reporte «Día completo» en vista presentación */
 function diaReportePdf(){
-  // estrictamente el reporte «Día completo» del día elegido: sin Top 10, sin modo operador ni bilingüe
-  S.top = false; S.operBase = null; S.tipo = 'guardia'; S.vista = 'pres'; S.fecha = DIA.f; try { $('fecha').value = toISO(DIA.f); repPref(); } catch(e){}
+  // estrictamente el reporte «Día completo» del día elegido: sin Top 10, sin acumulados, sin modo operador ni bilingüe
+  repModoAlertas(); S.tipo = 'guardia'; S.vista = 'pres'; S.fecha = DIA.f; try { $('fecha').value = toISO(DIA.f); repPref(); } catch(e){}
   document.querySelectorAll('#tipos [data-t]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t==='guardia'));
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v==='pres'));
   irA('reportes');
@@ -4372,7 +4374,7 @@ $('dbNext').addEventListener('click', ()=>{ DASH.ini += 7; dashPintar(); });
 $('dbVerRep').addEventListener('click', ()=>{
   if (REG.bd && REG.bd.length > 1 && S.fuente!=='nube'){ try { cargarDatos(regRaw(),'nube','Base en línea (Google Sheets)'); } catch(e){} }
   if (DASH.ini != null){ S.fecha = DASH.ini; $('fecha').value = toISO(DASH.ini); }
-  setTipo('semanal'); irA('reportes');
+  repModoAlertas(); setTipo('semanal'); irA('reportes');
 });
 $('dbKpis').addEventListener('click', e=>{ if (e.target.closest('[data-k]')){ e.preventDefault(); $('dbVerRep').click(); } });
 document.querySelectorAll('.mxlogo').forEach(i=>i.src=LOGO);
