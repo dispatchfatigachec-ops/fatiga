@@ -503,6 +503,14 @@ td.ac-tot{font-weight:800;font-size:15px;background:#F5F7FB!important;white-spac
 .sheet.pres table.t.ac-t{font-size:14px}.sheet.pres table.t.ac-t td{height:56px}.sheet.pres table.t.ac-t th{font-size:12.5px;padding:9px 3px}.sheet.pres .ac-s,.sheet.pres .ac-m{min-width:24px;height:24px;font-size:13px}
 .ac-r{display:grid;grid-template-columns:2.1fr 1fr;gap:14px;align-items:start}
 .ac-bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding:0 6px;border-bottom:1px solid #CFD6E2}.ac-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;font-weight:700}.ac-bars i{display:block;width:100%;background:#3B4CB8;border-radius:5px 5px 0 0;min-height:2px}.ac-bars div.u i{background:#D92D20}
+.ac-q .sub{font-size:12.5px;color:#475467;margin:2px 0 10px}
+.ac-warn{background:#FFF7E6;border:1px solid #F3D19A;color:#8A4B00;border-radius:8px;padding:7px 10px;font-size:12.5px;margin-bottom:10px}
+.ac-okb{background:#E7F5EC;border:1px solid #B5DEC2;color:#1D6B3A;border-radius:8px;padding:7px 10px;font-size:12.5px;margin-bottom:10px}
+.ac-bars{position:relative}.ac-ln{position:absolute;left:0;right:0;border-top:2px dashed #1F3E9C;font-style:normal;z-index:2;pointer-events:none}.ac-ln span{position:absolute;right:4px;top:-19px;background:#fff;font-size:11.5px;font-weight:700;color:#1F3E9C;padding:0 4px}
+.ac-bars i{background:#8FA0D8}.ac-bars div.u{color:#B42318}.ac-bl span.u{color:#B42318;font-weight:700}
+.ac-res{margin-top:10px;font-size:13.5px;line-height:1.5}
+table.ac-bt{border-collapse:collapse;width:100%;margin-top:10px;font-size:12.5px}table.ac-bt th{background:#EEF2FB;color:#344054;font-weight:700;padding:5px 4px;border:1px solid #E1E5EE;text-align:center}table.ac-bt th.l{text-align:left}
+table.ac-bt td{border:1px solid #E1E5EE;padding:5px 4px;text-align:center}table.ac-bt td.l{text-align:left}table.ac-bt .u{background:#FDECEC;font-weight:800;color:#B42318}table.ac-bt tr.fuera td{color:#98A2B3;background:#F8F9FB}
 .ac-bl{display:flex;gap:10px;padding:4px 6px 0}.ac-bl span{flex:1;text-align:center;font-size:11.5px;color:#475467}
 .tp-opb{display:flex;align-items:center;gap:14px;border:1px solid #E1E5EE;border-radius:12px;padding:10px 16px;background:#F7F9FD}
 .tp-opb .tp-pos{width:40px;height:40px;font-size:18px;flex:none}.tp-opb b{display:block;font-size:20px;font-family:var(--font-display);color:#18202E}.tp-opb span:not(.tp-pos){font-size:13px;color:#475467}
@@ -2363,10 +2371,11 @@ function acuNDatos(){
   const sys = D.recs.filter(x=>x.fat && en(x)), mano = acuMano().filter(en);
   const A = acuAgrupar(sys, mano, cols, x=>x.fg);
   // promedio de eventos del sistema por número de noche (1..7) en esos mismos bloques (solo bloques con datos desde la noche 1)
-  const okB = tues.filter(t=>t-6 >= D.min), prom = [...Array(7)].map((_,k)=>{ if (!okB.length) return null;
-    const tot = okB.reduce((a,t)=>{ const n = t-6+k, gg = D.rol(t,'Noche'); return a + count(D.recs, x=>x.fat && x.turno==='Noche' && x.fg===n && x.g===gg); }, 0); return tot/okB.length; });
+  const okB = tues.filter(t=>t-6 >= D.min), fuera = tues.filter(t=>t-6 < D.min);
+  const bloques = okB.map(t=>{ const gg = D.rol(t,'Noche'); return {t, g:gg, n:[...Array(7)].map((_,k)=>count(D.recs, x=>x.fat && x.turno==='Noche' && x.fg===t-6+k && x.g===gg))}; });
+  const prom = [...Array(7)].map((_,k)=> bloques.length ? bloques.reduce((a,b)=>a+b.n[k],0)/bloques.length : null);
   const porG = {}; sys.concat(mano).forEach(x=>{ porG[x.g] = (porG[x.g]||0)+1; });
-  return Object.assign(A, {cols, per, gF, nS: sys.filter(x=>x.oper && x.oper!==TOP_SIN).length, nM: mano.filter(x=>x.oper && x.oper!==TOP_SIN).length, prom, okB: okB.length, porG});
+  return Object.assign(A, {cols, per, gF, nS: sys.filter(x=>x.oper && x.oper!==TOP_SIN).length, nM: mano.filter(x=>x.oper && x.oper!==TOP_SIN).length, prom, okB: okB.length, bloques, fuera, porG});
 }
 const acuCel = x => x ? `${x.s ? `<span class="ac-s">${x.s}</span>` : ''}${x.m ? `<span class="ac-m">${x.m}</span>` : ''}` : '';
 const acuLeyenda = extra => `<div class="ac-ley"><span><i class="ac-s">1</i> Identificado por sistema</span><span><i class="ac-m">1</i> Levantó la mano</span>${extra||''}</div>`;
@@ -2393,18 +2402,21 @@ function acuGuardia(P){
   if (!P && A.ops.length>10) h += `<section class="sheet rs tp ac">${head('ACUMULADO DE LA GUARDIA · LISTA COMPLETA', sub, chips)}<div class="box ac-box"><table class="t ac-t"><thead><tr><th>#</th><th class="l">Operador</th>${ths}<th>Total</th></tr></thead><tbody>${acuFilas(A.ops, A.cols, 300)}</tbody></table>${acuLeyenda()}</div></section>`;
   return h;
 }
+const ACU_MIN = 4; // guardias completas mínimas para comparar la última noche
 function acuNoche(P){
-  const A = acuNDatos(), per = A.per;
+  const A = acuNDatos(), per = A.per, D = S.data;
   const sub = `Top 10 de operadores con eventos en la última noche antes del descanso (martes 19:00 → miércoles 07:00) · ${fmt(per.ini)} al ${fmt(Math.min(per.fin, rbRef().f))}`;
   const chips = A.gF ? `<span>Guardia ${gChip(A.gF)}</span>` : `<span>Guardias ${gChip('A')}${gChip('B')}${gChip('C')} · todas</span>`;
   const h0 = head('ACUMULADO ÚLTIMA NOCHE DE LA GUARDIA', sub, chips);
   const rep = A.ops.filter(o=>o.dias>=2).length, p16 = A.prom.slice(0,6).filter(v=>v!=null), m16 = p16.length ? p16.reduce((a,v)=>a+v,0)/p16.length : null, u = A.prom[6];
   const dec = v => v==null ? '—' : (Math.round(v*10)/10).toString().replace('.', ',');
-  const ratio = m16 && u!=null ? dec(u/m16)+'×' : '—';
   const tile = (l, v, sb, c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${sb}</i></div>`;
   const kp = `<div class="rk-row rk5">` + tile('Últimas noches analizadas', A.cols.length, A.cols.length ? `${fmtC(A.cols[0].f)} al ${fmtC(A.cols[A.cols.length-1].f)}` : 'ninguna en el periodo')
     + tile('Identificados por sistema', A.nS, 'eventos en últimas noches', 'f') + tile('Levantaron la mano', A.nM, 'reportes voluntarios', 'm')
-    + tile('Repiten última noche', rep, 'operadores en 2 o más', 'c') + tile('Última noche vs otras', ratio, A.okB ? 'eventos por noche (sistema)' : 'faltan datos de noches previas') + `</div>`;
+    + tile('Repiten última noche', rep, 'operadores en 2 o más', 'c')
+    + (A.okB < ACU_MIN ? tile('Última noche vs otras', '—', `faltan datos: ${A.okB} de ${ACU_MIN} guardias completas`)
+      : !m16 ? tile('Última noche vs otras', '—', `sin eventos en las noches 1 a 6 · ${A.okB} guardias`)
+      : tile('Última noche vs otras', u>=m16 ? `${dec(u/m16)}× más` : `${dec(u/m16)}×`, `${u<m16 ? 'menos en la última noche: ' : ''}${dec(u)} vs ${dec(m16)} eventos por noche · ${A.okB} guardias`, u>m16 ? 'c' : '')) + `</div>`;
   if (!A.cols.length) return `<section class="sheet${P?' pres':''} rs tp ac">${h0}${kp}<div class="box"><div class="empty">No hay últimas noches de guardia en este periodo.</div></div></section>`;
   const MAXC = 12, colsV = A.cols.slice(-MAXC);
   const ths = colsV.map(c=>`<th>${fmtC(c.f)}<small>Guardia ${c.g}</small></th>`).join('');
@@ -2413,10 +2425,20 @@ function acuNoche(P){
     ${A.cols.length>MAXC ? `<div class="nota">Se muestran las ${MAXC} últimas noches más recientes; el total cuenta las ${A.cols.length} del periodo.</div>` : ''}
     ${A.sin ? `<div class="nota">${A.sin} evento${A.sin===1?'':'s'} sin operador asignado (no entra${A.sin===1?'':'n'} al ranking).</div>` : ''}</div>`
     : `<div class="box"><div class="empty">Sin eventos con operador en las últimas noches del periodo.${A.sin?` (${A.sin} sin operador asignado)`:''}</div></div>`;
-  const mx = Math.max(0.1, ...A.prom.map(v=>v||0));
-  const graf = `<div class="box"><h3>Eventos por noche de la guardia</h3>${A.okB ? `<div class="ac-bars">${A.prom.map((v,k)=>`<div class="${k===6?'u':''}"><span>${dec(v)}</span><i style="height:${(v||0)/mx*100}%"></i></div>`).join('')}</div><div class="ac-bl">${[1,2,3,4,5,6].map(k=>`<span>Noche ${k}</span>`).join('')}<span>Última</span></div><div class="nota">Promedio de eventos de fatiga del sistema por noche, en las mismas ${A.okB} guardia${A.okB===1?'':'s'}.</div>` : '<div class="empty">Faltan datos de las noches anteriores para comparar.</div>'}</div>`;
+  const mx = Math.max(0.1, ...A.prom.map(v=>v||0)), maxB = P ? 4 : 12;
+  const filasB = A.bloques.slice().reverse().slice(0, maxB).map(b=>`<tr><td class="l nw">${gChip(b.g)} ${fmtC(b.t-6)} – ${fmtC(b.t)}</td>${b.n.map((v,k)=>`<td class="${k===6?'u':''}">${v}</td>`).join('')}</tr>`).join('')
+    + (A.bloques.length>maxB ? `<tr><td colspan="8" class="nota">… ${A.bloques.length-maxB} guardia${A.bloques.length-maxB===1?'':'s'} más${P?' (ver vista Detallado)':''}</td></tr>` : '')
+    + A.fuera.map(t=>`<tr class="fuera"><td class="l nw">${gChip(D.rol(t,'Noche'))} ${fmtC(t-6)} – ${fmtC(t)}</td><td colspan="7">no entra: la base empieza el ${fmtC(D.min)} y ${D.min-(t-6)===1 ? 'falta su noche 1' : `faltan sus noches 1 a ${D.min-(t-6)}`}</td></tr>`).join('');
+  const graf = `<div class="box ac-q"><h3>¿Se fatigan más en la última noche?</h3><div class="sub">Promedio de eventos de fatiga del sistema en cada noche de la guardia (7 noches seguidas antes del descanso).</div>
+    ${!A.okB ? `<div class="ac-warn">⚠ Ninguna guardia del periodo tiene sus 7 noches registradas: todavía no se puede comparar.</div>`
+      : A.okB < ACU_MIN ? `<div class="ac-warn">⚠ Pocos datos: solo ${A.okB} guardia${A.okB===1?' tiene':'s tienen'} sus 7 noches registradas. Se necesitan al menos ${ACU_MIN} para sacar conclusiones.</div>`
+      : `<div class="ac-okb">✓ Compara ${A.okB} guardias con sus 7 noches completas.</div>`}
+    ${A.okB ? `<div class="ac-bars">${A.prom.map((v,k)=>`<div class="${k===6?'u':''}"><span>${dec(v)}</span><i style="height:${(v||0)/mx*100}%"></i></div>`).join('')}${m16!=null ? `<em class="ac-ln" style="bottom:${m16/mx*100}%"><span>promedio noches 1–6: ${dec(m16)}</span></em>` : ''}</div>
+      <div class="ac-bl">${[1,2,3,4,5,6].map(k=>`<span>Noche ${k}</span>`).join('')}<span class="u">Última</span></div>
+      <div class="ac-res">La última noche tuvo <b>${dec(u)}</b> evento${u===1?'':'s'} en promedio${m16 ? (u>m16 ? `, <b>${dec(u/m16)} veces</b> lo de las noches 1 a 6 (<b>${dec(m16)}</b>)` : `; las noches 1 a 6, <b>${dec(m16)}</b>`) : '; las noches 1 a 6 no tuvieron eventos'}.</div>` : ''}
+    ${filasB ? `<table class="ac-bt"><thead><tr><th class="l">Guardia comparada</th>${[1,2,3,4,5,6].map(k=>`<th>N${k}</th>`).join('')}<th class="u">Última</th></tr></thead><tbody>${filasB}</tbody></table>` : ''}
+    <div class="nota">Cuenta los eventos de fatiga del sistema (bostezo frecuente y conducción con fatiga) con los tipos marcados en ⚙ Opciones.</div></div>`;
   const an = [];
-  if (A.okB && m16!=null && u!=null) an.push(`En la última noche hubo <b>${dec(u)}</b> evento${u===1?'':'s'} en promedio, frente a <b>${dec(m16)}</b> en las noches 1 a 6.`);
   an.push(rep ? `<b>${rep}</b> operador${rep===1?' tuvo':'es tuvieron'} eventos en 2 o más últimas noches.` : 'Ningún operador repite eventos en 2 o más últimas noches.');
   if (!A.gF){ const tot = Object.values(A.porG).reduce((a,v)=>a+v,0), gm = Object.entries(A.porG).sort((a,b)=>b[1]-a[1])[0]; if (gm && tot) an.push(`La guardia <b>${gm[0]}</b> concentra ${gm[1]} de los ${tot} eventos.`); }
   if (A.nM) an.push(`<b>${A.nM}</b> operador${A.nM===1?'':'es'} levant${A.nM===1?'ó':'aron'} la mano en una última noche.`);
