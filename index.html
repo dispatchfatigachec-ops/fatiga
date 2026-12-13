@@ -551,11 +551,20 @@ table.ac-bt td{border:1px solid #E1E5EE;padding:5px 4px;text-align:center}table.
 .sheet.pres .rs-imp ul{line-height:1.4}.sheet.pres .rs-imp li{margin-bottom:4px}
 .sheet.pres .rs-nv{height:24px;margin-bottom:4px}
 /* hoja 1 de presentación más cuadrada: barras cortas, lo importante es el número */
-.sheet.pres.h1{width:1180px}.sheet.pres.h1 .rs-r1{grid-template-columns:1.9fr 1fr}.sheet.pres.h1 .rs-r2{grid-template-columns:1.25fr 1fr}
-.sheet.pres.h1 .rs-hb{grid-template-columns:minmax(0,1fr) 90px 26px;gap:8px;font-size:12.5px}
-.sheet.pres.h1 .rs-tipo2 .rs-hb{grid-template-columns:minmax(0,1fr) 60px 24px;gap:6px}
-.sheet.pres.h1 .rs-hb.g{grid-template-columns:minmax(0,1fr) 90px 26px auto}
-.sheet.pres.h1 .rk span{font-size:12.5px}.sheet.pres.h1 .rk i{font-size:11.5px}.sheet.pres.h1 .rs-imp ul{font-size:13px}.sheet.pres .legend{gap:3px 12px}
+.sheet.pres.h1{width:1000px;gap:8px;padding:16px 18px}
+.sheet.pres.h1 .rs-r1{grid-template-columns:1.8fr 1fr;gap:8px}.sheet.pres.h1 .rs-r2{grid-template-columns:1.15fr 1fr;gap:8px}.sheet.pres.h1 .rs-col{gap:8px}.sheet.pres.h1 .rk-row{gap:8px}
+.sheet.pres.h1 .rs-hb{grid-template-columns:minmax(0,165px) minmax(50px,1fr) 24px;gap:8px;font-size:12.5px}
+.sheet.pres.h1 .rs-tipo2 .rs-hb{grid-template-columns:minmax(0,130px) minmax(36px,1fr) 22px;gap:6px;font-size:12px}
+.sheet.pres.h1 table.t{font-size:11px}.sheet.pres.h1 table.t td{padding:3px 5px}.sheet.pres.h1 table.t th{padding:5px;white-space:nowrap}.sheet.pres.h1 table.t td:nth-child(-n+4){white-space:nowrap}
+.sheet.pres.h1 .rs-hb.g{grid-template-columns:minmax(0,175px) minmax(50px,1fr) 24px auto}.sheet.pres.h1 .rs-hb.g span{white-space:nowrap}.sheet.pres.h1 .rs-hb em{font-size:10.5px}
+.sheet.pres.h1 .rs-nv{height:22px}
+/* encabezado y tarjetas más compactos */
+.sheet.pres.h1 .sh-head.c{padding:8px 14px;gap:14px;border-radius:10px}.sheet.pres.h1 .sh-head.c .fcard{padding:4px 12px;min-width:120px;border-radius:9px}
+.sheet.pres.h1 .sh-head .fcard b{font-size:25px}.sheet.pres.h1 .sh-head .fcard span{font-size:9.5px}.sheet.pres.h1 .sh-head .fcard i{font-size:10px}
+.sheet.pres.h1 .sh-head.c .t h2{font-size:20px}.sheet.pres.h1 .sh-head.c .mrow{margin-top:4px;font-size:11.5px}.sheet.pres.h1 .sh-head.c .mrow span,.sheet.pres.h1 .sh-head.c .mrow b{font-size:11.5px!important}
+.sheet.pres.h1 .sh-head.c .logo{padding:5px 9px;border-radius:8px}.sheet.pres.h1 .sh-head.c .logo img{height:26px}
+.sheet.pres.h1 .rk{padding:5px 10px;border-left-width:3px}.sheet.pres.h1 .rk span{font-size:11.5px}.sheet.pres.h1 .rk b{font-size:21px;line-height:1.15}.sheet.pres.h1 .rk i{font-size:10.5px}
+.sheet.pres.h1:not(.cam-sheet) .box>h3{font-size:13px;padding:4px 12px}.sheet.pres.h1 .rs-imp ul{font-size:12.5px}.sheet.pres.h1 .legend{font-size:10.5px}
 .rs-nv{display:flex;height:28px;border-radius:8px;overflow:hidden;margin-bottom:6px}.rs-nv span{color:#fff;font-weight:700;display:grid;place-items:center;font-size:12.5px}
 .rs-t td,.rs-t th{font-size:12.5px}
 .rs-st{border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}.rs-st.r{background:#FDECEC;color:#C62828}.rs-st.a{background:#FEF3E2;color:#B45309}
@@ -2217,10 +2226,10 @@ function rsHoja1(per, P){
   const con = rsConclusiones(d, prev, per, hayPrev);
   const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${con.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   const corto = P && ['dia','noche','guardia'].includes(S.tipo);
-  const evo = rsEvoBox(d, per, P ? 760 : 1040, corto ? 170 : P ? 210 : 220);
+  const evo = rsEvoBox(d, per, P ? 620 : 1040, corto ? 165 : P ? 190 : 220);
   const tipos = [...groupBy(d,'tipo')].sort((a,b)=>b[1].length-a[1].length), tm = tipos[0][1].length;
   const cero = (S.data.tipos||[]).filter(t=>!S.excl.has(t) && !tipos.some(x=>x[0]===t));
-  const boxTipo = `<div class="box"><h3>Por tipo de alerta</h3><div class="${(corto && tipos.length>3) || (P && tipos.length>5) ? 'rs-tipo2' : ''}">${tipos.map(([t,rs])=>`<div class="rs-hb"><span>${esc(t)}</span><div class="t"><i style="width:${rs.length/tm*100}%;background:${NIV_COL[S.data.matriz[t]]||'#A5ADBA'}"></i></div><b>${rs.length}</b></div>`).join('')}</div></div>`;
+  const boxTipo = `<div class="box"><h3>Por tipo de alerta</h3><div class="${P && tipos.length>1 ? 'rs-tipo2' : ''}">${tipos.map(([t,rs])=>`<div class="rs-hb"><span>${esc(t)}</span><div class="t"><i style="width:${rs.length/tm*100}%;background:${NIV_COL[S.data.matriz[t]]||'#A5ADBA'}"></i></div><b>${rs.length}</b></div>`).join('')}</div></div>`;
   // guardia y turno (sin combinar turnos)
   const gt = new Map(); d.forEach(r=>{ const kk = r.g+'|'+r.turno; gt.set(kk,(gt.get(kk)||[]).concat(r)); });
   if ((S.tipo==='semanal'||S.tipo==='guardia') ){ const o = rolDe(per.ini); Object.keys(o).forEach(g=>{ const kk = g+'|'+(o[g]==='Descanso'?'Descanso':o[g]); if (o[g]==='Descanso' && ![...gt.keys()].some(x=>x.startsWith(g+'|'))) gt.set(kk, []); }); }
@@ -2231,7 +2240,7 @@ function rsHoja1(per, P){
   const boxGN = `<div class="box">${boxG}${boxN}</div>`;
   // comparación por guardia (todas las alertas de cada guardia, color = nivel); solo si hay más de una guardia en el periodo
   const gs = [...groupBy(d,'g')].filter(([g])=>g).sort((a,b)=>a[0].localeCompare(b[0]));
-  const boxComp = gs.length>1 ? `<div class="box"><h3>Comparación por guardia</h3>${hBars(gs.map(([g,rs])=>({label:`Guardia ${g}`, segs: NIVELES.map(nv=>({n:nv, v:count(rs,r=>r.nivel===nv), c:NIV_COL[nv]}))})), {W: P ? 600 : 640, rowH: P ? 24 : 26, fit:true})}<div class="legend">${NIVELES.filter(nv=>d.some(r=>r.nivel===nv)).map(nv=>`<span><i style="background:${NIV_COL[nv]}"></i>${esc(nv)}</span>`).join('')}</div></div>` : '';
+  const boxComp = gs.length>1 ? `<div class="box"><h3>Comparación por guardia</h3>${hBars(gs.map(([g,rs])=>({label:`Guardia ${g}`, segs: NIVELES.map(nv=>({n:nv, v:count(rs,r=>r.nivel===nv), c:NIV_COL[nv]}))})), {W: P ? 520 : 640, rowH: P ? 24 : 26, fit:true})}<div class="legend">${NIVELES.filter(nv=>d.some(r=>r.nivel===nv)).map(nv=>`<span><i style="background:${NIV_COL[nv]}"></i>${esc(nv)}</span>`).join('')}</div></div>` : '';
   const colTipo = boxComp ? `<div class="rs-col">${boxTipo}${boxComp}</div>` : boxTipo;
   return h + (P ? `<div class="rs-r1">${evo}${imp}</div><div class="rs-r2">${colTipo}${boxGN}</div>${corto ? rsTablaCM(critMod(d), true) : ''}` : `${evo}<div class="grid2"><div class="rs-col">${imp}${boxGN}</div>${colTipo}</div>`) + `</section>`;
 }
