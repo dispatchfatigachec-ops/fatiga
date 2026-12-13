@@ -491,6 +491,19 @@ table.t tbody tr:last-child td{border-bottom:none}
 .tp-gb i.d,.tp-k.d{background:#F0A04B}.tp-gb i.n,.tp-k.n{background:#3B4CB8}.tp-gr b{text-align:right}
 .tp-k{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
 .tp-sin td{background:#FDF2F2}
+.ac-s,.ac-m{display:inline-flex;min-width:20px;height:20px;padding:0 5px;border-radius:5px;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff;margin:1px;font-style:normal}.ac-s{background:#3D4F7A}.ac-m{background:#F08A24}
+table.t.ac-t{font-size:13px}table.t.ac-t th{font-size:11.5px;padding:7px 3px;text-align:center}table.t.ac-t th small{display:block;font-weight:500;font-size:10.5px;opacity:.85}table.t.ac-t th.l{text-align:left}
+table.t.ac-t td{text-align:center;border:1px solid #E3E8F0;height:38px;padding:4px 3px}table.t.ac-t td.l{text-align:left;padding-left:8px}
+table.t.ac-t th.ac-n{background:#2A2F6B}table.t.ac-t th.ac-h{background:#D97706}td.ac-hoy{box-shadow:inset 0 0 0 2px #1F3E9C}
+td.ac-fut,.ac-k{background:#E9EDF3!important}.ac-k{display:inline-block;width:22px;height:14px;border:1px solid #DCE3EE}
+td.ac-tot{font-weight:800;font-size:15px;background:#F5F7FB!important;white-space:nowrap}td.ac-tot small{display:block;font-weight:600;font-size:10.5px;color:#667085}
+.ac-ley{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#475467;margin-top:10px}.ac-ley span{display:flex;gap:6px;align-items:center}.ac-ord{margin-left:auto}
+.rk.m{border-top-color:#F08A24}
+.ac-t tr.tp-o td{background:#FFF7E0}.ac-t tr.tp-o .tp-pos{background:#E8B10C;color:#fff}.ac-t tr.tp-p td{background:#F3F5F9}.ac-t tr.tp-p .tp-pos{background:#98A2B3;color:#fff}.ac-t tr.tp-b td{background:#FBF1EA}.ac-t tr.tp-b .tp-pos{background:#B86B3A;color:#fff}
+.sheet.pres table.t.ac-t{font-size:14px}.sheet.pres table.t.ac-t td{height:56px}.sheet.pres table.t.ac-t th{font-size:12.5px;padding:9px 3px}.sheet.pres .ac-s,.sheet.pres .ac-m{min-width:24px;height:24px;font-size:13px}
+.ac-r{display:grid;grid-template-columns:2.1fr 1fr;gap:14px;align-items:start}
+.ac-bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding:0 6px;border-bottom:1px solid #CFD6E2}.ac-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;font-weight:700}.ac-bars i{display:block;width:100%;background:#3B4CB8;border-radius:5px 5px 0 0;min-height:2px}.ac-bars div.u i{background:#D92D20}
+.ac-bl{display:flex;gap:10px;padding:4px 6px 0}.ac-bl span{flex:1;text-align:center;font-size:11.5px;color:#475467}
 .tp-opb{display:flex;align-items:center;gap:14px;border:1px solid #E1E5EE;border-radius:12px;padding:10px 16px;background:#F7F9FD}
 .tp-opb .tp-pos{width:40px;height:40px;font-size:18px;flex:none}.tp-opb b{display:block;font-size:20px;font-family:var(--font-display);color:#18202E}.tp-opb span:not(.tp-pos){font-size:13px;color:#475467}
 .tp-opb.tp-o{background:#FFF7E0;border-color:#F3D98A}.tp-opb.tp-o .tp-pos{background:#E8B10C;color:#fff}
@@ -667,6 +680,8 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
 .rb1 .sp,.rb2 .sp{flex:1}
 .rb-acc{display:flex;gap:8px;align-items:center}
 .ptabs button.solo-top{display:none}.rbar.top .ptabs button.solo-top{display:inline-block}
+.rbar.acum-g .ptabs{display:none!important}.rbar.acum-n .ptabs button[data-pt=turno],.rbar.acum-n .ptabs button[data-pt=dia],.rbar.acum-n .ptabs button[data-pt=semana],.rbar.acum-n .ptabs button[data-pt=guardia]{display:none}
+.rchip.mano{border-color:#F08A24;background:#FFF1E3;color:#9A4A00;font-weight:700}.rchip.mano[aria-pressed="true"]{background:#F08A24;color:#fff}.rmano-h{font-size:12.5px;color:#8A4B00;align-self:center}
 .repmodo button{font-weight:700}
 .ptabs{display:inline-flex;background:#F1F4F9;border-radius:10px;padding:3px;gap:2px}
 .ptabs button{border:0;background:transparent;border-radius:8px;height:34px;padding:0 14px;font:inherit;font-size:14px;font-weight:600;color:#475467;cursor:pointer;white-space:nowrap}
@@ -1123,7 +1138,7 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
 <div class="app">
   <aside class="panel rbar" aria-label="Controles del reporte">
     <div class="rb1">
-      <div class="seg2 repmodo" id="repModo" role="group" aria-label="Tipo de reporte"><button type="button" data-m="alertas">Alertas</button><button type="button" data-m="top">Top 10 fatiga</button></div>
+      <div class="seg2 repmodo" id="repModo" role="group" aria-label="Tipo de reporte"><button type="button" data-m="alertas">Alertas</button><button type="button" data-m="top">Top 10 fatiga</button><button type="button" data-m="acum">Acumulado guardia</button><button type="button" data-m="noche">Última noche</button></div>
       <div class="ptabs" id="perTabs" role="tablist" aria-label="Periodo del reporte">
         <button type="button" role="tab" data-pt="turno">Turno</button><button type="button" role="tab" data-pt="dia">Día</button><button type="button" role="tab" data-pt="semana">Semana</button><button type="button" role="tab" data-pt="mes">Mes</button><button type="button" role="tab" data-pt="guardia">Guardia</button><button type="button" role="tab" data-pt="anio" class="solo-top">Año</button><button type="button" role="tab" data-pt="hist" class="solo-top">Histórico</button><button type="button" role="tab" data-pt="rango">Otro rango</button>
       </div>
@@ -1154,6 +1169,7 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
        <b class="rdd-t">Descargar</b>
        <button type="button" class="btn primary" id="pdfBtn">PDF (para correo)</button>
        <div class="row"><button type="button" class="btn" id="htmlBtn">HTML</button><button type="button" class="btn" id="csvBtn">Datos (CSV)</button></div>
+       <div class="row"><button type="button" class="btn" id="pngBtn">Imagen (PNG)</button><button type="button" class="btn" id="pngCopy">Copiar imagen</button></div>
        <div class="hint" id="descNombre"></div>
        <div class="hint" id="expMsg">El PDF sale en A4 horizontal, una hoja por sección.</div>
       </div></div>
@@ -1207,6 +1223,7 @@ const NIV_COL = {'Crítico':'#D64545','Moderado':'#F0A04B','Leve':'#7CC58F','Con
 const FATIGA = ['Bostezo frecuente','Conducción con fatiga','Conducción con fatiga reiterada'];
 const G_COL = {A:'#1F3E9C',B:'#0F8B8D',C:'#8E44AD'};
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MANO = 'Levantó la mano';
 const MATRIZ_DEF = {'Bostezo':'Leve','Bostezo frecuente':'Moderado','Conducción con fatiga':'Crítico','Conducción con fatiga reiterada':'Crítico','Uso de celular':'Crítico','Sin uso de cinturón de seguridad':'Crítico','Distracción':'Conducta insegura','Fumar en cabina':'Conducta insegura','Cámara obstruida':'Condición del sistema','Conductor no detectado':'Condición del sistema'};
 const UMBRAL_REINC = 2;
 
@@ -1283,7 +1300,7 @@ function procesar(raw){
   };
   if (c.fecha<0 || c.hora<0 || c.tipo<0) throw new Error('La hoja BD_Alertas no tiene las columnas Fecha, Hora de alerta y Tipo de alerta.');
   const rol = (fg, turno) => { const b = Math.floor((((fg-anchor)%21)+21)%21/7); return turno==='Día' ? 'ACB'[b] : 'BAC'[b]; };
-  const recs = [];
+  const recs = [], mano = []; // «Levantó la mano»: reporte voluntario del operador, no es alerta del sistema
   for (let i=1;i<bd.length;i++){
     const r = bd[i]; const f = toSerial(r[c.fecha]), m = toMinutes(r[c.hora]); const tipo = String(r[c.tipo]??'').trim();
     if (f==null || m==null || !tipo) continue;
@@ -1297,17 +1314,19 @@ function procesar(raw){
     let oper = reem || (raw.asigFn && raw.asigFn(fg, turno, eq, g)) || asign[eq+'|'+g];
     if (!oper){ const a = c.auto>=0 ? String(r[c.auto]??'').trim() : ''; oper = a && !a.startsWith('⚠') ? a : 'SIN ASIGNAR'; }
     const mc = c.hcom>=0 ? toMinutes(r[c.hcom]) : null;
-    recs.push({ f, m, turno, fg, g, eq, oper, reem: !!reem, tipo, nivel: matriz[tipo] || 'Sin clasificar', fat: FATIGA.includes(tipo), res: 'C',
+    (tipo===MANO ? mano : recs).push({ f, m, turno, fg, g, eq, oper, reem: !!reem, tipo, nivel: matriz[tipo] || 'Sin clasificar', fat: FATIGA.includes(tipo), res: 'C',
       minCom: mc==null ? null : ((mc - m + 1440) % 1440), mres: c.hres>=0 ? toMinutes(r[c.hres]) : null,
       com: (c.com>=0 && r[c.com]) || comunic[tipo] || '', acc: c.acc>=0 ? (r[c.acc]||'') : (acciones[tipo] || ''), obs: c.obs>=0 ? (r[c.obs]||'') : '',
       pausa: c.pausa>=0 ? String(r[c.pausa]??'') : '', seg: c.seg>=0 ? String(r[c.seg]??'') : '', det: c.det>=0 && r[c.det]!==null && r[c.det]!=='' && !isNaN(+r[c.det]) ? +r[c.det] : null,
       resp: c.resp>=0 ? String(r[c.resp]??'') : '', segR: c.segR>=0 ? String(r[c.segR]??'') : '', acta: c.acta>=0 ? String(r[c.acta]??'') : '', evid: c.evid>=0 ? String(r[c.evid]??'').trim() : '', actaRev: c.actaRev>=0 ? String(r[c.actaRev]??'') : '', actaObs: c.actaObs>=0 ? String(r[c.actaObs]??'') : '' });
   }
-  if (!recs.length) throw new Error('No hay alertas registradas en BD_Alertas.');
+  if (!recs.length && !mano.length) throw new Error('No hay alertas registradas en BD_Alertas.');
   recs.sort((a,b)=> a.fg-b.fg || ((a.m-420+1440)%1440) - ((b.m-420+1440)%1440));
   const tipos = [...new Set([...Object.keys(matriz), ...recs.map(r=>r.tipo)])];
   const bloque = (fg, g) => fg - ((((fg - anchor - ({A:0,C:7,B:14}[g]||0)) % 21) + 21) % 21);
-  return { recs, infoOp, matriz, tipos, anchor, rol, bloque, min: recs[0].fg, max: recs[recs.length-1].fg };
+  mano.sort((a,b)=> a.fg-b.fg || ((a.m-420+1440)%1440) - ((b.m-420+1440)%1440));
+  const L = recs.length ? recs : mano;
+  return { recs, mano, infoOp, matriz, tipos, anchor, rol, bloque, min: L[0].fg, max: L[L.length-1].fg };
 }
 function leerLibro(buf){
   const wb = XLSX.read(buf, {type:'array'});
@@ -2306,6 +2325,105 @@ function topHojaOp(o, k, per, T, P, sub){
   const cuerpo = P ? `<div class="tp-r">${tabla}<div class="tp-col">${dist}${segui}</div></div>` : `${tabla}<div class="grid2">${dist}${segui}</div>`;
   return `<section class="sheet${P?' pres':''} rs tp">${head(`DETALLE DEL OPERADOR · PUESTO ${k} DE ${T.top.length}`, sub, `<span>${esc(o.op)}</span>`)}${banda}${kp}${cuerpo}</section>`;
 }
+/* ===================== ACUMULADOS (correo «Reporte acumulado turno · fin de guardia») =====================
+   Sistema = eventos de fatiga del E-Mine (misma regla del Top 10). Mano = registros «Levantó la mano». SIN ASIGNAR va aparte. */
+S.acum = '';
+const acuMano = () => (S.full && S.full.mano) || (S.data && S.data.mano) || [];
+function acuModo(m){
+  S.top = false; S.acum = m==='acum' ? 'guardia' : 'noche';
+  if (S.tipo==='operador'){ S.tipo = S.operBase || 'rango'; S.operBase = null; }
+  if (S.acum==='guardia'){ const r = rbRef(), D = S.data; if (S.tipo!=='guardia14'){ S.fecha = r.f; $('fecha').value = toISO(r.f); if (D) { S.g14 = D.rol(r.f, r.t); $('g14').value = S.g14; } } setTipo('guardia14'); }
+  else setTipo(['mensual','anual','historico','rango'].includes(S.tipo) ? S.tipo : 'historico');
+}
+// agrupa por operador los eventos (sistema y mano) de las columnas dadas
+function acuAgrupar(sys, mano, cols, colDe){
+  const ops = new Map(); let sin = 0;
+  const add = (r, k) => { if (!r.oper || r.oper===TOP_SIN){ sin++; return; } const c = colDe(r); if (c==null) return;
+    let o = ops.get(r.oper); if (!o){ o = {op:r.oper, g:r.g, c:new Map(), s:0, m:0, uk:0}; ops.set(r.oper, o); }
+    const x = o.c.get(c) || {s:0, m:0}; x[k]++; o.c.set(c, x); o[k]++; o.uk = Math.max(o.uk, r.f*1440+r.m); };
+  sys.forEach(r=>add(r,'s')); mano.forEach(r=>add(r,'m'));
+  const L = [...ops.values()].map(o=>Object.assign(o, {g: o.g, dias: o.c.size}));
+  L.sort((a,b)=> (b.s+b.m)-(a.s+a.m) || b.dias-a.dias || b.uk-a.uk || a.op.localeCompare(b.op));
+  return {ops: L, sin};
+}
+function acuGDatos(){
+  const D = S.data, g = S.g14, b = D.bloque(S.fecha, g), r = rbRef();
+  const enCurso = r.f>=b && r.f<=b+13, lim = enCurso ? r.f : b+13;
+  const cols = [...Array(14)].map((_,i)=>{ const f = b+i, t = D.rol(f,'Día')===g ? 'Día' : 'Noche'; return {f, t, lbl: (t==='Día'?'☀ día ':'☾ noche ')+(i+1), fut: f>lim, hoy: enCurso && f===r.f}; });
+  const en = x => x.g===g && x.fg>=b && x.fg<=lim;
+  const sys = D.recs.filter(x=>x.fat && en(x)), mano = acuMano().filter(en);
+  const A = acuAgrupar(sys, mano, cols, x=>x.fg);
+  return Object.assign(A, {g, b, cols, lim, enCurso, r, nS: sys.filter(x=>x.oper && x.oper!==TOP_SIN).length, nM: mano.filter(x=>x.oper && x.oper!==TOP_SIN).length, hoyN: enCurso ? r.f-b+1 : 14});
+}
+function acuNDatos(){
+  const D = S.data, per = periodoActual(), r = rbRef(), gF = S.topG || '';
+  const tues = []; for (let x = per.ini; x <= Math.min(per.fin, r.f); x++) if (dDate(x).getUTCDay()===2 && (!gF || D.rol(x,'Noche')===gF)) tues.push(x);
+  const set = new Set(tues), cols = tues.map(f=>({f, g: D.rol(f,'Noche'), lbl: 'Guardia '+D.rol(f,'Noche')}));
+  const en = x => x.turno==='Noche' && set.has(x.fg) && x.g===D.rol(x.fg,'Noche');
+  const sys = D.recs.filter(x=>x.fat && en(x)), mano = acuMano().filter(en);
+  const A = acuAgrupar(sys, mano, cols, x=>x.fg);
+  // promedio de eventos del sistema por número de noche (1..7) en esos mismos bloques (solo bloques con datos desde la noche 1)
+  const okB = tues.filter(t=>t-6 >= D.min), prom = [...Array(7)].map((_,k)=>{ if (!okB.length) return null;
+    const tot = okB.reduce((a,t)=>{ const n = t-6+k, gg = D.rol(t,'Noche'); return a + count(D.recs, x=>x.fat && x.turno==='Noche' && x.fg===n && x.g===gg); }, 0); return tot/okB.length; });
+  const porG = {}; sys.concat(mano).forEach(x=>{ porG[x.g] = (porG[x.g]||0)+1; });
+  return Object.assign(A, {cols, per, gF, nS: sys.filter(x=>x.oper && x.oper!==TOP_SIN).length, nM: mano.filter(x=>x.oper && x.oper!==TOP_SIN).length, prom, okB: okB.length, porG});
+}
+const acuCel = x => x ? `${x.s ? `<span class="ac-s">${x.s}</span>` : ''}${x.m ? `<span class="ac-m">${x.m}</span>` : ''}` : '';
+const acuLeyenda = extra => `<div class="ac-ley"><span><i class="ac-s">1</i> Identificado por sistema</span><span><i class="ac-m">1</i> Levantó la mano</span>${extra||''}</div>`;
+function acuFilas(ops, cols, max){
+  return ops.slice(0, max).map((o,i)=>`<tr class="${i<3?'tp-'+['o','p','b'][i]:''}"><td><span class="tp-pos">${i+1}</span></td><td class="l nw"><b>${esc(o.op)}</b> ${gChip(o.g)}</td>${cols.map(c=>c.fut ? '<td class="ac-fut"></td>' : `<td class="${c.hoy?'ac-hoy':''}">${acuCel(o.c.get(c.f))}</td>`).join('')}<td class="ac-tot">${o.s+o.m}<small>${o.s} sist. · ${o.m} mano</small></td></tr>`).join('');
+}
+function acuGuardia(P){
+  const A = acuGDatos(), D = S.data, info = rsInfo(periodoActual());
+  const corte = A.enCurso ? `corte: ${fmtY(A.r.f)}, turno ${A.r.t==='Día'?'día':'noche'} (en curso)` : `guardia completa · ${fmt(A.b)} al ${fmt(A.b+13)}`;
+  const sub = `Top 10 por día durante los 14 días de la guardia · ${corte}`;
+  const chips = `<span>Guardia ${gChip(A.g)} · 7 días ☀ + 7 noches ☾</span>`;
+  const h0 = head('ACUMULADO DE LA GUARDIA · OPERADORES REPETITIVOS', sub, chips);
+  const rep = A.ops.filter(o=>o.s+o.m>=2).length;
+  const tile = (l, v, sb, c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${sb}</i></div>`;
+  const kp = `<div class="rk-row rk5">` + tile('Avance de la guardia', A.enCurso ? `${A.hoyN} / 14` : '14 / 14', A.enCurso ? 'días trabajados' : 'guardia completa')
+    + tile('Identificados por sistema', A.nS, 'eventos de fatiga E-Mine', 'f') + tile('Levantaron la mano', A.nM, 'reportes voluntarios', 'm')
+    + tile('Repetitivos', rep, 'operadores con 2 o más', 'c') + tile('Operadores con eventos', A.ops.length, A.enCurso ? 'en la guardia hasta hoy' : 'en la guardia') + `</div>`;
+  if (!A.ops.length) return `<section class="sheet${P?' pres':''} rs tp ac">${h0}${kp}<div class="box"><div class="empty">Sin eventos de fatiga ni reportes voluntarios con operador en esta guardia${A.enCurso?' hasta ahora':''}.${A.sin?` (${A.sin} sin operador asignado)`:''}</div></div></section>`;
+  const ths = A.cols.map(c=>`<th class="${c.t==='Noche'?'ac-n':''} ${c.hoy?'ac-h':''}">${fmtC(c.f)}<small>${c.lbl}</small></th>`).join('');
+  const tabla = `<div class="box ac-box"><table class="t ac-t"><thead><tr><th>#</th><th class="l">Operador</th>${ths}<th>Total</th></tr></thead><tbody>${acuFilas(A.ops, A.cols, 10)}</tbody></table>
+    ${acuLeyenda(`<span><i class="ac-fut ac-k"></i> días que faltan</span><span class="ac-ord">Orden: total → más días con eventos → último evento</span>`)}
+    ${A.sin ? `<div class="nota">${A.sin} evento${A.sin===1?'':'s'} sin operador asignado (no entra${A.sin===1?'':'n'} al ranking).</div>` : ''}${A.ops.length>10 ? `<div class="nota">${A.ops.length-10} operador${A.ops.length-10===1?'':'es'} más con eventos: ver vista Detallado.</div>` : ''}</div>`;
+  let h = `<section class="sheet${P?' pres':''} rs tp ac">${h0}${kp}${tabla}</section>`;
+  if (!P && A.ops.length>10) h += `<section class="sheet rs tp ac">${head('ACUMULADO DE LA GUARDIA · LISTA COMPLETA', sub, chips)}<div class="box ac-box"><table class="t ac-t"><thead><tr><th>#</th><th class="l">Operador</th>${ths}<th>Total</th></tr></thead><tbody>${acuFilas(A.ops, A.cols, 300)}</tbody></table>${acuLeyenda()}</div></section>`;
+  return h;
+}
+function acuNoche(P){
+  const A = acuNDatos(), per = A.per;
+  const sub = `Top 10 de operadores con eventos en la última noche antes del descanso (martes 19:00 → miércoles 07:00) · ${fmt(per.ini)} al ${fmt(Math.min(per.fin, rbRef().f))}`;
+  const chips = A.gF ? `<span>Guardia ${gChip(A.gF)}</span>` : `<span>Guardias ${gChip('A')}${gChip('B')}${gChip('C')} · todas</span>`;
+  const h0 = head('ACUMULADO ÚLTIMA NOCHE DE LA GUARDIA', sub, chips);
+  const rep = A.ops.filter(o=>o.dias>=2).length, p16 = A.prom.slice(0,6).filter(v=>v!=null), m16 = p16.length ? p16.reduce((a,v)=>a+v,0)/p16.length : null, u = A.prom[6];
+  const dec = v => v==null ? '—' : (Math.round(v*10)/10).toString().replace('.', ',');
+  const ratio = m16 && u!=null ? dec(u/m16)+'×' : '—';
+  const tile = (l, v, sb, c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${sb}</i></div>`;
+  const kp = `<div class="rk-row rk5">` + tile('Últimas noches analizadas', A.cols.length, A.cols.length ? `${fmtC(A.cols[0].f)} al ${fmtC(A.cols[A.cols.length-1].f)}` : 'ninguna en el periodo')
+    + tile('Identificados por sistema', A.nS, 'eventos en últimas noches', 'f') + tile('Levantaron la mano', A.nM, 'reportes voluntarios', 'm')
+    + tile('Repiten última noche', rep, 'operadores en 2 o más', 'c') + tile('Última noche vs otras', ratio, A.okB ? 'eventos por noche (sistema)' : 'faltan datos de noches previas') + `</div>`;
+  if (!A.cols.length) return `<section class="sheet${P?' pres':''} rs tp ac">${h0}${kp}<div class="box"><div class="empty">No hay últimas noches de guardia en este periodo.</div></div></section>`;
+  const MAXC = 12, colsV = A.cols.slice(-MAXC);
+  const ths = colsV.map(c=>`<th>${fmtC(c.f)}<small>Guardia ${c.g}</small></th>`).join('');
+  const tabla = A.ops.length ? `<div class="box ac-box"><table class="t ac-t"><thead><tr><th>#</th><th class="l">Operador</th>${ths}<th>Total</th></tr></thead><tbody>${acuFilas(A.ops, colsV, 10)}</tbody></table>
+    ${acuLeyenda(`<span class="ac-ord">Orden: total → más noches con eventos → la más reciente</span>`)}
+    ${A.cols.length>MAXC ? `<div class="nota">Se muestran las ${MAXC} últimas noches más recientes; el total cuenta las ${A.cols.length} del periodo.</div>` : ''}
+    ${A.sin ? `<div class="nota">${A.sin} evento${A.sin===1?'':'s'} sin operador asignado (no entra${A.sin===1?'':'n'} al ranking).</div>` : ''}</div>`
+    : `<div class="box"><div class="empty">Sin eventos con operador en las últimas noches del periodo.${A.sin?` (${A.sin} sin operador asignado)`:''}</div></div>`;
+  const mx = Math.max(0.1, ...A.prom.map(v=>v||0));
+  const graf = `<div class="box"><h3>Eventos por noche de la guardia</h3>${A.okB ? `<div class="ac-bars">${A.prom.map((v,k)=>`<div class="${k===6?'u':''}"><span>${dec(v)}</span><i style="height:${(v||0)/mx*100}%"></i></div>`).join('')}</div><div class="ac-bl">${[1,2,3,4,5,6].map(k=>`<span>Noche ${k}</span>`).join('')}<span>Última</span></div><div class="nota">Promedio de eventos de fatiga del sistema por noche, en las mismas ${A.okB} guardia${A.okB===1?'':'s'}.</div>` : '<div class="empty">Faltan datos de las noches anteriores para comparar.</div>'}</div>`;
+  const an = [];
+  if (A.okB && m16!=null && u!=null) an.push(`En la última noche hubo <b>${dec(u)}</b> evento${u===1?'':'s'} en promedio, frente a <b>${dec(m16)}</b> en las noches 1 a 6.`);
+  an.push(rep ? `<b>${rep}</b> operador${rep===1?' tuvo':'es tuvieron'} eventos en 2 o más últimas noches.` : 'Ningún operador repite eventos en 2 o más últimas noches.');
+  if (!A.gF){ const tot = Object.values(A.porG).reduce((a,v)=>a+v,0), gm = Object.entries(A.porG).sort((a,b)=>b[1]-a[1])[0]; if (gm && tot) an.push(`La guardia <b>${gm[0]}</b> concentra ${gm[1]} de los ${tot} eventos.`); }
+  if (A.nM) an.push(`<b>${A.nM}</b> operador${A.nM===1?'':'es'} levant${A.nM===1?'ó':'aron'} la mano en una última noche.`);
+  const ana = `<div class="box rs-imp"><h3>Lo que muestran los datos</h3><ul>${an.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  return `<section class="sheet${P?' pres':''} rs tp ac">${h0}${kp}` + (P ? `<div class="ac-r">${tabla}<div class="tp-col">${graf}${ana}</div></div>` : `${tabla}<div class="grid2">${graf}${ana}</div>`) + `</section>`
+    + (!P && A.ops.length>10 ? `<section class="sheet rs tp ac">${head('ACUMULADO ÚLTIMA NOCHE · LISTA COMPLETA', sub, chips)}<div class="box ac-box"><table class="t ac-t"><thead><tr><th>#</th><th class="l">Operador</th>${ths}<th>Total</th></tr></thead><tbody>${acuFilas(A.ops, colsV, 300)}</tbody></table>${acuLeyenda()}</div></section>` : '');
+}
 function topReporte(P){
   const per = periodoActual(), T = topDatos(per), info = rsInfo(per), pct = (a,b) => b ? Math.round(a/b*100)+'%' : '—';
   const tt = (S.topTurno && S.tipo!=='dia' && S.tipo!=='noche' ? ` · solo turno ${S.topTurno==='Día'?'día':'noche'}` : '') + (topGuardia() ? ` · guardia ${topGuardia()}` : '');
@@ -2360,7 +2478,8 @@ function render(){
   let html='';
   // estructura nueva aprobada: Hoja 1 Resumen · Hoja 2 Seguimiento · (Detallado) Detalle y lista. El bilingüe queda como estaba.
   const nuevo = S.tipo!=='semanalbj' && !(S.tipo==='operador' && !resolverOper(S.oper));
-  if (S.top){ try { html = topReporte(P); } catch(e){ console.error('Top 10', e); html = `<section class="sheet"><div class="empty">No se pudo armar el Top 10: ${esc(e.message)}</div></section>`; } }
+  if (S.acum){ try { html = S.acum==='guardia' ? acuGuardia(P) : acuNoche(P); } catch(e){ console.error('Acumulado', e); html = `<section class="sheet"><div class="empty">No se pudo armar el acumulado: ${esc(e.message)}</div></section>`; } }
+  else if (S.top){ try { html = topReporte(P); } catch(e){ console.error('Top 10', e); html = `<section class="sheet"><div class="empty">No se pudo armar el Top 10: ${esc(e.message)}</div></section>`; } }
   else if (nuevo){ try { html = rsReporte(P); } catch(e){ console.error('Reporte', e); html = ''; } }
   if (!html){
     if (S.tipo==='semanal') html = P ? presSemanal(S.fecha) : repSemanal(S.fecha);
@@ -2492,7 +2611,7 @@ document.querySelectorAll('#pRango [data-rq]').forEach(b=>b.addEventListener('cl
 const REP_TIT = {anual:'Año', historico:'Histórico', guardia:'Día completo', dia:'Turno día', noche:'Turno noche', semanal:'Semanal', mensual:'Mensual', guardia14:'Por guardia (14 días)', semanalbj:'Semanal bilingüe', rango:'Por rango de fechas', operador:'Por operador'};
 const REP_HOY = {guardia:'Hoy', dia:'Turno actual', noche:'Turno actual', semanal:'Esta semana', semanalbj:'Esta semana', mensual:'Este mes', guardia14:'Guardia actual'};
 S.zoom = 'fit';
-function repPref(){ try { localStorage.setItem('fatigaRepPref', JSON.stringify({tipo: S.tipo==='operador' ? (S.operBase||'rango') : S.tipo, vista:S.vista, top:!!S.top, topTurno:S.topTurno||'', topG:S.topG||''})); } catch(e){} }
+function repPref(){ try { localStorage.setItem('fatigaRepPref', JSON.stringify({tipo: S.tipo==='operador' ? (S.operBase||'rango') : S.tipo, vista:S.vista, top:!!S.top, acum:S.acum||'', topTurno:S.topTurno||'', topG:S.topG||''})); } catch(e){} }
 function repBarra(){
   try { $('descNombre').textContent = 'Archivo: ' + nombreArchivo('pdf'); } catch(e){}
   try { rbSync(); } catch(e){ console.error('Barra', e); }
@@ -2594,13 +2713,16 @@ function rbEtiqueta(){
 }
 function rbSync(){
   const b = rbBase(), op = S.tipo==='operador', tab = RB_TAB[b] || 'rango', R = b==='rango';
-  document.querySelector('.panel.rbar').classList.toggle('top', !!S.top);
-  document.querySelectorAll('#repModo [data-m]').forEach(x=>x.setAttribute('aria-pressed', (x.dataset.m==='top')===!!S.top));
+  document.querySelector('.panel.rbar').classList.toggle('top', !!S.top || S.acum==='noche');
+  const modo = S.acum==='guardia' ? 'acum' : S.acum==='noche' ? 'noche' : S.top ? 'top' : 'alertas';
+  document.querySelectorAll('#repModo [data-m]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.m===modo));
+  document.querySelector('.panel.rbar').classList.toggle('acum-g', S.acum==='guardia'); document.querySelector('.panel.rbar').classList.toggle('acum-n', S.acum==='noche');
   $('topTurno').classList.toggle('hidden', !S.top || b==='dia' || b==='noche');
+  if (S.acum) $('rbAviso').dataset.acum = S.acum; else delete $('rbAviso').dataset.acum;
   document.querySelectorAll('#topTurno [data-tt]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.tt===(S.topTurno||'')));
-  $('topG').classList.toggle('hidden', !S.top || ['dia','noche','guardia14'].includes(b));
+  $('topG').classList.toggle('hidden', !(S.top || S.acum==='noche') || ['dia','noche','guardia14'].includes(b));
   document.querySelectorAll('#topG [data-tg]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.tg===(S.topG||'')));
-  $('opOper').classList.toggle('hidden', !!S.top);
+  $('opOper').classList.toggle('hidden', !!S.top || !!S.acum);
   ['prev','next'].forEach(k=>$(k).classList.toggle('hidden', b==='historico'));
   if (S.tipo==='semanal' || S.tipo==='semanalbj') S.bj = S.tipo==='semanalbj';
   document.querySelectorAll('#perTabs [data-pt]').forEach(x=>x.setAttribute('aria-selected', x.dataset.pt===tab));
@@ -2614,7 +2736,7 @@ function rbSync(){
   $('perHoy').classList.toggle('hidden', rbEsActual());
   $('perHoy').textContent = '↺ ' + ({turno:'Turno actual', dia:'Hoy', semana:'Esta semana', mes:'Este mes', guardia:'Bloque actual'}[tab] || 'Actual');
   // Opciones
-  $('opBj').classList.toggle('hidden', !(b==='semanal' || b==='semanalbj') || op || !!S.top);
+  $('opBj').classList.toggle('hidden', !(b==='semanal' || b==='semanalbj') || op || !!S.top || !!S.acum);
   $('rbBj').checked = S.tipo==='semanalbj';
   if (document.activeElement !== $('oper')) $('oper').value = op ? (S.oper||'') : '';
   const tot = $('tiposFiltro').querySelectorAll('input').length, on = tot - S.excl.size;
@@ -2634,12 +2756,14 @@ document.querySelectorAll('#perTabs [data-pt]').forEach(x=>x.addEventListener('c
 /* Top 10 operadores con eventos de fatiga: otro tipo de reporte con los mismos periodos (+ año e histórico) */
 S.top = false; S.topTurno = ''; S.topG = '';
 function repModo(top){
+  if (top==='acum' || top==='noche') return acuModo(top);
+  S.acum = '';
   S.top = !!top;
   if (S.top){ if (S.tipo==='operador'){ const b = S.operBase || 'rango'; S.operBase = null; S.tipo = b; } if (S.tipo==='semanalbj') S.tipo = 'semanal'; }
   else if (S.tipo==='anual' || S.tipo==='historico') S.tipo = 'mensual';
   setTipo(S.tipo);
 }
-document.querySelectorAll('#repModo [data-m]').forEach(x=>x.addEventListener('click', ()=>repModo(x.dataset.m==='top')));
+document.querySelectorAll('#repModo [data-m]').forEach(x=>x.addEventListener('click', ()=>repModo(x.dataset.m==='acum' || x.dataset.m==='noche' ? x.dataset.m : x.dataset.m==='top')));
 document.querySelectorAll('#topTurno [data-tt]').forEach(x=>x.addEventListener('click', ()=>{ S.topTurno = x.dataset.tt; repPref(); render(); }));
 document.querySelectorAll('#topG [data-tg]').forEach(x=>x.addEventListener('click', ()=>{ S.topG = x.dataset.tg; repPref(); render(); }));
 document.querySelectorAll('#rbTurno [data-tn]').forEach(x=>x.addEventListener('click', ()=>setTipo(x.dataset.tn)));
@@ -2662,6 +2786,8 @@ let downloads = null;
 function nombreArchivo(ext){
   const t = S.tipo; const f = toISO(S.fecha);
   const base = t==='rango' ? `Reporte_Periodo_${toISO(S.desde)}_al_${toISO(S.hasta)}` : t==='semanalbj' ? `Reporte_Semanal_Bilingue_${toISO(weekStart(S.fecha))}` : t==='guardia14' ? `Reporte_Guardia${S.g14}_${toISO(S.data.bloque(S.fecha,S.g14))}` : t==='mensual' ? `Reporte_Mensual_${toISO(rangoMes(S.fecha).ini).slice(0,7)}` : t==='semanal' ? `Reporte_Semanal_${toISO(weekStart(S.fecha))}` : t==='operador' ? `Reporte_Operador_${(resolverOper(S.oper)||'').replace(/\s+/g,'_')}` : `Reporte_${t==='dia'?'TurnoDia':t==='noche'?'TurnoNoche':'Diario'}_${f}`;
+  if (S.acum==='guardia') return `Acumulado_Guardia_${S.g14}_${toISO(S.data.bloque(S.fecha,S.g14))}${S.vista==='pres'?'':'_Detallado'}.${ext}`;
+  if (S.acum==='noche'){ const p = periodoActual(); return `Ultima_Noche_${S.tipo==='historico' ? 'Historico' : S.tipo==='anual' ? dDate(S.fecha).getUTCFullYear() : toISO(p.ini)+'_al_'+toISO(p.fin)}${S.topG ? '_Guardia'+S.topG : ''}${S.vista==='pres'?'':'_Detallado'}.${ext}`; }
   if (S.top){ const p = periodoActual(); return `Top10_Fatiga_${S.tipo==='historico' ? 'Historico' : S.tipo==='anual' ? dDate(S.fecha).getUTCFullYear() : p.ini===p.fin ? toISO(p.ini)+(S.tipo==='dia'?'_Dia':S.tipo==='noche'?'_Noche':'') : toISO(p.ini)+'_al_'+toISO(p.fin)}${topGuardia() ? '_Guardia'+topGuardia() : ''}${S.topTurno ? '_'+(S.topTurno==='Día'?'Dia':'Noche') : ''}${S.vista==='pres'?'_Presentacion':'_Detallado'}.${ext}`; }
   return base+(S.vista==='pres'?'_Presentacion':'_Detallado')+'.'+ext;
 }
@@ -2683,6 +2809,18 @@ async function guardar(filename, data){
   try { await downloads.save({filename, data}); m.textContent='Listo: '+filename; }
   catch(e){ m.textContent = e && e.code==='declined' ? 'Descarga cancelada.' : 'No se pudo descargar ('+(e.code||e.message||'error')+').'; }
 }
+/* imagen de la primera hoja (para WhatsApp) */
+async function hojaPng(){
+  const sh = document.querySelector('#out .sheet'); if (!sh) throw new Error('No hay reporte en pantalla');
+  await document.fonts.ready; window.scrollTo(0,0);
+  const tf = sh.style.transform; sh.style.transform = '';
+  try { const c = await html2canvas(sh, {scale:2, backgroundColor:'#ffffff', useCORS:true, scrollX:0, scrollY:-window.scrollY, windowWidth:Math.max(1950,document.documentElement.scrollWidth)}); return await new Promise(r=>c.toBlob(r,'image/png')); }
+  finally { sh.style.transform = tf; }
+}
+$('pngBtn').addEventListener('click', async ()=>{ const b = $('pngBtn'); b.disabled = true; try { await guardar(nombreArchivo('png'), await hojaPng()); } catch(e){ $('expMsg').textContent = 'No se pudo generar la imagen: '+e.message; } finally { b.disabled = false; } });
+$('pngCopy').addEventListener('click', async ()=>{ const b = $('pngCopy'); b.disabled = true;
+  try { await navigator.clipboard.write([new ClipboardItem({'image/png': hojaPng()})]); aviso('Imagen copiada', 'Pégala en el grupo de WhatsApp.', 'ok'); }
+  catch(e){ aviso('Este navegador no deja copiar imágenes', 'Usa «Imagen (PNG)» y adjúntala.', 'err'); } finally { b.disabled = false; } });
 $('pdfBtn').addEventListener('click', async ()=>{
   const b=$('pdfBtn');
   if (S.vista==='pres'){
@@ -2741,6 +2879,10 @@ $('htmlBtn').addEventListener('click', ()=>{
   guardar(nombreArchivo('html'), doc);
 });
 $('csvBtn').addEventListener('click', ()=>{
+  if (S.acum){ const A = S.acum==='guardia' ? acuGDatos() : acuNDatos(), q = v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const H = ['Posición','Operador','Guardia', ...A.cols.map(c=>fmt(c.f)+' '+c.lbl), 'Total','Sistema','Levantó la mano'];
+    const L = A.ops.map((o,i)=>[i+1, o.op, o.g, ...A.cols.map(c=>{ const x = o.c.get(c.f); return x ? (x.s ? x.s+' sist.' : '') + (x.s && x.m ? ' + ' : '') + (x.m ? x.m+' mano' : '') : ''; }), o.s+o.m, o.s, o.m]);
+    guardar(nombreArchivo('csv'), '\uFEFF'+[H, ...L].map(r=>r.map(q).join(';')).join('\r\n')); return; }
   if (S.top){ const T = topDatos(periodoActual()), q = v=>'"'+String(v??'').replace(/"/g,'""')+'"';
     const H = ['Posición','Operador','Guardia','Eventos de fatiga','% del total identificado','Eventos turno día','Eventos turno noche','Turnos con 2+ eventos','Último evento','Turno más frecuente','Equipo más frecuente'];
     const L = T.ops.map((o,i)=>[i+1, o.op, o.g, o.n, String(Math.round(o.n/T.idn*1000)/10).replace('.', ','), o.dia, o.noche, o.dobles, topUlt(o), o.turnoTxt, o.eqTxt]);
@@ -2757,7 +2899,9 @@ $('csvBtn').addEventListener('click', ()=>{
 try { cargarDatos(SAMPLE, 'ejemplo'); const pr = (()=>{ try { return JSON.parse(localStorage.getItem('fatigaRepPref')||'{}'); } catch(e){ return {}; } })();
   if (pr.vista==='det'||pr.vista==='pres'){ S.vista = pr.vista; document.querySelectorAll('#vistas button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.v===pr.vista)); }
   S.top = !!pr.top; S.topTurno = pr.top && (pr.topTurno==='Día' || pr.topTurno==='Noche') ? pr.topTurno : ''; S.topG = pr.top && /^[ABC]$/.test(pr.topG||'') ? pr.topG : '';
-  let t0 = REP_TIT[pr.tipo] ? pr.tipo : 'guardia'; if (!S.top && (t0==='anual' || t0==='historico')) t0 = 'mensual'; if (S.top && t0==='semanalbj') t0 = 'semanal';
+  S.acum = pr.acum==='guardia' || pr.acum==='noche' ? pr.acum : ''; if (S.acum) S.top = false;
+  let t0 = REP_TIT[pr.tipo] ? pr.tipo : 'guardia'; if (!S.top && S.acum!=='noche' && (t0==='anual' || t0==='historico')) t0 = 'mensual';
+  if (S.acum==='guardia') t0 = 'guardia14'; if (S.acum==='noche' && !['mensual','anual','historico','rango'].includes(t0)) t0 = 'historico'; if (S.top && t0==='semanalbj') t0 = 'semanal';
   setTipo(t0); }
 catch(e){ $('out').innerHTML = '<section class="sheet"><div class="empty">'+esc(e.message)+'</div></section>'; }
 
@@ -4340,7 +4484,8 @@ function regChips(){
       REG._chipsTop = top; REG._chipsN = REG.bd.length;
     }
     const sel = $('rTipo').value;
-    $('rChips').innerHTML = top.map(t=>`<button type="button" class="rchip" data-tipo="${esc(t)}" aria-pressed="${t===sel}"><i style="background:${NIV_COL[MATRIZ_DEF[t]]||'#A5ADBA'}"></i>${esc(t)}</button>`).join('');
+    $('rChips').innerHTML = top.map(t=>`<button type="button" class="rchip" data-tipo="${esc(t)}" aria-pressed="${t===sel}"><i style="background:${NIV_COL[MATRIZ_DEF[t]]||'#A5ADBA'}"></i>${esc(t)}</button>`).join('')
+      + `<button type="button" class="rchip mano" data-tipo="${MANO}" aria-pressed="${sel===MANO}" title="El operador reportó su fatiga por su cuenta (no es alerta del E-Mine)">✋ ${MANO}</button><span class="rmano-h${sel===MANO?'':' hidden'}">Reporte voluntario: no cuenta como alerta del sistema; sale aparte en los acumulados.</span>`;
   }
 }
 function regAyudas(){
@@ -4546,7 +4691,7 @@ function regEditar(id){
   regTab('nueva'); regCalc(); $('regForm').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function regInit(){
-  $('rTipo').innerHTML = MATRIZ_DIF.map(x=>x[0]).map(t=>`<option>${esc(t)}</option>`).join('');
+  $('rTipo').innerHTML = MATRIZ_DIF.map(x=>x[0]).map(t=>`<option>${esc(t)}</option>`).join('') + `<optgroup label="Reporte voluntario del operador"><option>${MANO}</option></optgroup>`;
   $('rTipo').value = '';
   $('eqList').innerHTML = [...Array(65)].map((_,i)=>`<option value="DT-${String(i+1).padStart(3,'0')}">`).join('');
   $('accList').innerHTML = REG_ACC.map(a=>`<option value="${esc(a)}">`).join('');
@@ -4563,7 +4708,8 @@ function regInit(){
   $('regTurnoTab').addEventListener('click', e=>{ const b = e.target.closest('[data-ed]'); if (b) regEditar(b.dataset.ed); });
   $('rRep').addEventListener('change', ()=>{ if ($('rRep').value==='No') $('rMas').open = true; });
   $('rDecl').addEventListener('change', regCalc); $('rAcc').addEventListener('change', regCalc);
-  $('rTipo').addEventListener('change', ()=>{ const k = ACC_SUG[$('rTipo').value], prev = $('rAcc').value; if (k && (!prev || Object.values(ACC_SUG).includes(prev))) $('rAcc').value = k; regCalc(); });
+  $('rTipo').addEventListener('change', ()=>{ if ($('rTipo').value===MANO){ if (!$('rPausa').value) $('rPausa').value = 'Voluntaria'; if (!$('rAcc').value) $('rAcc').value = 'Pausa activa voluntaria'; }
+    const k = ACC_SUG[$('rTipo').value], prev = $('rAcc').value; if (k && (!prev || Object.values(ACC_SUG).includes(prev))) $('rAcc').value = k; regCalc(); });
   $('regCfgBtn').addEventListener('click', ()=>{ $('cfgUrl').value=REG.url||''; $('cfgKey').value=REG.key||''; $('cfgAsis').value=REG.asis||''; $('regCfg').classList.remove('hidden'); });
   const cerrarCfg = () => { if (regListo()) $('regCfg').classList.add('hidden'); };
   $('cfgCerrar').addEventListener('click', cerrarCfg);
