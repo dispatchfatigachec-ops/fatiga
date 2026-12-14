@@ -4468,6 +4468,11 @@ async function regApiPost(body){
   const r = await fetch(REG.url, {method:'POST', body: JSON.stringify(Object.assign({token: REG.ses ? REG.ses.token : ''}, body))});
   const j = await r.json(); if (!j.ok) return sesionError(j.error); return j;
 }
+// la alerta tal como está cargada en la página (títulos de la hoja → valor): el servidor la compara antes de sobrescribir
+const regFilaObj = row => { const H = REG.bd[0]||[], o = {}; H.forEach((h,i)=>{ if (h) o[h] = row && row[i]!=null ? String(row[i]) : ''; }); return o; };
+const regFilaId = id => { const H = REG.bd[0]||[], k = findCol(H,'ID'); return REG.bd.find((x,i)=>i>0 && String(x[k])===String(id)); };
+const esConflicto = err => /^CONFLICTO:/.test(String(err && err.message || ''));
+const sinConflicto = msg => String(msg||'').replace(/^CONFLICTO:\s*/,'');
 const regRaw = () => ({ bd: REG.bd, op: REG.ops, listas: SAMPLE.listas, asigFn: asigOper });
 // base procesada (sin descartar vacíos) para cálculos del formulario
 function regBase(){
@@ -4615,7 +4620,7 @@ function regCalc(){
   return {fg, turno};
 }
 function regLimpiar(){
-  REG.editId=null; $('regTitulo').textContent='Nueva alerta'; $('regGuardar').textContent='Guardar alerta';
+  REG.editId=null; REG.editAntes=null; $('regTitulo').textContent='Nueva alerta'; $('regGuardar').textContent='Guardar alerta';
   ['rHora','rEquipo','rReem','rHcom','rHres','rAcc','rObs','rDet'].forEach(id=>$(id).value='');
   ['rPausa','rTipo'].forEach(id=>$(id).value=''); $('rRes').value='C'; $('rRep').value='Sí'; ['rResp','rSegR','rEvid','rActaObs'].forEach(id=>$(id).value=''); $('rDecl').checked = false; $('rEvid').dispatchEvent(new Event('input')); $('rActa').value='Pendiente'; $('rActaRev').value='No';
   if (!$('rFecha').value) $('rFecha').value = new Date(Date.now()-5*3600e3).toISOString().slice(0,10);
@@ -4744,7 +4749,7 @@ function regEditar(id){
   $('rAcc').value = g('Acción adoptada'); $('rAsis').value = g('Asistente'); $('rObs').value = g('Observaciones');
   $('rPausa').value = g('Pausa activa'); $('rDet').value = g('Tiempo detenido'); $('rRes').value = 'C'; $('rRep').value = /^no$/i.test(String(g('En reporte')).trim()) ? 'No' : 'Sí';
   $('rDecl').checked = !!String(g('Acta de declaración')||'').trim(); $('rResp').value = g('Responsable de la acción'); $('rSegR').value = g('Seguimiento realizado'); $('rActa').value = g('Acta de declaración') || 'Pendiente'; $('rEvid').value = g('Evidencia del acta'); $('rEvid').dispatchEvent(new Event('input')); $('rActaRev').value = g('Acta revisada') || 'No'; $('rActaObs').value = g('Observación del acta');
-  REG.editId = id; $('regTitulo').textContent = 'Editar alerta'; $('regGuardar').textContent = 'Guardar cambios';
+  REG.editId = id; REG.editAntes = regFilaObj(r); $('regTitulo').textContent = 'Editar alerta'; $('regGuardar').textContent = 'Guardar cambios';
   if ($('rReem').value) $('rReemW').classList.remove('hidden');
   $('rMas').open = !!($('rPausa').value || $('rDet').value || $('rObs').value || $('rRep').value==='No');
   regTab('nueva'); regCalc(); $('regForm').scrollIntoView({behavior:'smooth', block:'start'});
@@ -4810,9 +4815,10 @@ function regInit(){
     rec['En reporte (Sí/No)'] = e.target.checked ? 'Sí' : 'No';
     e.target.disabled = true; const msg=$('regMsg'), si = e.target.checked;
     const t = aviso(si ? 'Incluyendo en el reporte…' : 'Quitando del reporte…', descAlerta(rec), 'info');
-    try { await regApiPost({action:'update', id, record:rec}); await regCargar(true); msg.className='reg-msg ok'; msg.textContent = si ? 'La alerta vuelve a contar en los reportes.' : 'La alerta ya no cuenta en los reportes (sigue guardada en la base).';
+    try { await regApiPost({action:'update', id, record:rec, antes:regFilaObj(row)}); await regCargar(true); msg.className='reg-msg ok'; msg.textContent = si ? 'La alerta vuelve a contar en los reportes.' : 'La alerta ya no cuenta en los reportes (sigue guardada en la base).';
       t.set(si ? 'La alerta vuelve a contar en los reportes' : 'La alerta ya no cuenta en los reportes', descAlerta(rec) + (si ? '' : ' · sigue guardada en la base'), 'ok'); }
-    catch(err){ e.target.checked = !si; e.target.disabled=false; msg.className='reg-msg err'; msg.textContent='No se pudo cambiar: '+err.message; t.set('No se pudo cambiar', err.message + ' · la alerta quedó como estaba', 'err'); }
+    catch(err){ if (esConflicto(err)){ msg.className='reg-msg err'; msg.textContent='No se cambió: '+sinConflicto(err.message)+' Recargué la tabla; revisa la alerta y vuelve a marcar si corresponde.'; t.set('No se cambió: otra persona editó esta alerta', sinConflicto(err.message), 'err'); try { await regCargar(true); } catch(e2){} return; }
+      e.target.checked = !si; e.target.disabled=false; msg.className='reg-msg err'; msg.textContent='No se pudo cambiar: '+err.message; t.set('No se pudo cambiar', err.message + ' · la alerta quedó como estaba', 'err'); }
   });
   const verEvid = ()=>{ const u = $('rEvid').value.trim(); $('rEvidVer').classList.toggle('hidden', !/^https?:\/\//.test(u)); $('rEvidVer').href = u || '#'; };
   $('rEvid').addEventListener('input', verEvid);
@@ -4850,8 +4856,8 @@ function regInit(){
       const H = REG.bd[0], row = REG.bd.find((x,i)=>i>0 && x[findCol(H,'ID')]===del) || [];
       const d = [row[findCol(H,'Equipo')], row[findCol(H,'Hora de alerta')], row[findCol(H,'Tipo de alerta')]].filter(Boolean).join(' · ');
       const t = aviso('Eliminando alerta…', d, 'info');
-      try { await regApiPost({action:'delete', id:del}); await regCargar(true); t.set('Alerta eliminada', d, 'ok'); if (REG.editId===del) regLimpiar(); }
-      catch(err){ $('regMsg').className='reg-msg err'; $('regMsg').textContent='No se eliminó: '+err.message; t.set('No se eliminó la alerta', err.message, 'err'); }
+      try { await regApiPost({action:'delete', id:del, antes:regFilaObj(row)}); await regCargar(true); t.set('Alerta eliminada', d, 'ok'); if (REG.editId===del) regLimpiar(); }
+      catch(err){ if (esConflicto(err)){ $('regMsg').className='reg-msg err'; $('regMsg').textContent='No se eliminó: '+sinConflicto(err.message)+' Recargué la tabla para que veas la versión actual.'; t.set('No se eliminó: otra persona editó esta alerta', sinConflicto(err.message), 'err'); try { await regCargar(true); } catch(e2){} return; } $('regMsg').className='reg-msg err'; $('regMsg').textContent='No se eliminó: '+err.message; t.set('No se eliminó la alerta', err.message, 'err'); }
     }
   });
   $('regForm').addEventListener('submit', async e=>{
@@ -4866,12 +4872,22 @@ function regInit(){
     if (REG.tErr){ REG.tErr.cerrar(); REG.tErr = null; }
     const editando = !!REG.editId, t = aviso(editando ? 'Guardando cambios…' : 'Guardando alerta…', descAlerta(R), 'info');
     try {
-      if (REG.editId) await regApiPost({action:'update', id:REG.editId, record:R}); else await regApiPost({action:'add', record:R});
+      if (REG.editId) await regApiPost({action:'update', id:REG.editId, record:R, antes:REG.editAntes||undefined}); else await regApiPost({action:'add', record:R});
       t.set(editando ? 'Cambios guardados' : 'Alerta guardada en la base', descAlerta(R) + (R['En reporte (Sí/No)']==='No' ? ' · no cuenta en el reporte' : ''), 'ok');
       REG.asis = R['Asistente'] || REG.asis; regGuardarCfg();
       const c = regCalc(); if (c){ const {a, b} = regFiltroFechas(); if ((a!=null && c.fg<a) || (b!=null && c.fg>b)){ $('fDesde').value = $('fHasta').value = toISO(c.fg); } if ($('fTurno').value && $('fTurno').value!==c.turno) $('fTurno').value = c.turno; }
       await regCargar(true); regLimpiar(); msg.className='reg-msg ok'; msg.textContent='Alerta guardada.';
-    } catch(err){ msg.className='reg-msg err'; msg.textContent='No se guardó: '+err.message; t.set(editando ? 'No se guardaron los cambios' : 'No se guardó la alerta', descAlerta(R) + ' · ' + err.message + '. Tus datos siguen en el formulario: intenta de nuevo.', 'err'); REG.tErr = t; }
+    } catch(err){
+      if (editando && esConflicto(err)){
+        // no se pisa el trabajo de la otra persona: se recarga la base y se deja el formulario como estaba.
+        // Si el usuario igual quiere su versión, el siguiente «Guardar cambios» compara contra la versión nueva y la reemplaza.
+        try { await regCargar(true); } catch(e2){}
+        const fila = regFilaId(REG.editId);
+        if (fila) REG.editAntes = regFilaObj(fila);
+        const txt = sinConflicto(err.message) + (fila ? ' Tus datos siguen en el formulario. Revisa la tabla: si igual quieres guardar tu versión, pulsa «Guardar cambios» otra vez y reemplazará la de la otra persona.' : ' La alerta ya no está en la base (la eliminaron).');
+        msg.className='reg-msg err'; msg.textContent = 'No se guardó: ' + txt; t.set('No se guardaron tus cambios', txt, 'err'); REG.tErr = t; return;
+      }
+      msg.className='reg-msg err'; msg.textContent='No se guardó: '+err.message; t.set(editando ? 'No se guardaron los cambios' : 'No se guardó la alerta', descAlerta(R) + ' · ' + err.message + '. Tus datos siguen en el formulario: intenta de nuevo.', 'err'); REG.tErr = t; }
     finally { b.disabled=false; }
   });
   $('regImport').addEventListener('change', async e=>{
