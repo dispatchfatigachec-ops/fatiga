@@ -3034,44 +3034,50 @@ async function pptCapturas(ini, fin){
   return out;
 }
 /* ---- XML de tablas ---- */
-const LN = w => ['L','R','T','B'].map(k=>`<a:ln${k} w="${w}" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:prstDash val="solid"/><a:round/><a:headEnd type="none" w="med" len="med"/><a:tailEnd type="none" w="med" len="med"/></a:ln${k}>`).join('');
+const LN = w => ['L','R','T','B'].map(k=>`<a:ln${k} w="${w}" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="D9DEE8"/></a:solidFill><a:prstDash val="solid"/><a:round/><a:headEnd type="none" w="med" len="med"/><a:tailEnd type="none" w="med" len="med"/></a:ln${k}>`).join('');
 function tcXml(txt, o={}){
-  const sz = o.sz||800, b = o.b?1:0, col = o.color||'000000';
-  return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="ctr" fontAlgn="ctr"/><a:r><a:rPr lang="es-PE" altLang="zh-CN" sz="${sz}" b="${b}" i="0" u="none" strike="noStrike"><a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:effectLst/><a:latin typeface="Arial" panose="020B0604020202020204" pitchFamily="34" charset="0"/><a:ea typeface="Microsoft YaHei"/></a:rPr><a:t>${xesc(txt)}</a:t></a:r></a:p></a:txBody><a:tcPr marL="0" marR="0" marT="0" marB="0" anchor="ctr">${LN(6350)}<a:lnTlToBr w="12700" cmpd="sng"><a:noFill/><a:prstDash val="solid"/></a:lnTlToBr><a:lnBlToTr w="12700" cmpd="sng"><a:noFill/><a:prstDash val="solid"/></a:lnBlToTr>${o.fill?`<a:solidFill><a:srgbClr val="${o.fill}"/></a:solidFill>`:'<a:noFill/>'}</a:tcPr></a:tc>`;
+  const sz = o.sz||1000, b = o.b?1:0, col = o.color||'141B2D';
+  return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="ctr" fontAlgn="ctr"/><a:r><a:rPr lang="es-PE" altLang="zh-CN" sz="${sz}" b="${b}" i="0" u="none" strike="noStrike"><a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:effectLst/><a:latin typeface="Aptos"/><a:ea typeface="Microsoft YaHei"/></a:rPr><a:t>${xesc(txt)}</a:t></a:r></a:p></a:txBody><a:tcPr marL="45720" marR="45720" marT="0" marB="0" anchor="ctr">${LN(6350)}<a:solidFill><a:srgbClr val="${o.fill||'FFFFFF'}"/></a:solidFill></a:tcPr></a:tc>`;
 }
-const EST_VID = {'NO CARGA':{fill:'F4B183', color:'843C0C'}, 'NO VINCULADO':{fill:'FF9999', color:'9C0006', alto:true}, 'PANTALLA NEGRA':{fill:'FFE699', color:'7F6000'}, 'OTRO':{fill:'D9D9D9', color:'000000'}};
-const EST_AUD = {'NO SE ESCUCHA':{zh:'听不到声音', fill:null, color:'FF3300'}, 'NO OPERATIVO':{zh:'设备故障 o 无法使用', fill:'DA9694', color:'C00000'}};
-/* reemplaza las filas de datos de la primera tabla de la lámina y ajusta el alto */
-function pptTabla(xml, encabezado, filas, boxH){
-  // la tabla de datos es la que tiene la columna «Código»
-  let i0 = -1, i1 = -1, p = 0;
-  while ((p = xml.indexOf('<a:tbl>', p)) >= 0){ const q = xml.indexOf('</a:tbl>', p); if (xml.slice(p, q).includes('<a:t>Código</a:t>')){ i0 = p; i1 = q; break; } p = q; }
+const EST_VID = {'NO CARGA':{fill:'FCE7D6', color:'9A3412'}, 'NO VINCULADO':{fill:'FDE2E2', color:'9B1C1C'}, 'PANTALLA NEGRA':{fill:'FFF3C4', color:'6B5000'}, 'OTRO':{fill:'ECEEF2', color:'374151'}};
+const EST_AUD = {'NO SE ESCUCHA':{zh:'听不到声音', fill:'FFF3C4', color:'6B5000'}, 'NO OPERATIVO':{zh:'设备故障 o 无法使用', fill:'FDE2E2', color:'9B1C1C'}};
+const CEL_N = {color:'4A5568'}, CEL_EQ = {fill:'EEF2FA', color:'12204A', b:true};
+/* reemplaza las filas de datos de la tabla n.º «nth» que tiene la columna «Código» y ajusta el alto:
+   filas del mismo alto, repartidas en «boxH» (máx. 0,30"), letra de 10 a 8 pt según quepan */
+function pptTabla(xml, encabezado, filas, boxH, nth=0, szMax=1000){
+  let i0 = -1, i1 = -1, p = 0, k = 0;
+  while ((p = xml.indexOf('<a:tbl>', p)) >= 0){ const q = xml.indexOf('</a:tbl>', p); if (xml.slice(p, q).includes('<a:t>Código</a:t>') && k++ === nth){ i0 = p; i1 = q; break; } p = q; }
   if (i0 < 0) throw new Error('No encontré la tabla de cámaras en la plantilla');
   let tbl = xml.slice(i0, i1);
   const trs = [...tbl.matchAll(/<a:tr [^>]*>[\s\S]*?<\/a:tr>/g)];
   let head = trs[0][0];
   const ts = [...head.matchAll(/<a:t>([^<]*)<\/a:t>/g)]; const last = ts[ts.length-1];
   head = head.slice(0, last.index) + `<a:t>${xesc(encabezado)}</a:t>` + head.slice(last.index + last[0].length);
-  let hBase = 133996, hAlto = 229952, sz = 800;
-  const total = filas.reduce((a,f)=>a+(f.alto?hAlto:hBase), 125231);
-  if (total > boxH){ const k = boxH/total; hBase = Math.round(hBase*k); hAlto = Math.round(hAlto*k); sz = k < 0.8 ? 650 : 700; }
-  head = head.replace(/^<a:tr h="\d+"/, `<a:tr h="${Math.min(125231, hBase)}"`);
-  const cuerpo = filas.map(f=>`<a:tr h="${f.alto?hAlto:hBase}">${f.celdas.map(c=>tcXml(c.t, Object.assign({sz}, c))).join('')}</a:tr>`).join('');
+  const hHead = +((head.match(/^<a:tr h="(\d+)"/)||[])[1] || 310896);
+  const h = Math.min(274320, Math.floor((boxH - hHead) / Math.max(filas.length, 1)));
+  const sz = Math.min(szMax, h >= 219456 ? 1000 : h >= 182880 ? 900 : 800);
+  const cuerpo = filas.map(f=>`<a:tr h="${h}">${f.celdas.map(c=>tcXml(c.t, Object.assign({sz}, c))).join('')}</a:tr>`).join('');
   const fin = tbl.slice(trs[trs.length-1].index + trs[trs.length-1][0].length);
   tbl = tbl.slice(0, trs[0].index) + head + cuerpo + fin;
-  const alto = filas.reduce((a,f)=>a+(f.alto?hAlto:hBase), Math.min(125231, hBase));
+  const alto = hHead + h * filas.length;
   let out = xml.slice(0, i0) + tbl + xml.slice(i1);
-  // alto del marco de la tabla
   const gf = out.lastIndexOf('<p:xfrm>', i0);
   out = out.slice(0, gf) + out.slice(gf).replace(/(<p:xfrm><a:off [^>]*\/><a:ext cx="\d+" cy=")\d+(")/, `$1${alto}$2`);
   return out;
+}
+/* línea de resumen bajo la tabla de rostro / frontal */
+function pptResumen(lista){
+  if (!lista.length) return 'Sin equipos con falla en el turno.';
+  const c = {}; lista.forEach(m=>{ c[m] = (c[m]||0) + 1; });
+  const nom = m => m==='OTRO' ? 'no disponible' : m.toLowerCase();
+  return `${lista.length} equipo${lista.length===1?'':'s'} con falla:  ` + Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`${n} ${nom(m)}`).join(' · ');
 }
 function setTextos(xml, pares){ pares.forEach(([a,b])=>{ const k = '<a:t>'+xesc(a)+'</a:t>'; if (!xml.includes(k)) console.warn('texto no encontrado', a); xml = xml.replace(k, '<a:t>'+xesc(b)+'</a:t>'); }); return xml; }
 /* coloca una imagen dentro del recuadro original del dibujo, sin deformarla */
 function pptImagen(xml, cap){
   const p0 = xml.indexOf('<p:pic>'), p1 = xml.indexOf('</p:pic>', p0) + 8;
   return xml.slice(0, p0) + xml.slice(p0, p1).replace(/<a:off x="(\d+)" y="(\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/><\/a:xfrm><a:prstGeom prst="rect">/, (m, x, y, cx, cy)=>{
-    x=+x; y=+y; cx=+cx; cy=+cy; const maxW = 12192000 - 2*Math.min(x, 200000), maxH = 6858000 - y - 420000;
+    x=+x; y=+y; cx=+cx; cy=+cy; const maxW = 12192000 - 2*365760, maxH = 6858000 - y - 420624;
     let w = maxW, h = Math.round(w * cap.h / cap.w); if (h > maxH){ h = maxH; w = Math.round(h * cap.w / cap.h); }
     const nx = Math.round((12192000 - w)/2);
     return `<a:off x="${nx}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect">`; }) + xml.slice(p1);
@@ -3107,11 +3113,13 @@ async function pptGenerar(){
     const ct = PPT.cam ? CAM.turnos.get(camKey(PPT.cam.f, PPT.cam.t)) : null;
     const lbl = ct ? `${dd2(ct.f)}/${mm2(ct.f)} ${ct.t}` : '';
     const filasCam = k => !ct ? [] : CAM_EQ.map(e=>{ const x = ct.eq[e]||{}; if (x.r===SS) return {eq:e, m:'NO VINCULADO'}; if (x[k]!=='✘') return null; return {eq:e, m: x[k==='r'?'rm':'fm'] || 'OTRO'}; }).filter(Boolean)
-      .map((z,i)=>{ const st = EST_VID[z.m] || EST_VID.OTRO, txt = z.m==='OTRO' ? 'NO DISPONIBLE' : `${CAM_MOT[z.m]} - ${z.m}`;
-        return {alto: !!st.alto, celdas:[{t:String(i+1)}, {t:z.eq, fill:'FFF9D6'}, {t:txt, fill:st.fill, color:st.color, b:true}]}; });
+      .map((z,i)=>{ const st = EST_VID[z.m] || EST_VID.OTRO, txt = z.m==='OTRO' ? 'NO DISPONIBLE' : `${CAM_MOT[z.m].replace(/^⚠\s*/,'')} - ${z.m}`;
+        return {m: EST_VID[z.m] ? z.m : 'OTRO', celdas:[Object.assign({t:String(i+1)}, CEL_N), Object.assign({t:z.eq}, CEL_EQ), {t:txt, fill:st.fill, color:st.color, b:true}]}; });
     for (const [n, k, nom] of [[6,'r','Rostro'],[7,'f','Frontal']]){
       let x = await rd(`ppt/slides/slide${n}.xml`);
-      x = pptTabla(x, `${nom} ${lbl}`, filasCam(k), 5900000);
+      const fl = filasCam(k);
+      x = pptTabla(x, `${nom} ${lbl}`, fl, 4983480);
+      x = setTextos(x, [['RESUMEN DE FALLAS', ct ? pptResumen(fl.map(f=>f.m)) : 'Sin datos de cámaras en la semana.']]);
       wr(`ppt/slides/slide${n}.xml`, x);
       // imágenes de ejemplo que subiste (arriba: NO CARGA, abajo: PANTALLA NEGRA)
       let rels = await rd(`ppt/slides/_rels/slide${n}.xml.rels`);
@@ -3126,9 +3134,11 @@ async function pptGenerar(){
     let s8 = await rd('ppt/slides/slide8.xml');
     s8 = setTextos(s8, [['Reporte de cámaras (Frontal) ', 'Reporte de cámaras (Audio) ']]);
     const aud = !ct ? [] : CAM_EQ.map(e=>({eq:e, a:(ct.eq[e]||{}).au||''}));
-    const filasAud = aud.filter(z=>z.a && z.a!=='OPERATIVO').map(z=>{ const st = EST_AUD[z.a]; return {celdas:[{t:String(+z.eq.slice(3))}, {t:z.eq, fill:'FFF9D6'}, {t:`${st.zh} - ${z.a}`, fill:st.fill, color:st.color, b:true}]}; });
+    const filasAud = aud.filter(z=>z.a && z.a!=='OPERATIVO').map(z=>{ const st = EST_AUD[z.a]; return {celdas:[Object.assign({t:String(+z.eq.slice(3))}, CEL_N), Object.assign({t:z.eq}, CEL_EQ), {t:`${st.zh} - ${z.a}`, fill:st.fill, color:st.color, b:true}]}; });
     const nOp = aud.filter(z=>z.a==='OPERATIVO').length, nNo = aud.filter(z=>z.a==='NO SE ESCUCHA').length, nMal = 65 - nOp - nNo;
-    s8 = pptTabla(s8, ct ? `AUDIO ${dd2(ct.f)}/${mm2(ct.f)}/${String(dDate(ct.f).getUTCFullYear()).slice(2)} ${ct.t}` : 'AUDIO', filasAud, 5750000);
+    const encA = ct ? `AUDIO ${dd2(ct.f)}/${mm2(ct.f)}/${String(dDate(ct.f).getUTCFullYear()).slice(2)} ${ct.t}` : 'AUDIO', mA = Math.ceil(filasAud.length/2);
+    s8 = pptTabla(s8, encA, filasAud.slice(0, mA), 5303520, 0, 800);
+    s8 = pptTabla(s8, encA, filasAud.slice(mA), 5303520, 1, 800);
     // tabla resumen (segunda tabla): valores y sin la fila «Sin problema»
     const pc = n => (Math.round(n*1000/65)/10).toFixed(1)+'%';
     const j0 = s8.lastIndexOf('<a:tbl>', s8.indexOf('<a:t>Estado</a:t>'));
