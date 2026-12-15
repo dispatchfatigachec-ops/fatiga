@@ -294,6 +294,8 @@ body.rol-lectura #regForm,body.rol-lectura .btn.pri:not(#pdfBtn):not(#gBtn),body
 .dia-asunto{border-bottom:1px solid #E1E5EE;padding-bottom:8px;margin-bottom:10px;font-size:14px}
 .dia-protw{max-width:900px;margin:12px 0}.dia-grafw svg{max-width:100%;height:auto}
 .dia-oculto{position:absolute;left:-10000px;top:0;width:900px;background:#fff}
+.dia-dec td{vertical-align:middle}.dia-dec tr.off td{opacity:.45}.dia-dec tr.off td:first-child{opacity:1}.dia-dec input[type=text],.dia-dec select{border:1px solid #C5CCD9;border-radius:6px;padding:4px 6px;font-size:13px;max-width:100%}
+.dia-dec .pc{font-size:11px;font-weight:700;color:#7A4B00;background:#FFF1D6;border-radius:4px;padding:1px 5px;margin-left:4px}.dia-dec-add select{border:1px solid #C5CCD9;border-radius:6px;padding:6px 8px;font-size:13.5px;width:100%}
 .dia-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:8px}
 .dia-foto{display:grid;grid-template-columns:110px 1fr;gap:10px;border:1px solid #E1E5EE;border-radius:8px;padding:8px;background:#fff}
 .dia-foto img{width:110px;height:140px;object-fit:cover;border-radius:6px}
@@ -499,9 +501,9 @@ table.t tbody tr:last-child td{border-bottom:none}
 .ac-s,.ac-m{display:inline-flex;min-width:20px;height:20px;padding:0 5px;border-radius:5px;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff;margin:1px;font-style:normal}.ac-s{background:#3D4F7A}.ac-m{background:#F08A24}
 table.t.ac-t{font-size:13px}table.t.ac-t th{font-size:11.5px;padding:7px 3px;text-align:center}table.t.ac-t th small{display:block;font-weight:500;font-size:10.5px;opacity:.85}table.t.ac-t th.l{text-align:left}
 table.t.ac-t td{text-align:center;border:1px solid #E3E8F0;height:38px;padding:4px 3px}table.t.ac-t td.l{text-align:left;padding-left:8px}
-table.t.ac-t th.ac-n{background:#2A2F6B}table.t.ac-t th.ac-h{background:#D97706}td.ac-hoy{box-shadow:inset 0 0 0 2px #1F3E9C}
+table.t.ac-t th.ac-n{background:#2B3F86}table.t.ac-t td.ac-nc{background:#F7F8FC}
 td.ac-fut,.ac-k{background:#E9EDF3!important}.ac-k{display:inline-block;width:22px;height:14px;border:1px solid #DCE3EE}
-td.ac-tot{font-weight:800;font-size:15px;background:#F5F7FB!important;white-space:nowrap}td.ac-tot small{display:block;font-weight:600;font-size:10.5px;color:#667085}
+td.ac-tot{font-weight:800;font-size:14px;background:#F5F7FB!important;white-space:nowrap}td.ac-tot small{display:block;font-weight:600;font-size:10.5px;color:#667085}
 .ac-ley{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#475467;margin-top:10px}.ac-ley span{display:flex;gap:6px;align-items:center}.ac-ord{margin-left:auto}
 .rk.m{border-left-color:#F08A24}
 .ac-t tr.tp-o td{background:#FFF7E0}.ac-t tr.tp-o .tp-pos{background:#E8B10C;color:#fff}.ac-t tr.tp-p td{background:#F3F5F9}.ac-t tr.tp-p .tp-pos{background:#98A2B3;color:#fff}.ac-t tr.tp-b td{background:#FBF1EA}.ac-t tr.tp-b .tp-pos{background:#B86B3A;color:#fff}
@@ -1099,7 +1101,7 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
   </div>
   <div class="box">
    <div class="cam-bar"><h3 style="margin:0;flex:1">Correo</h3><button type="button" class="btn pri" id="diaCopiar">1 · Copiar correo</button><button type="button" class="btn" id="diaGmail">2 · Abrir Gmail</button></div>
-   <p class="reg-msg" style="margin:0 0 8px">«Copiar correo» guarda los datos del día y copia el cuerpo con tablas e imágenes. «Abrir Gmail» abre un correo nuevo con asunto, Para y CC llenos: pega con Ctrl+V y adjunta los 2 PDF.</p>
+   <p class="reg-msg" style="margin:0 0 8px">«Copiar correo» guarda los datos del día y copia el cuerpo con tablas e imágenes. «Abrir Gmail» abre un correo nuevo con asunto, Para y CC llenos: pega con Ctrl+V y adjunta los PDF.</p>
    <details class="dia-dest"><summary>Destinatarios (se guardan en la base, no en la página)</summary>
     <label>Para<textarea id="diaPara" rows="2" placeholder="correo1@…, correo2@…"></textarea></label>
     <label>CC<textarea id="diaCc" rows="2"></textarea></label>
@@ -1117,6 +1119,12 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
    <p class="reg-msg" style="margin:0 0 8px">Para cada foto elige o escribe el equipo y el operador (al poner el equipo se llena el operador de la guardia de ese turno). Se arman 4 fotos por hoja. Las fotos no se suben a ningún lado: solo se usan para armar el PDF en esta computadora.</p>
    <datalist id="diaEqList"></datalist>
    <div id="diaFotos" class="dia-fotos"></div>
+   <h3 style="margin-top:16px">PDF 3 · Declaraciones de fatiga (Anexo 2)</h3>
+   <div class="cam-bar"><button type="button" class="btn pri" id="diaDecPdf">Descargar PDF de declaraciones</button><button type="button" class="btn" id="diaDecRecargar" title="Vuelve a traer las declaraciones del día desde la base">Volver a cargar del día</button><span class="reg-msg" id="diaDecN"></span></div>
+   <p class="reg-msg" style="margin:0 0 8px">Se cargan solas todas las declaraciones de fatiga del día elegido, turno día y turno noche. Desmarca las que no van y agrega otra de la base o un archivo de la PC. El PDF lleva una hoja de resumen y luego el acta de cada declaración (el archivo subido a Drive).</p>
+   <div id="diaDec"></div>
+   <div class="cam-bar dia-dec-add"><label style="flex:1;min-width:260px">Agregar una declaración de la base<select id="diaDecSel"></select></label><button type="button" class="btn" id="diaDecAdd">Agregar</button>
+    <label class="btn" for="diaDecFile">Agregar archivo de la PC…</label><input type="file" id="diaDecFile" accept="application/pdf,image/*" multiple class="hidden"></div>
   </div>
   <div class="box"><h3>Histórico</h3><p class="reg-msg">Sube una vez el Excel «01 Fatiga 2026» (hoja BD) para pasar el histórico de fatiga, pausas, neblina y check list a la base. Así el gráfico del mes sale completo.</p>
    <div><label class="btn" for="diaImport">Subir Excel 01 Fatiga…</label><input type="file" id="diaImport" accept=".xlsx,.xlsm,.xls" class="hidden"></div></div>
@@ -1332,7 +1340,7 @@ function procesar(raw){
     tipo: findCol(H,'Tipo de alerta'), hcom: findCol(H,'Hora de comunicación'), hres: findCol(H,'Hora de respuesta'),
     com: findCol(H,'Comunicado a'), acc: findCol(H,'Acción adoptada'), obs: findCol(H,'Observaciones'),
     pausa: findCol(H,'Pausa activa'), seg: findCol(H,'Capturas','Seguimiento 30'), det: findCol(H,'Tiempo detenido'), res: findCol(H,'Resultado'), rep: findCol(H,'En reporte'),
-    resp: findCol(H,'Responsable de la acción'), segR: findCol(H,'Seguimiento realizado'), acta: findCol(H,'Acta de declaración'), evid: findCol(H,'Evidencia del acta'), actaRev: findCol(H,'Acta revisada'), actaObs: findCol(H,'Observación del acta')
+    id: findCol(H,'ID'), resp: findCol(H,'Responsable de la acción'), segR: findCol(H,'Seguimiento realizado'), acta: findCol(H,'Acta de declaración'), evid: findCol(H,'Evidencia del acta'), actaRev: findCol(H,'Acta revisada'), actaObs: findCol(H,'Observación del acta')
   };
   if (c.fecha<0 || c.hora<0 || c.tipo<0) throw new Error('La hoja BD_Alertas no tiene las columnas Fecha, Hora de alerta y Tipo de alerta.');
   const rol = (fg, turno) => { const b = Math.floor((((fg-anchor)%21)+21)%21/7); return turno==='Día' ? 'ACB'[b] : 'BAC'[b]; };
@@ -1350,7 +1358,7 @@ function procesar(raw){
     let oper = reem || (raw.asigFn && raw.asigFn(fg, turno, eq, g)) || asign[eq+'|'+g];
     if (!oper){ const a = c.auto>=0 ? String(r[c.auto]??'').trim() : ''; oper = a && !a.startsWith('⚠') ? a : 'SIN ASIGNAR'; }
     const mc = c.hcom>=0 ? toMinutes(r[c.hcom]) : null;
-    (tipo===MANO ? mano : recs).push({ f, m, turno, fg, g, eq, oper, reem: !!reem, tipo, nivel: matriz[tipo] || 'Sin clasificar', fat: FATIGA.includes(tipo), res: 'C',
+    (tipo===MANO ? mano : recs).push({ id: c.id>=0 ? String(r[c.id]??'') : '', f, m, turno, fg, g, eq, oper, reem: !!reem, tipo, nivel: matriz[tipo] || 'Sin clasificar', fat: FATIGA.includes(tipo), res: 'C',
       minCom: mc==null ? null : ((mc - m + 1440) % 1440), mres: c.hres>=0 ? toMinutes(r[c.hres]) : null,
       com: (c.com>=0 && r[c.com]) || comunic[tipo] || '', acc: c.acc>=0 ? (r[c.acc]||'') : (acciones[tipo] || ''), obs: c.obs>=0 ? (r[c.obs]||'') : '',
       pausa: c.pausa>=0 ? String(r[c.pausa]??'') : '', seg: c.seg>=0 ? String(r[c.seg]??'') : '', det: c.det>=0 && r[c.det]!==null && r[c.det]!=='' && !isNaN(+r[c.det]) ? +r[c.det] : null,
@@ -2417,27 +2425,27 @@ function acuNDatos(){
 const acuCel = x => x ? `${x.s ? `<span class="ac-s">${x.s}</span>` : ''}${x.m ? `<span class="ac-m">${x.m}</span>` : ''}` : '';
 const acuLeyenda = extra => `<div class="ac-ley"><span><i class="ac-s">1</i> Identificado por sistema</span><span><i class="ac-m">1</i> Levantó la mano</span>${extra||''}</div>`;
 function acuFilas(ops, cols, max){
-  return ops.slice(0, max).map((o,i)=>`<tr class="${i<3?'tp-'+['o','p','b'][i]:''}"><td><span class="tp-pos">${i+1}</span></td><td class="l nw"><b>${esc(o.op)}</b> ${gChip(o.g)}</td>${cols.map(c=>c.fut ? '<td class="ac-fut"></td>' : `<td class="${c.hoy?'ac-hoy':''}">${acuCel(o.c.get(c.f))}</td>`).join('')}<td class="ac-tot">${o.s+o.m}<small>${o.s} sist. · ${o.m} mano</small></td></tr>`).join('');
+  return ops.slice(0, max).map((o,i)=>`<tr><td>${i+1}</td><td class="l nw"><b>${esc(o.op)}</b>${cols.length && cols[0].t ? '' : ' '+gChip(o.g)}</td>${cols.map(c=>c.fut ? '<td class="ac-fut"></td>' : `<td class="${c.t==='Noche'?'ac-nc':''}">${acuCel(o.c.get(c.f))}</td>`).join('')}<td class="ac-tot">${o.s+o.m}${o.m ? `<small>${o.m} mano</small>` : ''}</td></tr>`).join('');
 }
 function acuGuardia(P){
-  const A = acuGDatos(), D = S.data, info = rsInfo(periodoActual());
-  const corte = A.enCurso ? `corte: ${fmtY(A.r.f)}, turno ${A.r.t==='Día'?'día':'noche'} (en curso)` : `guardia completa · ${fmt(A.b)} al ${fmt(A.b+13)}`;
-  const sub = `Top 10 por día durante los 14 días de la guardia · ${corte}`;
-  const chips = `<span>Guardia ${gChip(A.g)} · 7 días ☀ + 7 noches ☾</span>`;
-  const h0 = head('ACUMULADO DE LA GUARDIA · OPERADORES REPETITIVOS', sub, chips);
+  const A = acuGDatos();
+  const sub = `${fmt(A.b)} al ${fmt(A.b+13)} · ` + (A.enCurso ? `en curso: día ${A.hoyN} de 14 (corte ${fmtC(A.r.f)}, turno ${A.r.t==='Día'?'día':'noche'})` : 'guardia completa');
+  const chips = `<span>Guardia ${gChip(A.g)}</span>`;
+  const h0 = head('ACUMULADO DE LA GUARDIA', sub, chips);
   const rep = A.ops.filter(o=>o.s+o.m>=2).length;
   const tile = (l, v, sb, c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${sb}</i></div>`;
-  const kp = `<div class="rk-row rk5">` + tile('Avance de la guardia', A.enCurso ? `${A.hoyN} / 14` : '14 / 14', A.enCurso ? 'días trabajados' : 'guardia completa')
-    + tile('Identificados por sistema', A.nS, 'eventos de fatiga E-Mine', 'f') + tile('Levantaron la mano', A.nM, 'reportes voluntarios', 'm')
-    + tile('Repetitivos', rep, 'operadores con 2 o más', 'c') + tile('Operadores con eventos', A.ops.length, A.enCurso ? 'en la guardia hasta hoy' : 'en la guardia') + `</div>`;
-  if (!A.ops.length) return `<section class="sheet${P?' pres':''} rs tp ac">${h0}${kp}<div class="box"><div class="empty">Sin eventos de fatiga ni reportes voluntarios con operador en esta guardia${A.enCurso?' hasta ahora':''}.${A.sin?` (${A.sin} sin operador asignado)`:''}</div></div></section>`;
-  const ths = A.cols.map(c=>`<th class="${c.t==='Noche'?'ac-n':''} ${c.hoy?'ac-h':''}">${fmtC(c.f)}<small>${c.lbl}</small></th>`).join('');
-  const tabla = `<div class="box ac-box"><table class="t ac-t"><thead><tr><th>#</th><th class="l">Operador</th>${ths}<th>Total</th></tr></thead><tbody>${acuFilas(A.ops, A.cols, 10)}</tbody></table>
-    ${acuLeyenda(`<span><i class="ac-fut ac-k"></i> días que faltan</span><span class="ac-ord">Orden: total → más días con eventos → último evento</span>`)}
-    ${A.sin ? `<div class="nota">${A.sin} evento${A.sin===1?'':'s'} sin operador asignado (no entra${A.sin===1?'':'n'} al ranking).</div>` : ''}${A.ops.length>10 ? `<div class="nota">${A.ops.length-10} operador${A.ops.length-10===1?'':'es'} más con eventos: ver vista Detallado.</div>` : ''}</div>`;
-  let h = `<section class="sheet${P?' pres':''} rs tp ac">${h0}${kp}${tabla}</section>`;
-  if (!P && A.ops.length>10) h += `<section class="sheet rs tp ac">${head('ACUMULADO DE LA GUARDIA · LISTA COMPLETA', sub, chips)}<div class="box ac-box"><table class="t ac-t"><thead><tr><th>#</th><th class="l">Operador</th>${ths}<th>Total</th></tr></thead><tbody>${acuFilas(A.ops, A.cols, 300)}</tbody></table>${acuLeyenda()}</div></section>`;
-  return h;
+  const kp = `<div class="rk-row rk4">` + tile('Eventos de fatiga', A.nS, 'identificados por el sistema', 'f')
+    + tile('Levantaron la mano', A.nM, 'reportes voluntarios', 'm')
+    + tile('Operadores con eventos', A.ops.length, A.enCurso ? 'en la guardia hasta hoy' : 'en la guardia')
+    + tile('Repetitivos', rep, 'operadores con 2 o más', rep ? 'c' : '') + `</div>`;
+  if (!A.ops.length) return `<section class="sheet${P?' pres':''} rs ac">${h0}${kp}<div class="box"><div class="empty">Sin eventos de fatiga ni reportes voluntarios con operador en esta guardia${A.enCurso?' hasta ahora':''}.${A.sin?` (${A.sin} sin operador asignado)`:''}</div></div></section>`;
+  const ths = A.cols.map(c=>`<th class="${c.t==='Noche'?'ac-n':''}">${fmtC(c.f)}<small>${c.t==='Día'?'Día':'Noche'}</small></th>`).join('');
+  const thead = `<thead><tr><th>#</th><th class="l">Operador</th>${ths}<th>Total</th></tr></thead>`;
+  const notas = [A.sin ? `${A.sin} evento${A.sin===1?'':'s'} sin operador asignado (no entra${A.sin===1?'':'n'} al ranking).` : '', P && A.ops.length>10 ? `${A.ops.length-10} operador${A.ops.length-10===1?'':'es'} más con eventos: ver vista Detallado.` : ''].filter(Boolean);
+  const ley = `<div class="ac-ley"><span><i class="ac-s">1</i> Sistema</span><span><i class="ac-m">1</i> Levantó la mano</span>${A.enCurso ? '<span><i class="ac-fut ac-k"></i> Días que faltan</span>' : ''}</div>`;
+  // presentación: Top 10 en una hoja · detallado: la lista completa
+  const tabla = `<div class="box ac-box"><h3>Operadores con eventos por día <small>ordenados por total</small></h3><table class="t ac-t">${thead}<tbody>${acuFilas(A.ops, A.cols, P ? 10 : 300)}</tbody></table>${ley}${notas.map(x=>`<div class="nota">${x}</div>`).join('')}</div>`;
+  return `<section class="sheet${P?' pres':''} rs ac">${h0}${kp}${tabla}</section>`;
 }
 const ACU_MIN = 4; // guardias completas mínimas para comparar la última noche
 function acuNoche(P){
@@ -3436,8 +3444,8 @@ function asigPintar(){
 }
 async function asigGuardar(){
   if (!regListo()){ aviso('Falta la conexión a la base', 'Ve a Registro → ⚙ Conexión.', 'err'); return; }
-  const {f,t,g} = ASIG.cur, filas = Object.entries(ASIG.edit).filter(([e,o])=>o).map(([eq,op])=>({eq, op}));
-  const sinConf = filas.filter(x=>!ASIG.ok.has(x.eq)).length;
+  const {f,t,g} = ASIG.cur, filas = Object.entries(ASIG.edit).map(([eq,op])=>({eq, op: op||''}));
+  const sinConf = filas.filter(x=>x.op && !ASIG.ok.has(x.eq)).length, vacios = filas.filter(x=>!x.op && esCamion(x.eq)).length;
   if (sinConf && !confirm(`${sinConf} equipo(s) no están marcados como «Mismo» ni se cambiaron. ¿Guardar igual con el operador que tienen?`)) return;
   const tt = aviso('Guardando operadores…', `${fmtS(f)} turno ${t.toLowerCase()}`, 'info'); $('asGuardar').disabled = true;
   try {
@@ -3446,11 +3454,11 @@ async function asigGuardar(){
     const ops = (REG.ops||[]).slice(1).filter(r=>!(String(r[1]).toUpperCase()===g && esCamion(String(r[2]))));
     CAM_EQ.forEach(e=>{ if (ASIG.edit[e]) ops.push([ASIG.edit[e], g, e]); });
     await regApiPost({action:'ops', ops});
-    const nuevos = filas.map(x=>x.op).filter(o=>!ASIG.lista.includes(o));
+    const nuevos = filas.map(x=>x.op).filter(o=>o && !ASIG.lista.includes(o));
     if (nuevos.length){ ASIG.lista = [...new Set([...ASIG.lista, ...nuevos])].sort(); await regApiPost({action:'lista', nombres:ASIG.lista}); }
     ASIG.tocado = false;
     await regCargar(true);
-    tt.set('Operadores guardados', `${filas.length} equipos${nuevos.length?` · ${nuevos.length} nombre(s) nuevo(s) agregados a la lista`:''}`, 'ok');
+    tt.set('Operadores guardados', `${filas.length - filas.filter(x=>!x.op).length} equipos con operador${vacios?` · ${vacios} camión(es) en blanco`:''}${nuevos.length?` · ${nuevos.length} nombre(s) nuevo(s) agregados a la lista`:''}`, 'ok');
   } catch(e){ tt.set('No se guardaron los operadores', e.message, 'err'); }
   finally { $('asGuardar').disabled = false; }
 }
@@ -3461,15 +3469,25 @@ function asigExcel(){
   const ts = [...ASIG.turnos.values()].filter(x=>x.f>=ini && asOrd(x.f,x.t) <= asOrd(ASIG.cur.f, ASIG.cur.t)).sort((a,b)=>asOrd(a.f,a.t)-asOrd(b.f,b.t));
   if (!ASIG.guardado){ aviso('Turno sin guardar', 'El Excel lleva solo los turnos guardados. Guarda primero este turno.', 'warn'); }
   if (!ts.length){ aviso('No hay turnos guardados en el mes', '', 'err'); return; }
-  const fecha = x => dDate(x.f).toISOString().slice(0,10), dt = x => { const z = dDate(x.f); return new Date(z.getUTCFullYear(), z.getUTCMonth(), z.getUTCDate()); };
-  const id = (x,e) => `${fmt(x.f)}${x.t==='Día'?'DIA':'NOCHE'}${e}`;
+  // cada turno guardado lleva la lista completa de equipos (65 camiones y las excavadoras); el que no tiene operador va en blanco
+  const eqs = asigEquipos();
   const cam = [['ID','FECHA','TURNO','CAMION','OPERADORES']], exc = [['ID','FECHA','TURNO','EXCAVADORA','OPERADORES']];
-  ts.forEach(x=>Object.keys(x.eq).sort().forEach(e=>{ const row = [id(x,e), x.f, x.t==='Día'?'DIA':'NOCHE', e, x.eq[e]]; (esCamion(e)?cam:exc).push(row); }));
+  ts.forEach(x=>{ const tu = x.t==='Día' ? 'DIA' : 'NOCHE';
+    eqs.cam.forEach(e=>cam.push([`${x.f}${tu}${e}`, x.f, tu, e, x.eq[e]||'']));
+    eqs.exc.forEach(e=>exc.push([`${x.f}${tu}${e}`, x.f, tu, e, x.eq[e]||'']));
+  });
   const wb = XLSX.utils.book_new();
-  const mk = (aoa, w) => { const ws = XLSX.utils.aoa_to_sheet(aoa); for (let r=1; r<aoa.length; r++){ const c = ws[XLSX.utils.encode_cell({r, c:1})]; if (c && typeof c.v==='number' && aoa[0][1]==='FECHA') c.z = 'dd/mm/yyyy'; } ws['!cols'] = w.map(x=>({wch:x})); ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:aoa.length-1, c:aoa[0].length-1}})}; return ws; };
+  const mk = (aoa, w) => { const ws = XLSX.utils.aoa_to_sheet(aoa);
+    if (aoa[0][1]==='FECHA') for (let r=1; r<aoa.length; r++){
+      const b = ws[XLSX.utils.encode_cell({r, c:1})]; if (b && typeof b.v==='number') b.z = 'dd/mm/yyyy';
+      // ID = =CONCAT(B,C,D): número de la fecha + turno + equipo (ej. 46357DIADT-001), igual que el Excel del grupo
+      const n = r+1; ws[XLSX.utils.encode_cell({r, c:0})] = {t:'s', v:aoa[r][0], f:`_xlfn.CONCAT(B${n},C${n},D${n})`};
+      const o = XLSX.utils.encode_cell({r, c:4}); if (!ws[o]) ws[o] = {t:'s', v:''};
+    }
+    ws['!cols'] = w.map(x=>({wch:x})); ws['!autofilter'] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:aoa.length-1, c:aoa[0].length-1}})}; return ws; };
   XLSX.utils.book_append_sheet(wb, mk([['OPERADORES CAMION'], ...(ASIG.lista.length ? ASIG.lista : asigNombres()).map(n=>[n])], [40]), 'BD_OPERADORES');
-  XLSX.utils.book_append_sheet(wb, mk(cam, [28,12,8,10,40]), 'BD_REGISTROCAM');
-  XLSX.utils.book_append_sheet(wb, mk(exc, [28,12,8,12,40]), 'BD_REGISTROEXC');
+  XLSX.utils.book_append_sheet(wb, mk(cam, [18,12,8,10,40]), 'BD_REGISTROCAM');
+  XLSX.utils.book_append_sheet(wb, mk(exc, [18,12,8,12,40]), 'BD_REGISTROEXC');
   guardar(`Seguimiento_de_operadores_${MES}.xlsx`, new Blob([XLSX.write(wb, {bookType:'xlsx', type:'array'})])).then(()=>aviso('Excel descargado', `${ts.length} turno(s) de ${MES.toLowerCase()}`, 'ok'));
 }
 /* importar el Excel «Seguimiento de operadores» (lista y turnos registrados) */
@@ -4089,6 +4107,7 @@ function diaPintar(){
     .replace(/<p><img src="#prot"[^>]*><\/p>/, `<div class="dia-protw">${$('diaProt').innerHTML}</div>`)
     .replace(/<p><img src="#graf"[^>]*><\/p>/, `<div class="dia-grafw">${svg}</div>`);
   diaFotosPintar();
+  diaDecPintar();
 }
 async function diaImagenes(){
   // protocolo y gráfico como imágenes PNG para pegarlas en Gmail
@@ -4127,7 +4146,7 @@ async function diaCopiar(){
     const imgs = await diaImagenes(), html = diaCuerpo(o, imgs);
     const tmp = document.createElement('div'); tmp.innerHTML = html;
     await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type:'text/html'}), 'text/plain': new Blob([tmp.innerText], {type:'text/plain'})})]);
-    t.set('Correo copiado', 'Ábrelo en Gmail y pega con Ctrl+V. Luego adjunta los 2 PDF.', 'ok'); logCliente('Copiar correo', diaAsunto());
+    t.set('Correo copiado', 'Ábrelo en Gmail y pega con Ctrl+V. Luego adjunta los PDF.', 'ok'); logCliente('Copiar correo', diaAsunto());
   } catch(e){ t.set('No se pudo copiar', e.message + ' · Selecciona la vista previa y copia con Ctrl+C.', 'err'); }
 }
 function diaGmail(){
@@ -4197,6 +4216,139 @@ async function diaEvidPdf(){
     await guardar(nom, pdf.output('blob')); t.set('PDF de evidencias descargado', nom, 'ok');
   } catch(e){ t.set('No se armó el PDF', e.message, 'err'); }
 }
+
+/* ---- PDF de declaraciones de fatiga (Anexo 2) del día: turno día + turno noche ---- */
+const PDFLIB_URLS = ['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js', 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'];
+async function diaPdfLib(){
+  for (const u of PDFLIB_URLS){ try { await pptCargarLib(u, ()=>window.PDFLib); if (window.PDFLib) return window.PDFLib; } catch(e){} }
+  throw new Error('No se pudo cargar la librería de PDF (revisa la conexión a internet).');
+}
+const diaDecKey = r => r.id ? 'id:'+r.id : ['r', r.f, r.m, r.eq, r.tipo].join('|');
+function diaDecBase(){ const D = REG.base || S.data; return D ? D.recs.concat(D.mano||[]) : []; }
+function diaDecDesdeBase(f){
+  const L = diaDecBase().filter(r=>r.fg===f && tieneDecl(r.acta, r.acc, r.evid))
+    .sort((a,b)=>((a.m-420+1440)%1440)-((b.m-420+1440)%1440));
+  DIA.dec = { f, items: L.map(r=>({k: diaDecKey(r), r, inc:true})) };
+}
+function diaDecPintar(){
+  if (!DIA.dec || DIA.dec.f!==DIA.f) diaDecDesdeBase(DIA.f);
+  const L = DIA.dec.items, ya = new Set(L.map(x=>x.k));
+  const fila = (x,i) => { const r = x.r;
+    if (r) return `<tr class="${x.inc?'':'off'}"><td><input type="checkbox" data-dinc="${i}" ${x.inc?'checked':''} aria-label="Incluir en el PDF"></td><td class="nw">${fmtC(r.f)} <b>${hhmm(r.m)}</b></td><td>${r.turno}</td><td>${gChip(r.g)}</td><td>${esc(r.eq)}</td><td class="l">${esc(r.oper)}</td><td class="l">${esc(r.tipo)}</td>
+      <td>${/^https?:/i.test(r.evid||'') ? `<a href="${esc(r.evid)}" target="_blank" rel="noopener">ver acta</a>` : '<span class="aw" title="Marcada con declaración pero sin archivo en Drive">sin archivo</span>'}</td><td>${x.extra ? `<button type="button" class="lnk" data-ddel="${i}" style="color:#C62828">Quitar</button>` : ''}</td></tr>`;
+    return `<tr class="${x.inc?'':'off'}"><td><input type="checkbox" data-dinc="${i}" ${x.inc?'checked':''} aria-label="Incluir en el PDF"></td><td class="nw">${fmtC(DIA.f)}</td>
+      <td><select data-dpc="${i}" data-c="t"><option ${x.t==='Día'?'selected':''}>Día</option><option ${x.t==='Noche'?'selected':''}>Noche</option></select></td><td></td>
+      <td><input type="text" list="diaEqList" data-dpc="${i}" data-c="eq" value="${esc(x.eq)}" placeholder="DT-0xx" size="7"></td><td class="l"><input type="text" list="regOpList" data-dpc="${i}" data-c="op" value="${esc(x.op)}" placeholder="Operador" style="width:100%"></td>
+      <td class="l">${esc(x.name)} <span class="pc">PC</span></td><td>archivo de la PC</td><td><button type="button" class="lnk" data-ddel="${i}" style="color:#C62828">Quitar</button></td></tr>`; };
+  $('diaDec').innerHTML = L.length ? `<div class="dia-scroll"><table class="t dia-dec"><thead><tr><th>Incluir</th><th>Fecha y hora</th><th>Turno</th><th>Guardia</th><th>Equipo</th><th class="l">Operador</th><th class="l">Tipo de alerta</th><th>Acta</th><th></th></tr></thead><tbody>${L.map(fila).join('')}</tbody></table></div>`
+    : `<div class="reg-msg">No hay declaraciones de fatiga registradas el ${fmt(DIA.f)} (turno día ni noche). Puedes agregar una de la base o un archivo de la PC.</div>`;
+  // para agregar: las alertas del día que no están en la lista y las declaraciones de los 7 días anteriores
+  const cand = diaDecBase().filter(r=>!ya.has(diaDecKey(r)) && (r.fg===DIA.f || (r.fg>=DIA.f-7 && r.fg<=DIA.f+1 && tieneDecl(r.acta, r.acc, r.evid))))
+    .sort((a,b)=>(b.fg-a.fg) || (((b.m-420+1440)%1440)-((a.m-420+1440)%1440)));
+  DIA.decCand = cand;
+  $('diaDecSel').innerHTML = `<option value="">${cand.length ? 'Elige una alerta…' : 'No hay más alertas para agregar'}</option>` + cand.map((r,i)=>`<option value="${i}">${fmtC(r.f)} ${hhmm(r.m)} · ${r.turno} · ${esc(r.eq)} · ${esc(r.oper)} · ${esc(r.tipo)}${tieneDecl(r.acta, r.acc, r.evid) ? (/^https?:/i.test(r.evid||'') ? ' · con acta' : ' · declaración sin archivo') : ''}</option>`).join('');
+  const n = L.filter(x=>x.inc).length, sinA = L.filter(x=>x.inc && x.r && !/^https?:/i.test(x.r.evid||'')).length;
+  $('diaDecN').textContent = L.length ? `${n} de ${L.length} ${L.length===1?'declaración':'declaraciones'} en el PDF${sinA ? ` · ${sinA} sin archivo (solo salen en el resumen)` : ''}` : '';
+}
+async function diaDecArchivo(file){
+  return { k: 'pc:'+Date.now()+Math.random(), inc:true, name: file.name, mime: file.type, bytes: await file.arrayBuffer(), eq: (m => m ? 'DT-'+m[1].padStart(3,'0') : '')(file.name.match(/DT-?\s?(\d{1,3})/i)), op:'', t:'Día' };
+}
+// trae el archivo del acta desde Drive (el Apps Script lo lee y lo devuelve en base64)
+async function diaDecBajar(url){
+  const j = await regApiPost({action:'acta', url});
+  if (!j || !j.data) throw new Error('la base no devolvió el archivo (actualiza el Apps Script a la v3)');
+  const bin = atob(j.data), u8 = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+  return { mime: j.mime || '', bytes: u8, name: j.nombre || '' };
+}
+// cualquier imagen a JPEG (respeta la orientación de la foto del celular), máx. 2000 px
+async function diaDecJpeg(bytes, mime){
+  const bmp = await createImageBitmap(new Blob([bytes], {type: mime || 'image/jpeg'}));
+  const k = Math.min(1, 2000/Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  const b = await new Promise(ok=>c.toBlob(ok, 'image/jpeg', 0.85));
+  return { bytes: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height };
+}
+async function diaDecPdf(){
+  const L = (DIA.dec && DIA.dec.items || []).filter(x=>x.inc);
+  if (!L.length){ aviso('No hay declaraciones marcadas', 'Marca al menos una o agrega un archivo.', 'warn'); return; }
+  const t = aviso('Armando el PDF de declaraciones…', '', 'info'); $('diaDecPdf').disabled = true;
+  try {
+    const { PDFDocument, StandardFonts, rgb } = await diaPdfLib();
+    const pdf = await PDFDocument.create(), fR = await pdf.embedFont(StandardFonts.Helvetica), fB = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const W = 595.28, H = 841.89, M = 32;
+    const txt = s => String(s??'').normalize('NFC').replace(/[☐-➿]/g,'').replace(/[^\x20-\x7E\xA0-\xFF–—‘’“”•…]/g,'?');
+    const corta = (s, f, sz, w) => { s = txt(s); if (f.widthOfTextAtSize(s, sz) <= w) return s; while (s.length && f.widthOfTextAtSize(s+'…', sz) > w) s = s.slice(0,-1); return s+'…'; };
+    const D = REG.base || S.data, f = DIA.f, d = dDate(f), dd = `${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${String(d.getUTCFullYear()).slice(2)}`;
+    // datos de cada fila (de la base o de la PC)
+    const filas = L.map((x,i)=> x.r ? {n:i+1, fh:`${fmt(x.r.f)} ${hhmm(x.r.m)}`, tu:x.r.turno, g:x.r.g, eq:x.r.eq, op:x.r.oper, tipo:x.r.tipo, x}
+      : {n:i+1, fh:fmt(f), tu:x.t, g: D ? D.rol(f, x.t) : '', eq:x.eq, op:x.op, tipo:'Archivo agregado: '+x.name, x});
+    // 1) bajar los archivos
+    for (const [i,fl] of filas.entries()){
+      const x = fl.x; t.set('Armando el PDF de declaraciones…', `Leyendo acta ${i+1} de ${filas.length}`, 'info');
+      try {
+        if (!x.r) fl.file = { mime: x.mime, bytes: new Uint8Array(x.bytes) };
+        else if (/^https?:/i.test(x.r.evid||'')) fl.file = await diaDecBajar(x.r.evid);
+        else fl.est = 'Sin archivo';
+        if (fl.file){ const mm = fl.file.mime, b = fl.file.bytes;
+          const esPdf = /pdf/i.test(mm) || (b[0]===0x25 && b[1]===0x50 && b[2]===0x44 && b[3]===0x46);
+          if (esPdf){ fl.src = await PDFDocument.load(b, {ignoreEncryption:true}); fl.est = `Adjunta (${fl.src.getPageCount()} pág.)`; }
+          else { fl.img = await diaDecJpeg(b, mm); fl.est = 'Adjunta (foto)'; } }
+      } catch(e){ fl.est = 'No se pudo leer'; fl.err = e.message; }
+    }
+    // 2) hoja de resumen
+    const gD = D ? D.rol(f,'Día') : '', gN = D ? D.rol(f,'Noche') : '';
+    const cols = [['#',18],['Fecha y hora',78],['Turno',40],['Guardia',40],['Equipo',46],['Operador',140],['Tipo de alerta',90],['Acta',79]];
+    let pg, y; const fs = 8.5, rh = 16;
+    const nueva = (prim) => { pg = pdf.addPage([W,H]); y = H - M;
+      pg.drawRectangle({x:M, y:y-38, width:W-2*M, height:38, color:rgb(0.12,0.24,0.61)});
+      pg.drawText(txt('DECLARACIONES DE FATIGA (ANEXO 2)'), {x:M+12, y:y-17, size:13, font:fB, color:rgb(1,1,1)});
+      pg.drawText(txt(`Día ${fmt(f)} · turno día (guardia ${gD}) y turno noche (guardia ${gN})`), {x:M+12, y:y-31, size:9, font:fR, color:rgb(1,1,1)});
+      y -= 52;
+      if (prim){ const nA = filas.filter(x=>x.src||x.img).length;
+        pg.drawText(txt(`${filas.length} ${filas.length===1?'declaración':'declaraciones'} · ${nA} con acta adjunta${filas.length-nA ? ` · ${filas.length-nA} sin archivo` : ''}`), {x:M, y, size:10, font:fB, color:rgb(0.1,0.13,0.18)}); y -= 18; }
+      let cx = M; pg.drawRectangle({x:M, y:y-rh+4, width:W-2*M, height:rh, color:rgb(0.93,0.95,0.98)});
+      cols.forEach(([h,w])=>{ pg.drawText(txt(h), {x:cx+3, y:y-8, size:fs, font:fB, color:rgb(0.2,0.25,0.33)}); cx += w; }); y -= rh; };
+    nueva(true);
+    filas.forEach(fl=>{
+      if (y < M + rh) nueva(false);
+      const v = [fl.n, fl.fh, fl.tu, fl.g, fl.eq, fl.op, fl.tipo, fl.est]; let cx = M;
+      cols.forEach(([h,w],k)=>{ const bad = k===7 && !(fl.src||fl.img); pg.drawText(corta(v[k], k===5?fB:fR, fs, w-6), {x:cx+3, y:y-8, size:fs, font:k===5?fB:fR, color: bad ? rgb(0.75,0.15,0.11) : rgb(0.1,0.13,0.18)}); cx += w; });
+      pg.drawLine({start:{x:M, y:y-rh+4}, end:{x:W-M, y:y-rh+4}, thickness:0.5, color:rgb(0.88,0.9,0.93)}); y -= rh;
+    });
+    const malas = filas.filter(x=>x.err);
+    if (malas.length){ y -= 8; malas.forEach(fl=>{ if (y < M+12) nueva(false); pg.drawText(corta(`#${fl.n}: ${fl.err}`, fR, 8, W-2*M), {x:M, y, size:8, font:fR, color:rgb(0.75,0.15,0.11)}); y -= 11; }); }
+    // 3) las actas, en el mismo orden
+    for (const fl of filas){
+      const cab = `Declaración ${fl.n} de ${filas.length} · ${fl.eq||'—'} · ${fl.op||'—'} · ${fl.fh} · turno ${String(fl.tu||'').toLowerCase()}${fl.g?` · guardia ${fl.g}`:''}`;
+      if (fl.src){ const ps = await pdf.copyPages(fl.src, fl.src.getPageIndices()); ps.forEach(p=>pdf.addPage(p)); }
+      else if (fl.img){ const p = pdf.addPage([W,H]), im = await pdf.embedJpg(fl.img.bytes);
+        p.drawText(corta(cab, fB, 10, W-2*M), {x:M, y:H-M-6, size:10, font:fB, color:rgb(0.1,0.13,0.18)});
+        const aw = W-2*M, ah = H-2*M-22, k = Math.min(aw/fl.img.w, ah/fl.img.h), w = fl.img.w*k, h = fl.img.h*k;
+        p.drawImage(im, {x:M+(aw-w)/2, y:M+(ah-h), width:w, height:h}); }
+    }
+    const nom = `DECLARACIONES DE FATIGA_${dd}.pdf`;
+    await guardar(nom, new Blob([await pdf.save()], {type:'application/pdf'}));
+    t.set('PDF de declaraciones descargado', `${nom}${malas.length ? ` · ${malas.length} acta(s) no se pudieron leer (ver la hoja de resumen)` : ''}`, malas.length ? 'warn' : 'ok');
+  } catch(e){ t.set('No se armó el PDF de declaraciones', e.message, 'err'); }
+  finally { $('diaDecPdf').disabled = false; }
+}
+function diaDecInit(){
+  $('diaDecPdf').addEventListener('click', diaDecPdf);
+  $('diaDecRecargar').addEventListener('click', ()=>{ diaDecDesdeBase(DIA.f); diaDecPintar(); });
+  $('diaDecAdd').addEventListener('click', ()=>{ const v = $('diaDecSel').value; if (v==='') return; const r = DIA.decCand[+v]; if (!r) return;
+    DIA.dec.items.push({k: diaDecKey(r), r, inc:true, extra:true}); diaDecPintar(); });
+  $('diaDecFile').addEventListener('change', async ()=>{ const fs = [...$('diaDecFile').files]; $('diaDecFile').value = ''; if (!fs.length) return;
+    for (const f of fs){ if (!/^(application\/pdf|image\/)/.test(f.type)){ aviso('Archivo no válido', f.name+' · solo PDF o imagen', 'err'); continue; } DIA.dec.items.push(await diaDecArchivo(f)); }
+    diaDecPintar(); });
+  $('diaDec').addEventListener('change', e=>{ const d = e.target.dataset;
+    if (d.dinc!=null){ DIA.dec.items[+d.dinc].inc = e.target.checked; diaDecPintar(); return; }
+    if (d.dpc!=null){ const x = DIA.dec.items[+d.dpc];
+      if (d.c==='eq'){ let v = e.target.value.trim().toUpperCase(); const m = v.match(/^(?:DT-?)?(\d{1,3})$/); if (m) v = 'DT-'+m[1].padStart(3,'0'); x.eq = v; if (!x.op){ const op = diaOperDe(v, x.t); if (op) x.op = op; } diaDecPintar(); }
+      else if (d.c==='t'){ x.t = e.target.value; diaDecPintar(); }
+      else if (d.c==='op') x.op = e.target.value.trim(); } });
+  $('diaDec').addEventListener('click', e=>{ const d = e.target.dataset; if (d.ddel!=null){ DIA.dec.items.splice(+d.ddel, 1); diaDecPintar(); } });
+}
 /* ---- importar el histórico del Excel «01 Fatiga 2026» (hoja BD) ---- */
 async function diaImportar(file){
   if (!regListo()){ aviso('Falta la conexión a la base', '', 'err'); return; }
@@ -4241,6 +4393,7 @@ function diaInit(){
   $('diaCorreoG').addEventListener('click', diaGuardarCorreo);
   $('diaRepPdf').addEventListener('click', diaReportePdf);
   $('diaEvidPdf').addEventListener('click', diaEvidPdf);
+  diaDecInit();
   $('diaFotoIn').addEventListener('change', async ()=>{ const fs = [...$('diaFotoIn').files]; $('diaFotoIn').value = ''; if (!fs.length) return;
     const t = aviso('Cargando fotos…', `${fs.length}`, 'info');
     try { for (const f of fs) DIA.fotos.push(await diaFotoCargar(f)); t.set('Fotos agregadas', `${fs.length}`, 'ok'); } catch(e){ t.set('Alguna foto no se cargó', e.message, 'err'); }
