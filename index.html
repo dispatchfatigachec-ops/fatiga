@@ -268,7 +268,28 @@ body.rol-lectura #regForm,body.rol-lectura .btn.pri:not(#pdfBtn):not(#gBtn),body
 .ppt-imgs > div b{flex-basis:100%;font-size:13px}
 #secPpt .lnk{background:none;border:none;color:#C62828;font-weight:600;cursor:pointer}
 .ppt-cap{position:absolute;left:-12000px;top:0;width:1300px;background:#fff}
-.pp-cap{width:1300px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:12px}
+.pp-cap{width:1200px;padding:10px;background:#fff;display:flex;flex-direction:column;gap:14px}
+/* estilo solo para las láminas 2 a 5 del PowerPoint: letra más grande, títulos CHEC con barra ámbar */
+.pp-cap .box{background:#fff;border:1px solid #D9DEE8;border-radius:10px;padding:14px 18px;gap:8px}
+.pp-cap .box h3{font-size:20px;color:#15388C;border-left:5px solid #F2A900;padding-left:10px;line-height:1.25}
+.pp-cap .box .sub{font-size:14px;margin-top:0}
+.pp-cap .legend{font-size:15px;gap:6px 18px}
+.pp-cap .legend i{width:13px;height:13px}
+.pp-cap .tcards{gap:10px}
+.pp-cap .tcard{border-left-width:6px}
+.pp-cap .tcard span{font-size:14px}
+.pp-cap .tcard i{font-size:13px}
+.pp-cap .tcards.compact .tcard{min-height:76px;padding:8px 11px}
+.pp-cap .tcards.compact .tcard b{font-size:30px}
+.pp-cap .resumen{font-size:15px;padding:8px 14px}
+.pp-cap .turno-tit{font-size:15px;color:#15388C}
+.pp-cap .nota{font-size:14px}
+.pp-cap .pill{font-size:13px}
+.pp-cap table.t{font-size:14px}
+.pp-cap table.t th{background:#15388C;font-size:13.5px;padding:8px 6px}
+.pp-cap table.t td{padding:7px 7px}
+.pp-cap table.t td.l[style]{font-size:12.5px!important}
+.pp-cap table.t td:nth-child(-n+5){white-space:nowrap}
 /* ===== Correo diario ===== */
 .dia-t{font-size:13.5px;max-width:1100px}.dia-t td,.dia-t th{padding:6px 8px}
 .dia-t input{width:80px;border:1px solid #C5CCD9;border-radius:6px;padding:5px 7px;text-align:center;font-size:14px}
@@ -3010,15 +3031,20 @@ function pptCamTurno(fin){
   return L.length ? L[L.length-1] : null;
 }
 /* bloques HTML de la página que se convierten en imagen para las láminas 2 a 5 */
+/* para el PowerPoint: leyenda y barras solo con los niveles que aparecen, y letra de los gráficos más grande */
+const pptNiveles = d => NIVELES.filter(n=>d.some(r=>r.nivel===n));
+const pptLeyenda = d => { const n = pptNiveles(d); return n.length ? legendHTML(n.map(x=>[x,NIV_COL[x]])) : ''; };
+const pptNivelBars = (d, W) => hBars(pptNiveles(d).map(n=>({label:n, segs:[{n, c:NIV_COL[n], v:count(d,r=>r.nivel===n)}]})), {W, rowH:30, empty:'Sin alertas'});
+const pptLetra = (html, k) => html.replace(/font-size="([\d.]+)"/g, (m,v)=>`font-size="${+(v*k).toFixed(1)}"`);
 function pptBloques(ini, fin){
   const D = S.data, d = D.recs.filter(r=>r.fg>=ini && r.fg<=fin), cm = critMod(d);
   const ev = d.filter(esEvFat), per = `Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia`;
   return [
-    `${typeCards(d, true)}${resumen(d)}<div class="box"><h3>Alertas por día</h3>${vCols(colsRango(d,ini,fin),{W:1100,H:260})}${LEG_NIV}</div>`,
-    `<div class="grid2"><div class="box"><h3>Operadores con mayor número de alertas críticas y moderadas</h3>${topOpsTurnos(d,5,460,D.rol(ini,'Día'),D.rol(ini,'Noche'))}</div>
-      <div class="box"><h3>Comparación por guardia</h3>${guardBars(d,460)}<h3 style="margin-top:12px">Alertas por nivel</h3>${nivelBars(d,460)}</div></div>`,
+    `${typeCards(d, true)}${resumen(d)}<div class="box"><h3>Alertas por día</h3>${pptLetra(vCols(colsRango(d,ini,fin),{W:1100,H:250}), 1.45)}${pptLeyenda(d)}</div>`,
+    `<div class="grid2"><div class="box"><h3>Operadores con mayor número de alertas críticas y moderadas</h3>${topOpsTurnos(d,5,460,D.rol(ini,'Día'),D.rol(ini,'Noche')).replace(LEG_CM, pptLeyenda(cm))}</div>
+      <div class="box"><h3>Comparación por guardia</h3>${guardBars(d,460)}${pptLeyenda(d)}<h3 style="margin-top:12px">Alertas por nivel</h3>${pptNivelBars(d,460)}</div></div>`,
     `<div class="box"><h3>Alertas críticas y moderadas del periodo (${cm.length})</h3>${cm.length ? tablaAlertas(cm,{max:40}) : '<div class="nota">Sin alertas críticas ni moderadas en el periodo.</div>'}</div>`,
-    `<div class="box"><h3>Eventos por fecha y turno</h3><div class="sub">${per} · ${ev.length} evento${ev.length===1?'':'s'}</div>${graficoEventos(ev, ini, fin)}</div>
+    `<div class="box"><h3>Eventos por fecha y turno</h3><div class="sub">${per} · ${ev.length} evento${ev.length===1?'':'s'}</div>${pptLetra(graficoEventos(ev, ini, fin), 1.3)}</div>
       <div class="box"><h3>Operadores con 2 o más eventos</h3><div class="sub">${per} · fila en rojo: 3 o más eventos</div>${tablaEventosOper(ev)}</div>`
   ];
 }
@@ -3027,7 +3053,7 @@ async function pptCapturas(ini, fin){
   for (const html of pptBloques(ini, fin)){
     host.innerHTML = `<div class="pp-cap">${html}</div>`;
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const c = await html2canvas(host.firstElementChild, {scale:2, backgroundColor:'#ffffff', useCORS:true, windowWidth:1400});
+    const c = await html2canvas(host.firstElementChild, {scale:2, backgroundColor:'#ffffff', useCORS:true, windowWidth:1300});
     out.push({data: c.toDataURL('image/png').split(',')[1], w: c.width, h: c.height});
   }
   host.innerHTML = '';
