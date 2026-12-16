@@ -317,6 +317,7 @@ body.rol-lectura #regForm,body.rol-lectura .btn.pri:not(#pdfBtn):not(#gBtn),body
 .dia-oculto{position:absolute;left:-10000px;top:0;width:900px;background:#fff}
 .dia-dec td{vertical-align:middle}.dia-dec tr.off td{opacity:.45}.dia-dec tr.off td:first-child{opacity:1}.dia-dec input[type=text],.dia-dec select{border:1px solid #C5CCD9;border-radius:6px;padding:4px 6px;font-size:13px;max-width:100%}
 .dia-dec .pc{font-size:11px;font-weight:700;color:#7A4B00;background:#FFF1D6;border-radius:4px;padding:1px 5px;margin-left:4px}.dia-dec-add select{border:1px solid #C5CCD9;border-radius:6px;padding:6px 8px;font-size:13.5px;width:100%}
+.chk-g{border:1px solid #E1E5EE;border-radius:8px;padding:8px;margin-bottom:10px;background:#fff;overflow-x:auto}.chk-g svg{display:block;max-width:100%;height:auto}
 .dia-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:8px}
 .dia-foto{display:grid;grid-template-columns:110px 1fr;gap:10px;border:1px solid #E1E5EE;border-radius:8px;padding:8px;background:#fff}
 .dia-foto img{width:110px;height:140px;object-fit:cover;border-radius:6px}
@@ -530,6 +531,7 @@ td.ac-tot{font-weight:800;font-size:14px;background:#F5F7FB!important;white-spac
 .ac-t tr.tp-o td{background:#FFF7E0}.ac-t tr.tp-o .tp-pos{background:#E8B10C;color:#fff}.ac-t tr.tp-p td{background:#F3F5F9}.ac-t tr.tp-p .tp-pos{background:#98A2B3;color:#fff}.ac-t tr.tp-b td{background:#FBF1EA}.ac-t tr.tp-b .tp-pos{background:#B86B3A;color:#fff}
 .sheet.pres table.t.ac-t{font-size:14px}.sheet.pres table.t.ac-t td{height:56px}.sheet.pres table.t.ac-t th{font-size:12.5px;padding:9px 3px}.sheet.pres .ac-s,.sheet.pres .ac-m{min-width:24px;height:24px;font-size:13px}
 .ac-r{display:grid;grid-template-columns:2.1fr 1fr;gap:14px;align-items:start}
+.ac-sum{margin-top:14px}.ac-sum ul{display:flex;flex-wrap:wrap;gap:6px 36px;margin:0;padding-left:18px}.ac-sum li{margin:0}.sheet:not(.pres) .ac-q{margin-top:14px}
 .ac-bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding:0 6px;border-bottom:1px solid #CFD6E2}.ac-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;font-weight:700}.ac-bars i{display:block;width:100%;background:#3B4CB8;border-radius:5px 5px 0 0;min-height:2px}.ac-bars div.u i{background:#D92D20}
 .ac-q .sub{font-size:12.5px;color:#475467;margin:2px 0 10px}
 .ac-warn{background:#FFF7E6;border:1px solid #F3D19A;color:#8A4B00;border-radius:8px;padding:7px 10px;font-size:12.5px;margin-bottom:10px}
@@ -1130,6 +1132,13 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
     <button type="button" class="btn" id="diaCorreoG">Guardar destinatarios</button></details>
    <div class="dia-prev" id="diaPrev"></div>
    <div class="dia-oculto" aria-hidden="true"><div id="diaProt"></div><div id="diaGraf"></div></div>
+  </div>
+  <div class="box" id="chkBox">
+   <div class="cam-bar"><h3 style="margin:0;flex:1">Lámina del sábado · Cumplimiento del check list</h3>
+    <button type="button" class="btn" id="chkPrev" aria-label="Semana anterior">◀</button><b id="chkLbl" class="dia-lbl" style="min-width:230px;text-align:center"></b><button type="button" class="btn" id="chkNext" aria-label="Semana siguiente">▶</button></div>
+   <p class="reg-msg" style="margin:0 0 8px">Semana de sábado a viernes: el sábado se presenta la semana anterior. Arriba, el cumplimiento por día desde el inicio del mes con la semana marcada en verde; abajo, por guardia en las últimas 3 semanas. Sale del check list guardado en cada día. Copia o descarga cada gráfico como imagen y pégalo en la lámina.</p>
+   <div class="chk-g"><div id="chkG1"></div><div class="cam-bar"><button type="button" class="btn pri" data-chk="1" data-acc="copy">Copiar gráfico 1</button><button type="button" class="btn" data-chk="1" data-acc="down">Descargar PNG</button></div></div>
+   <div class="chk-g"><div id="chkG2"></div><div class="cam-bar"><button type="button" class="btn pri" data-chk="2" data-acc="copy">Copiar gráfico 2</button><button type="button" class="btn" data-chk="2" data-acc="down">Descargar PNG</button></div></div>
   </div>
   <div class="box">
    <h3>Adjuntos</h3>
@@ -2495,21 +2504,17 @@ function acuNoche(P){
   const filasB = A.bloques.slice().reverse().slice(0, maxB).map(b=>`<tr><td class="l nw">${gChip(b.g)} ${fmtC(b.t-6)} – ${fmtC(b.t)}</td>${b.n.map((v,k)=>`<td class="${k===6?'u':''}">${v}</td>`).join('')}</tr>`).join('')
     + (A.bloques.length>maxB ? `<tr><td colspan="8" class="nota">… ${A.bloques.length-maxB} guardia${A.bloques.length-maxB===1?'':'s'} más${P?' (ver vista Detallado)':''}</td></tr>` : '')
     + A.fuera.map(t=>`<tr class="fuera"><td class="l nw">${gChip(D.rol(t,'Noche'))} ${fmtC(t-6)} – ${fmtC(t)}</td><td colspan="7">no entra: la base empieza el ${fmtC(D.min)} y ${D.min-(t-6)===1 ? 'falta su noche 1' : `faltan sus noches 1 a ${D.min-(t-6)}`}</td></tr>`).join('');
-  const graf = `<div class="box ac-q"><h3>¿Se fatigan más en la última noche?</h3><div class="sub">Promedio de eventos de fatiga del sistema en cada noche de la guardia (7 noches seguidas antes del descanso).</div>
-    ${!A.okB ? `<div class="ac-warn">⚠ Ninguna guardia del periodo tiene sus 7 noches registradas: todavía no se puede comparar.</div>`
-      : A.okB < ACU_MIN ? `<div class="ac-warn">⚠ Pocos datos: solo ${A.okB} guardia${A.okB===1?' tiene':'s tienen'} sus 7 noches registradas. Se necesitan al menos ${ACU_MIN} para sacar conclusiones.</div>`
-      : `<div class="ac-okb">✓ Compara ${A.okB} guardias con sus 7 noches completas.</div>`}
+  const graf = `<div class="box ac-q"><h3>Promedio de eventos por noche de guardia</h3><div class="sub">Promedio de eventos de fatiga del sistema en cada noche de la guardia (7 noches seguidas antes del descanso).</div>
     ${A.okB ? `<div class="ac-bars">${A.prom.map((v,k)=>`<div class="${k===6?'u':''}"><span>${dec(v)}</span><i style="height:${(v||0)/mx*100}%"></i></div>`).join('')}${m16!=null ? `<em class="ac-ln" style="bottom:${m16/mx*100}%"><span>promedio noches 1–6: ${dec(m16)}</span></em>` : ''}</div>
       <div class="ac-bl">${[1,2,3,4,5,6].map(k=>`<span>Noche ${k}</span>`).join('')}<span class="u">Última</span></div>
-      <div class="ac-res">La última noche tuvo <b>${dec(u)}</b> evento${u===1?'':'s'} en promedio${m16 ? (u>m16 ? `, <b>${dec(u/m16)} veces</b> lo de las noches 1 a 6 (<b>${dec(m16)}</b>)` : `; las noches 1 a 6, <b>${dec(m16)}</b>`) : '; las noches 1 a 6 no tuvieron eventos'}.</div>` : ''}
-    ${filasB ? `<table class="ac-bt"><thead><tr><th class="l">Guardia comparada</th>${[1,2,3,4,5,6].map(k=>`<th>N${k}</th>`).join('')}<th class="u">Última</th></tr></thead><tbody>${filasB}</tbody></table>` : ''}
-    <div class="nota">Cuenta los eventos de fatiga del sistema (bostezo frecuente y conducción con fatiga) con los tipos marcados en ⚙ Opciones.</div></div>`;
+      <div class="ac-res">La última noche tuvo <b>${dec(u)}</b> evento${u===1?'':'s'} en promedio${m16 ? (u>m16 ? `, <b>${dec(u/m16)} veces</b> lo de las noches 1 a 6 (<b>${dec(m16)}</b>)` : `; las noches 1 a 6, <b>${dec(m16)}</b>`) : '; las noches 1 a 6 no tuvieron eventos'}.</div>`
+      : `<div class="empty">Todavía no hay guardias con sus 7 noches registradas en el periodo.</div>`}</div>`;
   const an = [];
   an.push(rep ? `<b>${rep}</b> operador${rep===1?' tuvo':'es tuvieron'} eventos en 2 o más últimas noches.` : 'Ningún operador repite eventos en 2 o más últimas noches.');
   if (!A.gF){ const tot = Object.values(A.porG).reduce((a,v)=>a+v,0), gm = Object.entries(A.porG).sort((a,b)=>b[1]-a[1])[0]; if (gm && tot) an.push(`La guardia <b>${gm[0]}</b> concentra ${gm[1]} de los ${tot} eventos.`); }
   if (A.nM) an.push(`<b>${A.nM}</b> operador${A.nM===1?'':'es'} levant${A.nM===1?'ó':'aron'} la mano en una última noche.`);
-  const ana = `<div class="box rs-imp"><h3>Lo que muestran los datos</h3><ul>${an.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
-  return `<section class="sheet${P?' pres':''} rs tp ac">${h0}${kp}` + (P ? `<div class="ac-r">${tabla}<div class="tp-col">${graf}${ana}</div></div>` : `${tabla}<div class="grid2">${graf}${ana}</div>`) + `</section>`
+  const ana = `<div class="box rs-imp ac-sum"><h3>Resumen</h3><ul>${an.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  return `<section class="sheet${P?' pres':''} rs tp ac">${h0}${kp}` + (P ? `<div class="ac-r">${tabla}${graf}</div>${ana}` : `${tabla}${graf}${ana}`) + `</section>`
     + (!P && A.ops.length>10 ? `<section class="sheet rs tp ac">${head('ACUMULADO ÚLTIMA NOCHE · LISTA COMPLETA', sub, chips)}<div class="box ac-box"><table class="t ac-t"><thead><tr><th>#</th><th class="l">Operador</th>${ths}<th>Total</th></tr></thead><tbody>${acuFilas(A.ops, colsV, 300)}</tbody></table>${acuLeyenda()}</div></section>` : '');
 }
 function topReporte(P){
@@ -4144,6 +4149,7 @@ function diaPintar(){
     .replace(/<p><img src="#graf"[^>]*><\/p>/, `<div class="dia-grafw">${svg}</div>`);
   diaFotosPintar();
   diaDecPintar();
+  chkPintar();
 }
 async function diaImagenes(){
   // protocolo y gráfico como imágenes PNG para pegarlas en Gmail
@@ -4385,6 +4391,84 @@ function diaDecInit(){
       else if (d.c==='op') x.op = e.target.value.trim(); } });
   $('diaDec').addEventListener('click', e=>{ const d = e.target.dataset; if (d.ddel!=null){ DIA.dec.items.splice(+d.ddel, 1); diaDecPintar(); } });
 }
+
+/* ---- lámina del sábado: cumplimiento del check list (semana sábado a viernes) ---- */
+const CHK = { sab:null };
+const chkSab = f => f - ((dDate(f).getUTCDay() + 1) % 7);   // sábado de la semana de f
+function chkDia(f, g){   // % del día (ambos turnos) o de los turnos de la guardia g
+  let r = 0, p = 0;
+  DIA_T.forEach(t=>{ const s = DIA.filas.get(diaKey(f,t)); if (!s) return;
+    if (g){ const D = REG.base || S.data, gg = String(s['Guardia']||'').toUpperCase() || (D ? D.rol(f,t) : ''); if (gg!==g) return; }
+    const rr = diaNum(s['Check list realizados']), pp = diaNum(s['Check list operadores']); if (rr!=null && pp){ r += rr; p += pp; } });
+  return {r, p};
+}
+const chkPct = v => Math.round(v*100)+'%';
+function chkGraf1(sab){
+  const D = REG.base || S.data, vie = sab + 6, d0 = dDate(sab), ini = sab - (d0.getUTCDate()-1);
+  const dias = []; for (let x = ini; x <= vie; x++){ const o = chkDia(x); dias.push({f:x, v: o.p ? o.r/o.p : null}); }
+  const n = dias.length, L = 52, R = 14, T = 58, Hb = 250, B = 150, bw = Math.max(26, Math.min(44, 1100/n)), W = L + R + n*bw, H = T + Hb + B;
+  const y = v => T + (1.2 - Math.min(v,1.2)) * Hb / 1.2, base = T + Hb;
+  const i0 = dias.findIndex(x=>x.f===sab), gx = L + i0*bw;
+  let h = `<rect width="${W}" height="${H}" fill="#fff"/>`
+    + `<text x="${L}" y="24" font-size="15" font-weight="700" fill="#00B050">SEMANA ${diaSemana(sab)}</text>`
+    + `<text x="${W/2}" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="#000">CUMPLIMIENTO DE AUTOEVALUACIÓN DE FATIGA</text>`
+    + [0,.2,.4,.6,.8,1,1.2].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E5E7EB"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#333">${chkPct(v)}</text>`).join('')
+    + `<line x1="${L}" x2="${L}" y1="${T}" y2="${base}" stroke="#9CA3AF"/><line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="#9CA3AF"/>`;
+  dias.forEach((p,i)=>{ const x = L + i*bw + bw*0.18, w = bw*0.64;
+    if (p.v!=null){ const yy = y(p.v); h += `<rect x="${x}" y="${yy}" width="${w}" height="${base-yy}" fill="#0000FF"/><text x="${x+w/2}" y="${yy-5}" text-anchor="middle" font-size="11.5" fill="#111">${chkPct(p.v)}</text>`; }
+    h += `<text transform="translate(${x+w/2+4},${base+8}) rotate(-90)" text-anchor="end" font-size="12" fill="#111">${fmt(p.f)}</text>`; });
+  h += `<line x1="${L+bw*0.3}" x2="${W-R-bw*0.3}" y1="${y(.9)}" y2="${y(.9)}" stroke="#FF0000" stroke-width="2.5"/>`;
+  // la semana: recuadro verde y llaves rojas con las guardias de día y noche
+  h += `<rect x="${gx}" y="${T-14}" width="${7*bw}" height="${Hb+B+6}" fill="none" stroke="#00B050" stroke-width="3"/>`;
+  const grp = []; for (let k = 0; k < 7; k++){ const f = sab+k, gd = D ? D.rol(f,'Día') : '', gn = D ? D.rol(f,'Noche') : '', last = grp[grp.length-1];
+    if (last && last.gd===gd && last.gn===gn) last.n++; else grp.push({k, n:1, gd, gn}); }
+  const yb = base + 92;
+  grp.forEach(g=>{ const x1 = gx + g.k*bw + 5, x2 = gx + (g.k+g.n)*bw - 5, cx = (x1+x2)/2;
+    h += `<path d="M${x1} ${yb-6} L${x1} ${yb} L${x2} ${yb} L${x2} ${yb-6}" fill="none" stroke="#FF0000" stroke-width="2"/>`
+      + `<text x="${cx}" y="${yb+20}" text-anchor="middle" font-size="13" fill="#000">Día: ${g.gd}</text><text x="${cx}" y="${yb+38}" text-anchor="middle" font-size="13" fill="#000">Noche: ${g.gn}</text>`; });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="font-family:Arial,sans-serif">${h}</svg>`;
+}
+function chkGraf2(sab){
+  const sems = [sab-14, sab-7, sab], G = ['A','B','C'];
+  const val = (s0, g) => { let r = 0, p = 0; for (let x = s0; x < s0+7; x++){ const o = chkDia(x, g); r += o.r; p += o.p; } return p ? r/p : null; };
+  const L = 52, R = 52, T = 44, Hb = 230, B = 110, bw = 70, gap = 26, W = L + R + G.length*(3*bw) + (G.length-1)*gap, H = T + Hb + B;
+  const y = v => T + (1.2 - Math.min(v,1.2)) * Hb / 1.2, base = T + Hb;
+  let h = `<rect width="${W}" height="${H}" fill="#fff"/><text x="${W/2}" y="22" text-anchor="middle" font-size="15" font-weight="700" fill="#000">CUMPLIMIENTO DE AUTOEVALUACIÓN DE FATIGA POR GUARDIA</text>`
+    + [0,.2,.4,.6,.8,1,1.2].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E5E7EB"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#333">${chkPct(v)}</text><text x="${W-R+6}" y="${y(v)+4}" font-size="11" fill="#333">${chkPct(v)}</text>`).join('')
+    + `<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="#9CA3AF"/>`;
+  G.forEach((g,gi)=>{ const g0 = L + gi*(3*bw+gap);
+    sems.forEach((s0,k)=>{ const v = val(s0,g), x = g0 + k*bw + bw*0.2, w = bw*0.6;
+      if (v!=null){ const yy = y(v); h += `<rect x="${x}" y="${yy}" width="${w}" height="${base-yy}" fill="#0000FF"/><text x="${x+w/2}" y="${yy-5}" text-anchor="middle" font-size="11.5" fill="#111">${chkPct(v)}</text>`; }
+      else h += `<text x="${x+w/2}" y="${base-6}" text-anchor="middle" font-size="11" fill="#9CA3AF">sin datos</text>`;
+      h += `<text transform="translate(${x+w/2+4},${base+8}) rotate(-90)" text-anchor="end" font-size="11" fill="#111">SEMANA ${diaSemana(s0)}</text>`; });
+    h += `<line x1="${g0}" x2="${g0}" y1="${base}" y2="${base+92}" stroke="#9CA3AF"/><line x1="${g0+3*bw}" x2="${g0+3*bw}" y1="${base}" y2="${base+92}" stroke="#9CA3AF"/><line x1="${g0}" x2="${g0+3*bw}" y1="${base+92}" y2="${base+92}" stroke="#9CA3AF"/>`
+      + `<text x="${g0+1.5*bw}" y="${base+108}" text-anchor="middle" font-size="13" font-weight="700" fill="#000">${g}</text>`; });
+  h += `<line x1="${L+bw*0.2}" x2="${W-R-bw*0.2}" y1="${y(.9)}" y2="${y(.9)}" stroke="#ED7D31" stroke-width="2.5"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="font-family:Arial,sans-serif">${h}</svg>`;
+}
+function chkPintar(){
+  if (!DIA.cargado) return;
+  if (CHK.sab==null){ const a = camTurnoActual(); CHK.sab = chkSab(a.f) - 7; }
+  $('chkLbl').textContent = `Semana ${diaSemana(CHK.sab)} · ${fmtC(CHK.sab)} al ${fmtC(CHK.sab+6)}`;
+  $('chkG1').innerHTML = chkGraf1(CHK.sab); $('chkG2').innerHTML = chkGraf2(CHK.sab);
+}
+async function chkPng(n){
+  const svg = $('chkG'+n).querySelector('svg'), W = +svg.getAttribute('width'), H = +svg.getAttribute('height');
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML);
+  await new Promise((ok, ko)=>{ img.onload = ok; img.onerror = ()=>ko(new Error('No se pudo dibujar el gráfico')); });
+  const c = document.createElement('canvas'); c.width = W*2; c.height = H*2; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+  return await new Promise(ok=>c.toBlob(ok, 'image/png'));
+}
+function chkInit(){
+  $('chkPrev').addEventListener('click', ()=>{ CHK.sab -= 7; chkPintar(); });
+  $('chkNext').addEventListener('click', ()=>{ CHK.sab += 7; chkPintar(); });
+  $('chkBox').addEventListener('click', async e=>{ const b = e.target.closest('[data-chk]'); if (!b) return;
+    const n = b.dataset.chk, nom = `${n==='1' ? 'Cumplimiento_check_list' : 'Cumplimiento_check_list_por_guardia'}_semana_${diaSemana(CHK.sab)}.png`;
+    try { const blob = await chkPng(n);
+      if (b.dataset.acc==='copy'){ await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]); aviso('Gráfico copiado', 'Pégalo en la lámina con Ctrl+V.', 'ok'); }
+      else await guardar(nom, blob);
+    } catch(err){ aviso(b.dataset.acc==='copy' ? 'No se pudo copiar' : 'No se pudo descargar', err.message + (b.dataset.acc==='copy' ? ' · Usa «Descargar PNG».' : ''), 'err'); } });
+}
 /* ---- importar el histórico del Excel «01 Fatiga 2026» (hoja BD) ---- */
 async function diaImportar(file){
   if (!regListo()){ aviso('Falta la conexión a la base', '', 'err'); return; }
@@ -4429,6 +4513,7 @@ function diaInit(){
   $('diaCorreoG').addEventListener('click', diaGuardarCorreo);
   $('diaRepPdf').addEventListener('click', diaReportePdf);
   $('diaEvidPdf').addEventListener('click', diaEvidPdf);
+  chkInit();
   diaDecInit();
   $('diaFotoIn').addEventListener('change', async ()=>{ const fs = [...$('diaFotoIn').files]; $('diaFotoIn').value = ''; if (!fs.length) return;
     const t = aviso('Cargando fotos…', `${fs.length}`, 'info');
