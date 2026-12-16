@@ -531,7 +531,8 @@ td.ac-tot{font-weight:800;font-size:14px;background:#F5F7FB!important;white-spac
 .ac-t tr.tp-o td{background:#FFF7E0}.ac-t tr.tp-o .tp-pos{background:#E8B10C;color:#fff}.ac-t tr.tp-p td{background:#F3F5F9}.ac-t tr.tp-p .tp-pos{background:#98A2B3;color:#fff}.ac-t tr.tp-b td{background:#FBF1EA}.ac-t tr.tp-b .tp-pos{background:#B86B3A;color:#fff}
 .sheet.pres table.t.ac-t{font-size:14px}.sheet.pres table.t.ac-t td{height:56px}.sheet.pres table.t.ac-t th{font-size:12.5px;padding:9px 3px}.sheet.pres .ac-s,.sheet.pres .ac-m{min-width:24px;height:24px;font-size:13px}
 .ac-r{display:grid;grid-template-columns:2.1fr 1fr;gap:14px;align-items:start}
-.ac-sum{margin-top:14px}.ac-sum ul{display:flex;flex-wrap:wrap;gap:6px 36px;margin:0;padding-left:18px}.ac-sum li{margin:0}.sheet:not(.pres) .ac-q{margin-top:14px}
+.ac-sum{margin-top:14px}
+.hc-r{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin-top:14px}.sheet.hc > .box + .box{margin-top:14px}.hc-t td{white-space:nowrap}.hc-t td.l{white-space:normal}.hc-up{color:#B42318;font-weight:700}.hc-dn{color:#1D6B3A;font-weight:700}.ac-sum ul{display:flex;flex-wrap:wrap;gap:6px 36px;margin:0;padding-left:18px}.ac-sum li{margin:0}.sheet:not(.pres) .ac-q{margin-top:14px}
 .ac-bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding:0 6px;border-bottom:1px solid #CFD6E2}.ac-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;font-weight:700}.ac-bars i{display:block;width:100%;background:#3B4CB8;border-radius:5px 5px 0 0;min-height:2px}.ac-bars div.u i{background:#D92D20}
 .ac-q .sub{font-size:12.5px;color:#475467;margin:2px 0 10px}
 .ac-warn{background:#FFF7E6;border:1px solid #F3D19A;color:#8A4B00;border-radius:8px;padding:7px 10px;font-size:12.5px;margin-bottom:10px}
@@ -2319,9 +2320,59 @@ function rsDetalle(per){
 function rsReporte(P){
   const per = periodoActual();
   // el Día completo en presentación es de una sola hoja (va en el correo diario)
-  return rsHoja1(per, P) + (P && S.tipo==='guardia' ? '' : rsHoja2(per, P)) + (P ? '' : rsDetalle(per));
+  return rsHoja1(per, P) + (P && S.tipo==='guardia' ? '' : rsHoja2(per, P)) + (S.tipo==='semanal' ? horasCriticas(per, P) : '') + (P ? '' : rsDetalle(per));
 }
 
+
+/* ===================== HORAS CRÍTICAS DE LA SEMANA (reporte semanal: miércoles 07:00 → miércoles 07:00) =====================
+   Respeta «Alertas que se cuentan» (S.data ya viene filtrado). Puntaje por hora: crítica = 3, moderada = 2, el resto = 1. */
+function horasCriticas(per, P){
+  const D = S.data, d = per.d, ini = per.ini, fin = per.fin, tot = d.length;
+  const info = rsInfo(per), titulo = 'HORAS CRÍTICAS DE LA SEMANA', sub = `${fmtS(ini)} 07:00 → ${fmtY(fin+1)} 07:00 · fecha de guardia${filtroTexto()}`;
+  const h0 = head(titulo, sub, info.chips);
+  if (!tot) return `<section class="sheet${P?' pres':''} rs hc">${h0}<div class="box"><div class="empty">No hay alertas en la semana para analizar las horas.</div></div></section>`;
+  // semanas anteriores para comparar: las 2 previas que estén completas en la base
+  const nSem = [1,2].filter(k=>ini-7*k >= D.min).length, prev = nSem ? D.recs.filter(r=>r.fg>=ini-7*nSem && r.fg<ini) : [];
+  const H = [...Array(24)].map((_,i)=>(i+7)%24), hh = h => String(h).padStart(2,'0')+':00', rango = h => `${hh(h)}–${hh((h+1)%24)}`;
+  const hora = r => Math.floor(r.m/60), peso = r => r.nivel==='Crítico' ? 3 : r.nivel==='Moderado' ? 2 : 1;
+  const porH = H.map(h=>{ const rs = d.filter(r=>hora(r)===h), tp = [...groupBy(rs,'tipo')].sort((a,b)=>b[1].length-a[1].length)[0];
+    return {h, rs, n:rs.length, fat:count(rs,r=>r.fat), cr:count(rs,r=>r.nivel==='Crítico'), pts:rs.reduce((a,r)=>a+peso(r),0), dias:new Set(rs.map(r=>r.fg)).size, tipo: tp ? tp[0] : '—', prev: nSem ? count(prev,r=>hora(r)===h)/nSem : null}; });
+  const rk = porH.filter(x=>x.n).sort((a,b)=>b.pts-a.pts || b.fat-a.fat || b.n-a.n), top = rk.slice(0,5), top3 = new Map(rk.slice(0,3).map((x,i)=>[x.h, i+1]));
+  let bi = 0, best = -1; for (let i=0; i<22; i++){ const v = porH[i].pts+porH[i+1].pts+porH[i+2].pts; if (v>best){ best = v; bi = i; } }
+  const fr = porH.slice(bi, bi+3), frN = fr.reduce((a,x)=>a+x.n,0), mad = count(d,r=>hora(r)<6), noc = top.filter(x=>x.h>=19||x.h<7).length;
+  const pc = (a,b) => b ? Math.round(a/b*100)+'%' : '—';
+  const tile = (l,v,sb,c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${sb}</i></div>`;
+  const kp = `<div class="rk-row rk4">` + tile('Hora más crítica', rango(rk[0].h), `${rk[0].n} alerta${rk[0].n===1?'':'s'} · ${rk[0].fat} de fatiga · ${rk[0].cr} crítica${rk[0].cr===1?'':'s'}`, 'c')
+    + tile('Franja crítica (3 h)', `${hh(fr[0].h)}–${hh((fr[2].h+1)%24)}`, `${frN} de ${tot} alertas (${pc(frN,tot)})`, 'f')
+    + tile('Madrugada 00:00–06:00', pc(mad,tot), `${mad} de ${tot} alertas de la semana`, 'm')
+    + tile('Horas críticas de noche', `${noc} de ${top.length}`, `del top ${top.length} caen en turno noche`) + `</div>`;
+  // gráfico por hora
+  const W = 1040, GH = P ? 215 : 235, L = 30, T = 30, B = 40, cw = (W-L-8)/24, mx = Math.max(1, ...porH.map(x=>x.n), ...porH.map(x=>x.prev||0));
+  const base = GH-B, y = v => T + (base-T)*(1 - v/mx);
+  let g = `<svg viewBox="0 0 ${W} ${GH}" width="100%" role="img"><rect x="${L}" y="${T-14}" width="${12*cw}" height="${base-T+14}" fill="#FFFBEA"/><rect x="${L+12*cw}" y="${T-14}" width="${12*cw}" height="${base-T+14}" fill="#EEF1F8"/>`;
+  porH.forEach((x,i)=>{ let yy = base; const X = L+i*cw+cw*0.18, w = cw*0.64;
+    NIVELES.concat(['Sin clasificar']).forEach(nv=>{ const v = count(x.rs,r=>r.nivel===nv); if (!v) return; const hgt = (base-T)*v/mx; yy -= hgt; g += `<rect x="${X}" y="${yy}" width="${w}" height="${hgt}" fill="${NIV_COL[nv]}"/>`; });
+    const k = top3.get(x.h);
+    if (k) g += `<rect x="${L+i*cw+1}" y="${T-14}" width="${cw-2}" height="${base-T+14}" fill="none" stroke="#D92D20" stroke-width="2" rx="4"/><circle cx="${X+w/2}" cy="${T-3}" r="8" fill="#D92D20"/><text x="${X+w/2}" y="${T+0.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${k}</text>`;
+    if (x.n) g += `<text x="${X+w/2}" y="${Math.max(yy-4, T+16)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#18202E">${x.n}</text>`;
+    g += `<text x="${X+w/2}" y="${base+13}" text-anchor="middle" font-size="10" fill="#4B5563">${String(x.h).padStart(2,'0')}</text>`; });
+  g += `<text x="${L+6*cw}" y="${base+30}" text-anchor="middle" font-size="11" font-weight="700" fill="#8A6D00">☀ Turno día</text><text x="${L+18*cw}" y="${base+30}" text-anchor="middle" font-size="11" font-weight="700" fill="#2B3F86">☾ Turno noche</text>`;
+  if (nSem) g += `<polyline fill="none" stroke="#1F3E9C" stroke-width="2" stroke-dasharray="5 4" points="${porH.map((x,i)=>`${(L+i*cw+cw/2).toFixed(1)},${y(x.prev).toFixed(1)}`).join(' ')}"/>`;
+  g += `<line x1="${L}" x2="${W-8}" y1="${base}" y2="${base}" stroke="#9CA3AF"/></svg>`;
+  const leg = `<div class="legend">${NIVELES.filter(nv=>d.some(r=>r.nivel===nv)).map(nv=>`<span><i style="background:${NIV_COL[nv]}"></i>${nv}</span>`).join('')}${nSem ? `<span><i style="background:none;border-top:2px dashed #1F3E9C;height:0;width:18px;border-radius:0"></i>Promedio de ${nSem===1?'la semana anterior':'las 2 semanas anteriores'}</span>` : ''}<span><i style="background:none;border:2px solid #D92D20"></i>Top 3 horas críticas</span></div>`;
+  const box1 = `<div class="box"><h3>Alertas por hora de la semana <small>07:00 → 07:00 · color = nivel de riesgo</small></h3>${g}${leg}</div>`;
+  const box2 = `<div class="box"><h3>Mapa de calor: día × hora</h3><div class="sub">Dónde se repite cada hora crítica · línea punteada: cambio de turno (19:00)</div>${heat([...Array(7)].map((_,i)=>{ const f = ini+i; return {label:fmtS(f), vals:H.map(h=>count(d,r=>r.fg===f && hora(r)===h))}; }), {W:1040})}</div>`;
+  const vs = x => { if (x.prev==null) return '—'; if (!x.prev) return x.n ? '<span class="hc-up">nueva</span>' : '—'; const p = Math.round((x.n-x.prev)/x.prev*100); return p===0 ? 'igual' : `<span class="${p>0?'hc-up':'hc-dn'}">${p>0?'▲':'▼'} ${Math.abs(p)}%</span>`; };
+  const tabla = `<div class="box"><h3>Top ${top.length} horas críticas <small>puntaje: crítica = 3, moderada = 2, otras = 1</small></h3><table class="t rs-t hc-t"><thead><tr><th>#</th><th>Hora</th><th>Turno</th><th>Puntaje</th><th>Alertas</th><th>Fatiga</th><th>Críticas</th><th>Días</th><th class="l">Tipo más frecuente</th><th>vs semanas anteriores</th></tr></thead><tbody>${top.map((x,i)=>`<tr><td><b>${i+1}</b></td><td class="nw"><b>${rango(x.h)}</b></td><td class="nw">${x.h>=7&&x.h<19?'☀ Día':'☾ Noche'}</td><td><b>${x.pts}</b></td><td>${x.n}</td><td>${x.fat||'–'}</td><td>${x.cr||'–'}</td><td class="nw">${x.dias} de 7</td><td class="l">${esc(x.tipo)}</td><td class="nw">${vs(x)}</td></tr>`).join('')}</tbody></table></div>`;
+  const an = [`La hora más crítica fue <b>${rango(rk[0].h)}</b>: ${rk[0].n} alerta${rk[0].n===1?'':'s'} en ${rk[0].dias} de los 7 días.`,
+    `Entre <b>${hh(fr[0].h)} y ${hh((fr[2].h+1)%24)}</b> se concentró el <b>${pc(frN,tot)}</b> de las alertas.`,
+    `<b>${noc}</b> de las ${top.length} horas críticas son del turno noche.`];
+  if (nSem){ const sube = top.filter(x=>x.prev!=null && x.n > x.prev); if (sube.length) an.push(`Suben frente a ${nSem===1?'la semana anterior':'las 2 semanas anteriores'}: ${sube.map(x=>`<b>${hh(x.h)}</b>`).join(', ')}.`); }
+  else an.push('Sin semanas anteriores en la base para comparar.');
+  const res = `<div class="box rs-imp ac-sum"><h3>Resumen</h3><ul>${an.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  return P ? `<section class="sheet pres rs hc">${h0}${kp}${box1}<div class="hc-r">${box2}${tabla}</div>${res}</section>`
+    : `<section class="sheet rs hc">${h0}${kp}${box1}${box2}</section><section class="sheet rs hc">${head(titulo+' · TOP 5', sub, info.chips)}${tabla}${res}</section>`;
+}
 /* ===================== TOP 10 OPERADORES CON EVENTOS DE FATIGA =====================
    Evento de fatiga = alerta con r.fat (Bostezo frecuente, Conducción con fatiga, Conducción con fatiga reiterada),
    la misma regla de la tarjeta «Eventos de fatiga». Se usan las alertas del periodo con los mismos filtros del reporte
