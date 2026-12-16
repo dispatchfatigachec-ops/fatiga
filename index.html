@@ -2332,7 +2332,8 @@ function horasCriticas(per, P){
   const h0 = head(titulo, sub, info.chips);
   if (!tot) return `<section class="sheet${P?' pres':''} rs hc">${h0}<div class="box"><div class="empty">No hay alertas en la semana para analizar las horas.</div></div></section>`;
   // semanas anteriores para comparar: las 2 previas que estén completas en la base
-  const nSem = [1,2].filter(k=>ini-7*k >= D.min).length, prev = nSem ? D.recs.filter(r=>r.fg>=ini-7*nSem && r.fg<ini) : [];
+  const nSem = 0, nd = Math.max(1, Math.min(7, D.max - ini + 1)), enCurso = nd < 7;
+  const prev = nSem ? D.recs.filter(r=>r.fg>=ini-7*nSem && r.fg<ini && (r.fg - (ini-7*nSem)) % 7 < nd) : [];
   const H = [...Array(24)].map((_,i)=>(i+7)%24), hh = h => String(h).padStart(2,'0')+':00', rango = h => `${hh(h)}–${hh((h+1)%24)}`;
   const hora = r => Math.floor(r.m/60), peso = r => r.nivel==='Crítico' ? 3 : r.nivel==='Moderado' ? 2 : 1;
   const porH = H.map(h=>{ const rs = d.filter(r=>hora(r)===h), tp = [...groupBy(rs,'tipo')].sort((a,b)=>b[1].length-a[1].length)[0];
@@ -2347,7 +2348,7 @@ function horasCriticas(per, P){
     + tile('Madrugada 00:00–06:00', pc(mad,tot), `${mad} de ${tot} alertas de la semana`, 'm')
     + tile('Horas críticas de noche', `${noc} de ${top.length}`, `del top ${top.length} caen en turno noche`) + `</div>`;
   // gráfico por hora
-  const W = 1040, GH = P ? 215 : 235, L = 30, T = 30, B = 40, cw = (W-L-8)/24, mx = Math.max(1, ...porH.map(x=>x.n), ...porH.map(x=>x.prev||0));
+  const W = 1040, GH = P ? 215 : 235, L = 30, T = 30, B = 40, cw = (W-L-8)/24, mx = Math.max(1, ...porH.map(x=>x.n)) * 1.25;
   const base = GH-B, y = v => T + (base-T)*(1 - v/mx);
   let g = `<svg viewBox="0 0 ${W} ${GH}" width="100%" role="img"><rect x="${L}" y="${T-14}" width="${12*cw}" height="${base-T+14}" fill="#FFFBEA"/><rect x="${L+12*cw}" y="${T-14}" width="${12*cw}" height="${base-T+14}" fill="#EEF1F8"/>`;
   porH.forEach((x,i)=>{ let yy = base; const X = L+i*cw+cw*0.18, w = cw*0.64;
@@ -2357,18 +2358,19 @@ function horasCriticas(per, P){
     if (x.n) g += `<text x="${X+w/2}" y="${Math.max(yy-4, T+16)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#18202E">${x.n}</text>`;
     g += `<text x="${X+w/2}" y="${base+13}" text-anchor="middle" font-size="10" fill="#4B5563">${String(x.h).padStart(2,'0')}</text>`; });
   g += `<text x="${L+6*cw}" y="${base+30}" text-anchor="middle" font-size="11" font-weight="700" fill="#8A6D00">☀ Turno día</text><text x="${L+18*cw}" y="${base+30}" text-anchor="middle" font-size="11" font-weight="700" fill="#2B3F86">☾ Turno noche</text>`;
-  if (nSem) g += `<polyline fill="none" stroke="#1F3E9C" stroke-width="2" stroke-dasharray="5 4" points="${porH.map((x,i)=>`${(L+i*cw+cw/2).toFixed(1)},${y(x.prev).toFixed(1)}`).join(' ')}"/>`;
+  if (nSem) porH.forEach((x,i)=>{ if (!x.prev) return; const yy = y(x.prev).toFixed(1); g += `<line x1="${(L+i*cw+cw*0.1).toFixed(1)}" x2="${(L+i*cw+cw*0.9).toFixed(1)}" y1="${yy}" y2="${yy}" stroke="#18202E" stroke-width="2.5" stroke-linecap="round" opacity=".75"><title>${hh(x.h)} · promedio semanas anteriores: ${(Math.round(x.prev*10)/10).toString().replace('.',',')}</title></line>`; });
   g += `<line x1="${L}" x2="${W-8}" y1="${base}" y2="${base}" stroke="#9CA3AF"/></svg>`;
-  const leg = `<div class="legend">${NIVELES.filter(nv=>d.some(r=>r.nivel===nv)).map(nv=>`<span><i style="background:${NIV_COL[nv]}"></i>${nv}</span>`).join('')}${nSem ? `<span><i style="background:none;border-top:2px dashed #1F3E9C;height:0;width:18px;border-radius:0"></i>Promedio de ${nSem===1?'la semana anterior':'las 2 semanas anteriores'}</span>` : ''}<span><i style="background:none;border:2px solid #D92D20"></i>Top 3 horas críticas</span></div>`;
+  const leg = `<div class="legend">${NIVELES.filter(nv=>d.some(r=>r.nivel===nv)).map(nv=>`<span><i style="background:${NIV_COL[nv]}"></i>${nv}</span>`).join('')}${nSem ? `<span><i style="background:#18202E;opacity:.75;height:3px;width:18px;border-radius:2px"></i>Lo normal de esa hora: promedio de ${nSem===1?'la semana anterior':'las 2 semanas anteriores'}${enCurso ? ` (mismos ${nd} día${nd===1?'':'s'})` : ''}</span>` : ''}<span><i style="background:none;border:2px solid #D92D20"></i>Top 3 horas críticas</span></div>`;
   const box1 = `<div class="box"><h3>Alertas por hora de la semana <small>07:00 → 07:00 · color = nivel de riesgo</small></h3>${g}${leg}</div>`;
   const box2 = `<div class="box"><h3>Mapa de calor: día × hora</h3><div class="sub">Dónde se repite cada hora crítica · línea punteada: cambio de turno (19:00)</div>${heat([...Array(7)].map((_,i)=>{ const f = ini+i; return {label:fmtS(f), vals:H.map(h=>count(d,r=>r.fg===f && hora(r)===h))}; }), {W:1040})}</div>`;
   const vs = x => { if (x.prev==null) return '—'; if (!x.prev) return x.n ? '<span class="hc-up">nueva</span>' : '—'; const p = Math.round((x.n-x.prev)/x.prev*100); return p===0 ? 'igual' : `<span class="${p>0?'hc-up':'hc-dn'}">${p>0?'▲':'▼'} ${Math.abs(p)}%</span>`; };
-  const tabla = `<div class="box"><h3>Top ${top.length} horas críticas <small>puntaje: crítica = 3, moderada = 2, otras = 1</small></h3><table class="t rs-t hc-t"><thead><tr><th>#</th><th>Hora</th><th>Turno</th><th>Puntaje</th><th>Alertas</th><th>Fatiga</th><th>Críticas</th><th>Días</th><th class="l">Tipo más frecuente</th><th>vs semanas anteriores</th></tr></thead><tbody>${top.map((x,i)=>`<tr><td><b>${i+1}</b></td><td class="nw"><b>${rango(x.h)}</b></td><td class="nw">${x.h>=7&&x.h<19?'☀ Día':'☾ Noche'}</td><td><b>${x.pts}</b></td><td>${x.n}</td><td>${x.fat||'–'}</td><td>${x.cr||'–'}</td><td class="nw">${x.dias} de 7</td><td class="l">${esc(x.tipo)}</td><td class="nw">${vs(x)}</td></tr>`).join('')}</tbody></table></div>`;
+  const tabla = `<div class="box"><h3>Top ${top.length} horas críticas <small>puntaje: crítica = 3, moderada = 2, otras = 1</small></h3><table class="t rs-t hc-t"><thead><tr><th>#</th><th>Hora</th><th>Turno</th><th>Puntaje</th><th>Alertas</th><th>Fatiga</th><th>Críticas</th><th>Días</th><th class="l">Tipo más frecuente</th></tr></thead><tbody>${top.map((x,i)=>`<tr><td><b>${i+1}</b></td><td class="nw"><b>${rango(x.h)}</b></td><td class="nw">${x.h>=7&&x.h<19?'☀ Día':'☾ Noche'}</td><td><b>${x.pts}</b></td><td>${x.n}</td><td>${x.fat||'–'}</td><td>${x.cr||'–'}</td><td class="nw">${x.dias} de 7</td><td class="l">${esc(x.tipo)}</td></tr>`).join('')}</tbody></table></div>`;
   const an = [`La hora más crítica fue <b>${rango(rk[0].h)}</b>: ${rk[0].n} alerta${rk[0].n===1?'':'s'} en ${rk[0].dias} de los 7 días.`,
     `Entre <b>${hh(fr[0].h)} y ${hh((fr[2].h+1)%24)}</b> se concentró el <b>${pc(frN,tot)}</b> de las alertas.`,
     `<b>${noc}</b> de las ${top.length} horas críticas son del turno noche.`];
-  if (nSem){ const sube = top.filter(x=>x.prev!=null && x.n > x.prev); if (sube.length) an.push(`Suben frente a ${nSem===1?'la semana anterior':'las 2 semanas anteriores'}: ${sube.map(x=>`<b>${hh(x.h)}</b>`).join(', ')}.`); }
-  else an.push('Sin semanas anteriores en la base para comparar.');
+  if (nSem){ const sube = top.filter(x=>x.prev!=null && x.n > x.prev); if (sube.length) an.push(`Suben frente a ${nSem===1?'la semana anterior':'las 2 semanas anteriores'}: ${sube.map(x=>`<b>${hh(x.h)}</b>`).join(', ')}.`);
+    const baja = porH.filter(x=>x.prev>=1 && !x.n); if (baja.length) an.push(`Sin alertas esta semana donde antes sí hubo: ${baja.slice(0,6).map(x=>`<b>${hh(x.h)}</b>`).join(', ')}.`);
+    if (enCurso) an.push(`Semana en curso: ${nd} de 7 días; se compara con los mismos días de las semanas anteriores.`); }
   const res = `<div class="box rs-imp ac-sum"><h3>Resumen</h3><ul>${an.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   return P ? `<section class="sheet pres rs hc">${h0}${kp}${box1}<div class="hc-r">${box2}${tabla}</div>${res}</section>`
     : `<section class="sheet rs hc">${h0}${kp}${box1}${box2}</section><section class="sheet rs hc">${head(titulo+' · TOP 5', sub, info.chips)}${tabla}${res}</section>`;
