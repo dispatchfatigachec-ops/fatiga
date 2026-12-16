@@ -1767,6 +1767,8 @@ function presSemanal(fecha){
    Solo eventos de fatiga: bostezo frecuente y conducción con fatiga (incluye la reiterada). */
 const EV_FAT = ['Bostezo frecuente','Conducción con fatiga','Conducción con fatiga reiterada'];
 const esEvFat = r => EV_FAT.includes(r.tipo) && r.fat;
+const evFatDe = (ini, fin, filtro) => ((S.full||S.data).recs).filter(r=>r.fg>=ini && r.fg<=fin && esEvFat(r) && (!filtro || filtro(r)));
+const evFatTxt = ev => { const b = count(ev,r=>r.tipo==='Bostezo frecuente'); return `${b} bostezo frecuente · ${ev.length-b} conducción con fatiga`; };
 const dMes = f => { const z = dDate(f); return `${z.getUTCDate()}-${MES3[z.getUTCMonth()].replace(/^./,c=>c.toUpperCase())}`; };
 function graficoEventos(ev, ini, fin){
   const n = fin-ini+1, porSemana = n > 31, B = [];
@@ -1803,10 +1805,10 @@ function tablaEventosOper(ev){
     <tr class="tot"><td class="l"><b>Total de los ${ops.length} operador${ops.length===1?'':'es'}</b></td><td></td><td><b>${tot}</b></td><td class="l"><b>De ${ev.length} eventos registrados en el periodo</b></td></tr></tbody></table>`;
 }
 function hojaEventos(ini, fin, filtro){
-  const D = S.data, ev = D.recs.filter(r=>r.fg>=ini && r.fg<=fin && esEvFat(r) && (!filtro || filtro(r)));
+  const ev = evFatDe(ini, fin, filtro);
   const per = `Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia`;
   return `<section class="sheet">${head('EVENTOS DE FATIGA', per + (fin-ini+1>14 && fin-ini+1<=31 ? ' · el gráfico muestra el día del mes' : ''), `<span>Bostezo frecuente y conducción con fatiga</span><span class="tot">Total: <b>${ev.length}</b> eventos</span>`)}
-    <div class="box"><h3>Eventos por fecha y turno</h3><div class="sub">${per} · ${ev.length} evento${ev.length===1?'':'s'}</div>${graficoEventos(ev, ini, fin)}</div>
+    <div class="box"><h3>Eventos por fecha y turno</h3><div class="sub">${per} · ${ev.length} evento${ev.length===1?'':'s'} (${evFatTxt(ev)})</div>${graficoEventos(ev, ini, fin)}</div>
     <div class="box"><h3>Operadores con 2 o más eventos</h3><div class="sub">${per} · fila en rojo: 3 o más eventos</div>${tablaEventosOper(ev)}</div></section>`;
 }
 {
@@ -3096,13 +3098,13 @@ const pptNivelBars = (d, W) => hBars(pptNiveles(d).map(n=>({label:n, segs:[{n, c
 const pptLetra = (html, k) => html.replace(/font-size="([\d.]+)"/g, (m,v)=>`font-size="${+(v*k).toFixed(1)}"`);
 function pptBloques(ini, fin){
   const D = S.data, d = D.recs.filter(r=>r.fg>=ini && r.fg<=fin), cm = critMod(d);
-  const ev = d.filter(esEvFat), per = `Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia`;
+  const ev = evFatDe(ini, fin), per = `Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia`;
   return [
     `${typeCards(d, true)}${resumen(d)}<div class="box"><h3>Alertas por día</h3>${pptLetra(vCols(colsRango(d,ini,fin),{W:1100,H:250}), 1.45)}${pptLeyenda(d)}</div>`,
     `<div class="grid2"><div class="box"><h3>Operadores con mayor número de alertas críticas y moderadas</h3>${topOpsTurnos(d,5,460,D.rol(ini,'Día'),D.rol(ini,'Noche')).replace(LEG_CM, pptLeyenda(cm))}</div>
       <div class="box"><h3>Comparación por guardia</h3>${guardBars(d,460)}${pptLeyenda(d)}<h3 style="margin-top:12px">Alertas por nivel</h3>${pptNivelBars(d,460)}</div></div>`,
     `<div class="box"><h3>Alertas críticas y moderadas del periodo (${cm.length})</h3>${cm.length ? tablaAlertas(cm,{max:40}) : '<div class="nota">Sin alertas críticas ni moderadas en el periodo.</div>'}</div>`,
-    `<div class="box"><h3>Eventos por fecha y turno</h3><div class="sub">${per} · ${ev.length} evento${ev.length===1?'':'s'}</div>${pptLetra(graficoEventos(ev, ini, fin), 1.3)}</div>
+    `<div class="box"><h3>Eventos por fecha y turno</h3><div class="sub">${per} · ${ev.length} evento${ev.length===1?'':'s'} (${evFatTxt(ev)})</div>${pptLetra(graficoEventos(ev, ini, fin), 1.3)}</div>
       <div class="box"><h3>Operadores con 2 o más eventos</h3><div class="sub">${per} · fila en rojo: 3 o más eventos</div>${tablaEventosOper(ev)}</div>`
   ];
 }
@@ -3256,7 +3258,7 @@ function pptPintar(){
   const ct = PPT.cam, st = ct ? camStats(ct.eq) : null;
   const auds = ct ? CAM_EQ.filter(e=>(ct.eq[e]||{}).au).length : 0;
   const sinMot = ct ? CAM_EQ.filter(e=>{ const x = ct.eq[e]||{}; return (x.r==='✘' && !x.rm) || (x.f==='✘' && !x.fm); }).length : 0;
-  $('pptInfo').innerHTML = `<b>Semana del ${fmtS(ini)} al ${fmtY(fin)}</b> · ${d.length} alertas · ${d.filter(esEvFat).length} eventos de fatiga · ${critMod(d).length} críticas y moderadas`
+  $('pptInfo').innerHTML = `<b>Semana del ${fmtS(ini)} al ${fmtY(fin)}</b> · ${d.length} alertas · ${evFatDe(ini, fin).length} eventos de fatiga (${evFatTxt(evFatDe(ini, fin))}) · ${critMod(d).length} críticas y moderadas`
     + `<br>Cámaras: ${ct ? `turno <b>${esc(camLbl(ct.f, ct.t))}</b> · ${st.base - st.r} sin rostro · ${st.base - st.fr} sin frontal · audio marcado en ${auds} de 65` : '<b style="color:#C62828">no hay turnos de cámaras guardados hasta esta semana</b>'}`
     + (sinMot ? `<br><span style="color:#B26A00">${sinMot} cámara(s) sin motivo marcado: saldrán como «NO DISPONIBLE». Márcalo en Cámaras.</span>` : '')
     + (ct && !auds ? `<br><span style="color:#B26A00">El audio no está marcado en ese turno: la lámina 8 saldrá vacía. Márcalo en Cámaras.</span>` : '');
