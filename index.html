@@ -571,6 +571,12 @@ table.ac-bt td{border:1px solid #E1E5EE;padding:5px 4px;text-align:center}table.
 .rs-r1{display:grid;grid-template-columns:2fr 1fr;gap:14px}.rs-r2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.rs-r3{display:grid;grid-template-columns:2.2fr 1fr;gap:14px}
 .sheet:not(.pres) .rk{padding:8px 11px}.sheet:not(.pres) .rk b{font-size:26px}.sheet:not(.pres) .rk span{font-size:12.5px}
 .rs-col{display:flex;flex-direction:column;gap:14px}
+.rk .rk-mon{display:flex;align-items:center;gap:9px}.rk .rk-mon em{font-style:normal;font-size:13.5px;line-height:1.2;color:#404650}
+.rs-imp li.rs-nov{color:#8A4B00}.rs-imp li.rs-nov::marker{content:'⚠ '}
+.rs-hbn{font-size:12px;color:#8A4B00;background:#FFF6E5;border-radius:5px;padding:3px 8px;margin:0 0 5px;line-height:1.3}
+.rs-vac{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px}
+.nov-l{list-style:none;margin:0 0 12px;padding:0;max-height:240px;overflow:auto}.nov-l li{border:1px solid #E1E5EB;border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:flex-start}.nov-l li div{flex:1}.nov-l small{color:#6B7280}
+.nov-f{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.nov-f label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600}.nov-f textarea{grid-column:1/-1;min-height:70px;font:inherit;padding:6px 8px;border:1px solid #C5CCD9;border-radius:6px}
 .rs-imp{background:#fff}.rs-imp ul{margin:2px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.rs-imp li{margin-bottom:7px}
 .rs-hb{display:grid;grid-template-columns:minmax(0,230px) 1fr 32px;gap:10px;align-items:center;font-size:13px;margin:5px 0}
 .rs-hb.g{grid-template-columns:minmax(0,190px) 1fr 30px 112px}
@@ -1097,14 +1103,14 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
    <div id="camTabla" class="cam-tabla"></div>
   </div>
   <div class="box" id="chBox">
-   <div class="cam-bar"><h3 style="margin:0;flex:1">Rondas hora a hora <small class="reg-msg" id="chSub"></small></h3><span id="chEst" class="cam-est"></span></div>
+   <div class="cam-bar"><h3 style="margin:0;flex:1">Rondas hora a hora · cámaras de rostro <small class="reg-msg" id="chSub"></small></h3><span id="chEst" class="cam-est"></span></div>
    <div class="ch-chips" id="chChips"></div>
    <div class="rk-row rk5" id="chKpis"></div>
    <div class="cam-bar" style="margin-top:10px"><label>Hora de la ronda<select id="chHora"></select></label>
     <button type="button" class="btn" id="chIgual">Igual que la hora anterior</button>
     <div class="seg" id="chVer" role="group" aria-label="Mostrar"><button type="button" data-v="todos" aria-pressed="true">Todos</button><button type="button" data-v="falla" aria-pressed="false">Con falla o cambio</button></div>
     <span style="flex:1"></span><button type="button" class="btn pri" id="chGuardar">Guardar ronda</button></div>
-   <p class="reg-msg" style="margin:2px 0 8px">Cada ronda empieza con el estado de la hora anterior: toca <b>R</b> (rostro) o <b>F</b> (frontal) solo en los que cambiaron y guarda. Al guardar la última ronda del turno, el estado del turno (reporte, imagen, WhatsApp y presentación) se actualiza con ella. El audio y las novedades se siguen marcando arriba, una vez por turno.</p>
+   <p class="reg-msg" style="margin:2px 0 8px">Cada ronda empieza con el estado de la hora anterior: las rondas son <b>solo de cámaras de rostro</b>: toca <b>R</b> en los que cambiaron y guarda. Al guardar la última ronda del turno, el rostro del turno (reporte, imagen, WhatsApp y presentación) se actualiza con ella. El frontal, el audio y las novedades se siguen marcando arriba, una vez por turno.</p>
    <div class="ch-g"><div class="ch-tw" id="chTabla"></div><div class="ch-c"><div class="box" id="chRonda"></div><div class="box" id="chGraf"></div></div></div>
   </div>
   <div class="box">
@@ -1230,6 +1236,17 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
   </div>
  </div>
 </section>
+<div class="modal hidden" id="novModal" role="dialog" aria-modal="true" aria-labelledby="novTit"><div class="box mbox" style="width:min(620px,100%);background:#fff;padding:16px 18px;border-radius:12px">
+  <div class="cam-bar"><h3 id="novTit" style="margin:0;flex:1">Novedades del sistema</h3><button type="button" class="btn" id="novCerrar" aria-label="Cerrar">✕</button></div>
+  <p class="reg-msg" style="margin:4px 0 10px">Para dejar constancia de una falla (por ejemplo: sin energía eléctrica ni sistema, no se pudo detectar ni reportar). Sale en el «Resumen» y en «Por guardia y turno» de los reportes que incluyan ese turno.</p>
+  <ul class="nov-l" id="novLista"></ul>
+  <div class="nov-f">
+   <label>Fecha de guardia<input type="date" id="novFecha"></label>
+   <label>Turno<select id="novTurno"><option value="Día">☀ Día (07:00 a 19:00)</option><option value="Noche">☾ Noche (19:00 a 07:00)</option><option value="Ambos">Día y noche</option></select></label>
+   <textarea id="novTexto" maxlength="1000" placeholder="Ej.: Sin energía eléctrica ni sistema E-Mine de 20:00 a 06:30; no se pudo detectar ni reportar alertas."></textarea>
+  </div>
+  <div class="cam-bar" style="margin-top:10px"><span class="reg-msg" id="novInfo" style="flex:1"></span><button type="button" class="btn" id="novNueva">Nueva</button><button type="button" class="btn pri" id="novGuardar">Guardar novedad</button></div>
+</div></div>
 <section class="sec" id="secReportes">
 <div class="app">
   <aside class="panel rbar" aria-label="Controles del reporte">
@@ -1250,6 +1267,9 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
           <div class="chkl" id="tiposFiltro"></div>
           <div class="hint" id="fHint"></div>
         </details>
+        <div class="op-s" id="opCamiones"><label for="camMon" class="rdd-t">Camiones monitoreados</label>
+          <div class="row"><input type="number" id="camMon" min="1" max="500" step="1" style="width:90px"><button type="button" class="btn" id="camMonGuardar">Guardar</button></div>
+          <div class="hint">Sale en la tarjeta «Alertas» de los reportes (para todos los usuarios).</div></div>
         <details class="op-s" id="opDatos"><summary><b>Datos</b><span id="fuenteBtn"></span></summary>
           <div class="status sample" id="status">Mostrando datos de EJEMPLO (no son reales). Conéctate a la base en línea o carga tu Excel antes de descargar un reporte.</div>
           <button type="button" class="btn" id="cloudBtn" style="width:100%;margin-top:8px">Usar la base en línea</button>
@@ -1280,6 +1300,7 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
       <div class="seg2 hidden" id="topG" role="group" aria-label="Guardia del ranking"><button type="button" data-tg="">Todas las guardias</button><button type="button" data-tg="A">Guardia A</button><button type="button" data-tg="B">Guardia B</button><button type="button" data-tg="C">Guardia C</button></div>
       <button type="button" class="lnk hidden" id="perHoy">↺ Volver al actual</button>
       <span class="sp"></span>
+      <button type="button" class="btn" id="novBtn" title="Comentario si hubo una falla del sistema (sin energía, sin sistema…): sale en el Resumen y en «Por guardia y turno»">⚠ Novedad del sistema</button>
       <span class="rb-aviso" id="rbAviso"></span>
     </div>
     <div class="hidden" id="rbOld" aria-hidden="true">
@@ -2270,6 +2291,104 @@ function rsFatTxt(d){
   const corto = t => /reiterada/i.test(t) ? 'reiterada' : /conducci/i.test(t) ? 'conducción' : t.toLowerCase();
   return [...groupBy(f,'tipo')].sort((a,b)=>b[1].length-a[1].length).map(([t,rs])=>`${rs.length} ${corto(t)}`).join(' · ');
 }
+/* «Por guardia y turno»: guardias con alertas + las que trabajaron sin alertas (turno, día o semana) + descanso.
+   Si una guardia tuvo una novedad del sistema en ese turno, se muestra debajo de su barra. */
+function rsBoxGuardias(gt, per, novs){
+  gt = new Map(gt);
+  const turnoF = S.tipo==='dia' ? 'Día' : S.tipo==='noche' ? 'Noche' : null;
+  const vale = (g,tu) => (!turnoF || tu===turnoF) && (S.tipo!=='guardia14' || g===S.g14);
+  if (['dia','noche','guardia','semanal'].includes(S.tipo)){
+    const o = rolDe(per.ini);
+    Object.keys(o).forEach(g=>{ const tu = o[g]; if (tu==='Descanso'){ if (!turnoF && ![...gt.keys()].some(x=>x.startsWith(g+'|'))) gt.set(g+'|Descanso', []); } else if (vale(g,tu) && !gt.has(g+'|'+tu)) gt.set(g+'|'+tu, []); });
+    // si la semana tiene otra guardia en descanso, no se repite la fila
+    if (S.tipo==='semanal') [...gt.keys()].filter(k=>k.endsWith('|Descanso')).forEach(k=>{ const g = k.split('|')[0]; if ([...gt.keys()].some(x=>x!==k && x.startsWith(g+'|') && gt.get(x).length)) gt.delete(k); });
+  }
+  novs.forEach(x=>{ const kk = x.g+'|'+x.t; if (vale(x.g, x.t) && !gt.has(kk)) gt.set(kk, []); });
+  const filas = [...gt].sort((a,b)=>a[0].localeCompare(b[0])), gm = Math.max(1, ...filas.map(x=>x[1].length));
+  return `<h3>Por guardia y turno</h3>${filas.map(([kk,rs])=>{ const [g,tu] = kk.split('|');
+    const nv = [...new Set(novs.filter(x=>x.g===g && x.t===tu).map(x=>(per.ini!==per.fin ? fmtC(x.f)+': ' : '') + x.n.texto))];
+    return `<div class="rs-hb g"><span>${gChip(g)} Guardia ${g} · ${tu}</span><div class="t"><i style="width:${rs.length/gm*100}%;background:#1F3E9C"></i></div><b>${rs.length}</b><em>${nv.length && !rs.length ? '⚠ falla del sistema' : `${count(rs,r=>r.nivel==='Crítico')} crít. · ${count(rs,r=>r.fat)} fatiga`}</em></div>${nv.length ? `<div class="rs-hbn">⚠ ${nv.map(esc).join(' · ')}</div>` : ''}`; }).join('')}`;
+}
+/* ===== Novedades del sistema (comentarios de fallas: sin energía, sin sistema…) ===== */
+const CAMIONES_DEF = 51;
+// REG se declara más abajo: el primer reporte (datos de ejemplo) se arma antes, por eso se lee con try
+const regX = k => { try { return REG[k]; } catch(e){ return undefined; } };
+const camMonit = () => { const c = regX('cfg'), n = parseInt(c && c.camiones, 10); if (n > 0) return n; const l = parseInt(localStorage.getItem('fatigaCamiones'), 10); return l > 0 ? l : CAMIONES_DEF; };
+function novDesdeBase(rows, cfg){
+  REG.nov = []; if (cfg) REG.cfg = cfg;
+  (rows||[]).slice(1).forEach(r=>{ const f = toSerial(r[1]), texto = String(r[3]||'').trim(); if (f==null || !texto) return;
+    REG.nov.push({id:String(r[0]||''), f, turno: /^d[ií]a$/i.test(r[2]) ? 'Día' : /^noche$/i.test(r[2]) ? 'Noche' : 'Ambos', texto, por:r[4]||'', act:r[5]||''}); });
+  REG.nov.sort((a,b)=>a.f-b.f || a.turno.localeCompare(b.turno));
+}
+// novedades que caen en el periodo del reporte, una entrada por turno con la guardia que lo trabajó
+function novPeriodo(per){
+  const out = [], D = S.data, L = regX('nov'); if (!D || !L) return out;
+  const turnoF = S.tipo==='dia' ? 'Día' : S.tipo==='noche' ? 'Noche' : null;
+  L.forEach(n=>{ if (n.f < per.ini || n.f > per.fin) return;
+    (n.turno==='Ambos' ? ['Día','Noche'] : [n.turno]).forEach(t=>{ if (turnoF && t!==turnoF) return; const g = D.rol(n.f, t);
+      if (S.tipo==='guardia14' && g!==S.g14) return; out.push({n, f:n.f, t, g}); }); });
+  return out;
+}
+// líneas del «Resumen»: «17/12 · turno noche (guardia C): sin energía…»
+function novResumen(novs){
+  const M = new Map(); novs.forEach(x=>{ if (!M.has(x.n)) M.set(x.n, []); M.get(x.n).push(x); });
+  return [...M].map(([n, L])=>{ const tt = L.length>1 ? `turnos día y noche (guardias ${L.map(x=>x.g).join(' y ')})` : `turno ${L[0].t.toLowerCase()} (guardia ${L[0].g})`;
+    return `<b>Novedad del sistema · ${fmtC(n.f)} · ${tt}:</b> ${esc(n.texto)}`; });
+}
+const NOV = { id:null };
+function novAbrir(){
+  if (!S.data){ aviso('Sin datos', 'Carga la base primero.', 'warn'); return; }
+  const per = periodoActual(); NOV.per = per; novNueva(); novLista(); $('novModal').classList.remove('hidden'); $('novTexto').focus();
+}
+function novNueva(){
+  NOV.id = null; const per = NOV.per || periodoActual();
+  const f = ['dia','noche','guardia'].includes(S.tipo) ? S.fecha : Math.min(per.fin, Math.max(per.ini, S.data ? S.data.max : per.fin));
+  $('novFecha').value = toISO(f); $('novTurno').value = S.tipo==='dia' ? 'Día' : S.tipo==='noche' ? 'Noche' : 'Ambos'; $('novTexto').value = '';
+  $('novGuardar').textContent = 'Guardar novedad'; $('novInfo').textContent = regListo() ? '' : 'Inicia sesión en Registro para guardar.';
+}
+function novLista(){
+  const per = NOV.per, L = (REG.nov||[]).filter(n=>n.f>=per.ini-7 && n.f<=per.fin+7);
+  $('novLista').innerHTML = L.length ? L.map(n=>`<li><div><b>${fmtC(n.f)} · ${n.turno==='Ambos' ? 'Día y noche' : 'Turno '+n.turno.toLowerCase()}</b> ${n.f<per.ini||n.f>per.fin ? '<small>(fuera del periodo del reporte)</small>' : ''}<br>${esc(n.texto)}<br><small>${esc(n.por)}${n.act ? ' · '+esc(n.act) : ''}</small></div><button type="button" class="btn" data-nove="${esc(n.id)}">Editar</button><button type="button" class="btn" data-novb="${esc(n.id)}">Borrar</button></li>`).join('')
+    : '<li><div class="reg-msg">No hay novedades registradas para este periodo.</div></li>';
+}
+async function novGuardar(borrarId){
+  if (!regListo()){ aviso('Falta la conexión a la base', 'Inicia sesión en Registro para guardar la novedad.', 'err'); return; }
+  const n = borrarId ? (REG.nov||[]).find(x=>x.id===borrarId) : null;
+  let body;
+  if (borrarId){ if (!n || !confirm('¿Borrar esta novedad del sistema?')) return; body = {action:'novedad', borrar:true, id:borrarId, fecha:fmt(n.f), turno:n.turno, asis:REG.asis||''}; }
+  else { const v = $('novFecha').value, texto = $('novTexto').value.trim();
+    if (!v || !texto){ aviso('Falta un dato', 'Elige la fecha y escribe la novedad.', 'warn'); return; }
+    body = {action:'novedad', id:NOV.id||'', fecha:fmt(fromISO(v)), turno:$('novTurno').value, texto, asis:REG.asis||''}; }
+  const t = aviso(borrarId ? 'Borrando novedad…' : 'Guardando novedad…', '', 'info'); $('novGuardar').disabled = true;
+  try {
+    const j = await regApiPost(body);
+    REG.nov = (REG.nov||[]).filter(x=>x.id!==(borrarId||NOV.id));
+    if (!borrarId){ const r = j.fila || [j.id, body.fecha, body.turno, body.texto, REG.asis||'', '']; if (!r[0]) throw new Error('La base no devolvió la novedad. ¿Ya pegaste el Apps Script v5?');
+      novDesdeBase([['ID'], r].concat((REG.nov||[]).map(x=>[x.id, fmt(x.f), x.turno, x.texto, x.por, x.act])), null); }
+    t.set(borrarId ? 'Novedad borrada' : 'Novedad guardada', borrarId ? '' : `${body.fecha} · ${body.turno==='Ambos' ? 'día y noche' : 'turno '+body.turno.toLowerCase()}`, 'ok');
+    novNueva(); novLista(); render();
+  } catch(e){ t.set('No se guardó', /desconocida/i.test(e.message) ? 'La base todavía no tiene el Apps Script v5 (pégalo y vuelve a implementar).' : e.message, 'err'); }
+  finally { $('novGuardar').disabled = false; }
+}
+function novInit(){
+  $('novBtn').addEventListener('click', novAbrir);
+  $('novCerrar').addEventListener('click', ()=>$('novModal').classList.add('hidden'));
+  $('novModal').addEventListener('click', e=>{ if (e.target===$('novModal')) $('novModal').classList.add('hidden'); });
+  $('novNueva').addEventListener('click', novNueva);
+  $('novGuardar').addEventListener('click', ()=>novGuardar(null));
+  $('novLista').addEventListener('click', e=>{ const b = e.target.closest('[data-nove],[data-novb]'); if (!b) return;
+    if (b.dataset.novb) return novGuardar(b.dataset.novb);
+    const n = (REG.nov||[]).find(x=>x.id===b.dataset.nove); if (!n) return;
+    NOV.id = n.id; $('novFecha').value = toISO(n.f); $('novTurno').value = n.turno; $('novTexto').value = n.texto; $('novGuardar').textContent = 'Guardar cambios'; $('novTexto').focus(); });
+  $('camMon').value = camMonit();
+  $('camMonGuardar').addEventListener('click', async ()=>{
+    const k = Math.round(+$('camMon').value); if (!(k>0 && k<=500)){ aviso('Número no válido', 'Escribe cuántos camiones se monitorean.', 'warn'); return; }
+    try { localStorage.setItem('fatigaCamiones', String(k)); } catch(e){}
+    if (!regListo()){ REG.cfg = Object.assign({}, REG.cfg, {camiones:k}); render(); aviso('Guardado en esta computadora', 'Inicia sesión para guardarlo en la base para todos.', 'warn'); return; }
+    try { const j = await regApiPost({action:'config', camiones:k, asis:REG.asis||''}); REG.cfg = j.cfg || Object.assign({}, REG.cfg, {camiones:k}); render(); aviso('Camiones monitoreados', `${k} · guardado en la base`, 'ok'); }
+    catch(e){ REG.cfg = Object.assign({}, REG.cfg, {camiones:k}); render(); aviso('Solo en esta computadora', /desconocida/i.test(e.message) ? 'La base todavía no tiene el Apps Script v5.' : e.message, 'warn'); }
+  });
+}
 function rsHoja1(per, P){
   const d = per.d, dias = per.fin - per.ini + 1, prev = per.en(per.ini - dias, per.ini - 1), hayPrev = per.ini - dias >= S.data.min;
   const info = rsInfo(per), n = d.length, cs = comStats(d), cr = count(d,r=>r.nivel==='Crítico');
@@ -2278,15 +2397,23 @@ function rsHoja1(per, P){
   const tile = (l, v, s, c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${s}</i></div>`;
   const vs = S.tipo==='operador' ? `en ${dias} día${dias===1?'':'s'}` : !hayPrev ? `sin datos ${per.art==='la'?'de la':'del'} ${per.nombre} anterior` : dif===0 ? `igual que ${per.art} ${per.nombre} anterior (${prev.length})` : `${dif>0?'▲':'▼'} ${prev.length ? Math.abs(Math.round(dif/prev.length*100))+'%' : Math.abs(dif)} vs ${per.nombre} anterior (${prev.length})`;
   const nEq = new Set(d.map(r=>r.eq).filter(Boolean)).size, nOp = new Set(d.map(r=>r.oper).filter(Boolean)).size;
-  const tiles = tile('Alertas', n, S.tipo==='operador' ? vs : n ? `${nEq} equipo${nEq===1?'':'s'} · ${nOp} operador${nOp===1?'':'es'}` : 'sin alertas')
+  // tarjeta «Alertas»: «14 de 51 camiones monitoreados.»
+  const tileA = S.tipo==='operador' ? tile('Alertas', n, vs)
+    : `<div class="rk"><span>Alertas</span><div class="rk-mon"><b>${n}</b><em>de ${camMonit()} camiones<br>monitoreados.</em></div><i>${n ? `${nEq} equipo${nEq===1?'':'s'} · ${nOp} operador${nOp===1?'':'es'}` : 'sin alertas'}</i></div>`;
+  const novs = novPeriodo(per);
+  const tiles = tileA
     + tile('Críticas', cr, n ? `de ${n} alerta${n===1?'':'s'}` : '—', 'c')
     + tile('Eventos de fatiga', count(d,r=>r.fat), rsFatTxt(d), 'f')
     + tile('Pausas activas', obl, obl||vol ? `obligatoria${obl===1?'':'s'}${vol ? ` · ${vol} voluntaria${vol===1?'':'s'}` : ''}` : 'sin pausas', 'v')
     + tile('Declaraciones de fatiga', decl, decl ? `con acta` : 'sin actas', 'd');
   let h = `<section class="sheet${P?' pres h1':''} rs">${head(info.tit, info.sub, info.chips)}${notaData(per.ini)}<div class="rk-row rk5">${tiles}</div>`;
-  if (!n) return h + `<div class="empty">No hay alertas registradas en el periodo.</div></section>`;
   const con = rsConclusiones(d, prev, per, hayPrev);
-  const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${con.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${novResumen(novs).map(x=>`<li class="rs-nov">${x}</li>`).join('')}${(n ? con : ['No hay alertas registradas en el periodo.']).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  if (!n){
+    // sin alertas: igual se muestra el resumen (con las novedades del sistema) y las guardias que trabajaron
+    if (S.tipo==='operador') return h + `<div class="empty">No hay alertas registradas en el periodo.</div></section>`;
+    return h + `<div class="rs-vac">${imp}<div class="box">${rsBoxGuardias(new Map(), per, novs)}</div></div></section>`;
+  }
   const corto = P && ['dia','noche','guardia'].includes(S.tipo);
   const evo = rsEvoBox(d, per, P ? 620 : 1040, corto ? 165 : P ? 190 : 220);
   const tipos = [...groupBy(d,'tipo')].sort((a,b)=>b[1].length-a[1].length), tm = tipos[0][1].length;
@@ -2294,9 +2421,7 @@ function rsHoja1(per, P){
   const boxTipo = `<div class="box"><h3>Por tipo de alerta</h3><div class="${P && tipos.length>1 ? 'rs-tipo2' : ''}">${tipos.map(([t,rs])=>`<div class="rs-hb"><span>${esc(t)}</span><div class="t"><i style="width:${rs.length/tm*100}%;background:${NIV_COL[S.data.matriz[t]]||'#A5ADBA'}"></i></div><b>${rs.length}</b></div>`).join('')}</div></div>`;
   // guardia y turno (sin combinar turnos)
   const gt = new Map(); d.forEach(r=>{ const kk = r.g+'|'+r.turno; gt.set(kk,(gt.get(kk)||[]).concat(r)); });
-  if ((S.tipo==='semanal'||S.tipo==='guardia') ){ const o = rolDe(per.ini); Object.keys(o).forEach(g=>{ const kk = g+'|'+(o[g]==='Descanso'?'Descanso':o[g]); if (o[g]==='Descanso' && ![...gt.keys()].some(x=>x.startsWith(g+'|'))) gt.set(kk, []); }); }
-  const filas = [...gt].sort((a,b)=>a[0].localeCompare(b[0])), gm = Math.max(1, ...filas.map(x=>x[1].length));
-  const boxG = `<h3>Por guardia y turno</h3>${filas.map(([kk,rs])=>{ const [g,tu] = kk.split('|'); return `<div class="rs-hb g"><span>${gChip(g)} Guardia ${g} · ${tu}</span><div class="t"><i style="width:${rs.length/gm*100}%;background:#1F3E9C"></i></div><b>${rs.length}</b><em>${count(rs,r=>r.nivel==='Crítico')} crít. · ${count(rs,r=>r.fat)} fatiga</em></div>`; }).join('')}`;
+  const boxG = rsBoxGuardias(gt, per, novs);
   const nv = NIVELES.map(x=>[x, count(d,r=>r.nivel===x)]).filter(x=>x[1]);
   const boxN = `<h3 style="margin-top:${P?8:16}px">Por nivel de riesgo</h3><div class="rs-nv">${nv.map(([x,v])=>`<span style="flex:${v};background:${NIV_COL[x]}" title="${esc(x)}">${v/n>=0.05?v:''}</span>`).join('')}</div>${legendHTML(nv.map(([x,v])=>[`${x} ${v}`, NIV_COL[x]]))}`;
   const boxGN = `<div class="box">${boxG}${boxN}</div>`;
@@ -2663,6 +2788,7 @@ function render(){
   
   }
   $('out').innerHTML = html;
+  $('novBtn').classList.toggle('hidden', !!(S.acum || S.top) || S.tipo==='operador');
   try { rsAjustarTablas(); } catch(e){ console.error(e); }
   ajustarPres();
   try { repBarra(); } catch(e){ console.error(e); }
@@ -3228,7 +3354,7 @@ async function pptGenerar(){
       x = pptTabla(x, `${nom} ${lbl}`, fl, 4876800);
       const wk = chSemanaK(ini, fin, k);
       x = pptResumen2(x, E6 ? pptResumen(fl.map(f=>f.m)).replace('en el turno', ce.h!=null ? 'en la ronda' : 'en el turno') : 'Sin datos de cámaras en la semana.',
-        wk.n ? `Disponibilidad ${nom.toLowerCase()} de la semana: ${wk.pc.toFixed(1)}% (${wk.n} ronda${wk.n===1?'':'s'})${wk.top.length ? ' · Más horas caídas: '+wk.top.map(([e,n])=>`${e} (${n} h)`).join(', ') : ''}` : 'Disponibilidad de la semana: sin rondas horarias guardadas.');
+        wk.n && wk.pc!=null ? `Disponibilidad ${nom.toLowerCase()} de la semana: ${wk.pc.toFixed(1)}% (${wk.n} ${wk.porTurno ? 'turno' : 'ronda'}${wk.n===1?'':'s'})${wk.top.length ? (wk.porTurno ? ' · Más turnos caídos: ' : ' · Más horas caídas: ')+wk.top.map(([e,n])=>`${e} (${n}${wk.porTurno ? '' : ' h'})`).join(', ') : ''}` : wk.porTurno ? 'Disponibilidad frontal de la semana: sin turnos de cámaras guardados.' : 'Disponibilidad de la semana: sin rondas horarias guardadas.');
       wr(`ppt/slides/slide${n}.xml`, x);
       // imágenes de ejemplo que subiste (arriba: NO CARGA, abajo: PANTALLA NEGRA)
       let rels = await rd(`ppt/slides/_rels/slide${n}.xml.rels`);
@@ -3287,6 +3413,11 @@ function pptCamElegido(){
 }
 function chSemanaK(ini, fin, k){
   let n = 0, ok = 0, base = 0; const caidas = {};
+  if (k==='f'){ // frontal: una revisión por turno (estado del turno guardado)
+    for (let d = ini; d <= fin; d++) ['Día','Noche'].forEach(t=>{ const T = CAM.turnos.get(camKey(d,t)); if (!T) return; n++;
+      CAM_EQ.forEach(e=>{ const x = T.eq[e] || {}; if (x.r===SS || !x.f) return; base++; if (x.f!=='✘') ok++; else caidas[e] = (caidas[e]||0) + 1; }); });
+    return {n, pc: base ? ok/base*100 : null, top: Object.entries(caidas).sort((a,b)=>b[1]-a[1]).slice(0,3), porTurno:true};
+  }
   for (let d = ini; d <= fin; d++) ['Día','Noche'].forEach(t=>chGuardadas(d,t).forEach(h=>{ const E = chEstado(d,t,h); n++;
     CAM_EQ.forEach(e=>{ if (E[e].r===SS) return; base++; if (E[e][k]==='✔') ok++; else caidas[e] = (caidas[e]||0) + 1; }); }));
   return {n, pc: base ? ok/base*100 : null, top: Object.entries(caidas).sort((a,b)=>b[1]-a[1]).slice(0,3)};
@@ -3325,7 +3456,7 @@ function pptPintar(){
   const sinMot = E ? CAM_EQ.filter(e=>{ const x = E[e]||{}; return (x.r==='✘' && !x.rm) || (x.f==='✘' && !x.fm); }).length : 0;
   $('pptInfo').innerHTML = `<b>Semana del ${fmtS(ini)} al ${fmtY(fin)}</b> · ${d.length} alertas · ${evFatDe(ini, fin).length} eventos de fatiga (${evFatTxt(evFatDe(ini, fin))}) · ${critMod(d).length} críticas y moderadas`
     + `<br>Cámaras: ${E ? `<b>${esc(camLbl(ce.f, ce.t))}${ce.h!=null ? ' · ronda '+chHH(ce.h) : ' · estado del turno'}</b> · ${st.base - st.r} sin rostro · ${st.base - st.fr} sin frontal · audio marcado en ${auds} de 65` : '<b style="color:#C62828">no hay turnos de cámaras guardados hasta esta semana</b>'}`
-    + `<br>Disponibilidad de la semana: ${w.n ? `${w.n} rondas · rostro ${w.r.toFixed(1)}% · frontal ${w.f.toFixed(1)}%${w.top.length ? ' · más horas caídas: '+w.top.map(([e,n])=>`${e} (${n} h)`).join(', ') : ''}` : 'sin rondas horarias guardadas en la semana'}`
+    + `<br>Disponibilidad de la semana: ${w.n ? `${w.n} rondas de rostro · ${w.r.toFixed(1)}%${(()=>{ const z = chSemanaK(ini, fin, 'f'); return z.pc!=null ? ` · frontal (por turno) ${z.pc.toFixed(1)}%` : ''; })()}${w.top.length ? ' · más horas caídas: '+w.top.map(([e,n])=>`${e} (${n} h)`).join(', ') : ''}` : 'sin rondas horarias guardadas en la semana'}`
     + (sinMot ? `<br><span style="color:#B26A00">${sinMot} cámara(s) sin motivo marcado: saldrán como «NO DISPONIBLE». Márcalo en Cámaras.</span>` : '')
     + (ct && !auds ? `<br><span style="color:#B26A00">El audio no está marcado en ese turno: la lámina 8 saldrá vacía. Márcalo en Cámaras.</span>` : '');
   ['6top','6bot','7top','7bot'].forEach(k=>{ const el = $('pptImg'+k); el.textContent = PPT.imgs[k] ? '✔ '+PPT.imgs[k].nombre : 'Usar la de la plantilla'; });
@@ -3549,7 +3680,8 @@ const chGuardadas = (f,t) => { const M = chTurno(f,t); return chHoras(t).filter(
 function chEstado(f, t, h){
   const x = chTurno(f,t).get(h); if (!x) return null; const T = CAM.turnos.get(camKey(f,t)), o = {};
   CAM_EQ.forEach(e=>{ const v = x.eq[e]; const ss = (T && T.eq[e] && T.eq[e].r===SS) || (v && v.r===SS);
-    o[e] = ss ? {r:SS, f:SS, rm:'', fm:''} : v ? Object.assign({}, v) : {r:'✔', f:'✔', rm:'', fm:''}; });
+    const tf = (T && T.eq[e]) || {}, fr = tf.f==='✘' ? {f:'✘', fm:tf.fm||''} : {f:'✔', fm:''};
+    o[e] = ss ? {r:SS, f:SS, rm:'', fm:''} : Object.assign(v ? {r:v.r, rm:v.rm||''} : {r:'✔', rm:''}, fr); });
   return o;
 }
 // estado del que parte una ronda: ella misma, la última ronda anterior del turno o el estado del turno
@@ -3567,6 +3699,7 @@ function chAbrir(h){
   chPintar();
 }
 const chStat = E => { const c = CAM_EQ.filter(e=>E[e].r!==SS); return {base:c.length, r:count(c,e=>E[e].r==='✔'), f:count(c,e=>E[e].f==='✔')}; };
+/* las rondas hora a hora son SOLO de cámaras de rostro: el frontal se revisa una vez por turno (tabla de arriba) */
 function chPrevDe(f, t, h){ const L = chHoras(t), i = L.indexOf(h); for (let k=i-1; k>=0; k--){ const p = chEstado(f,t,L[k]); if (p) return {h:L[k], eq:p}; } return null; }
 function chPintar(){
   if (!CAM.cur || CH.h==null) return;
@@ -3576,58 +3709,57 @@ function chPintar(){
   $('chHora').innerHTML = L.map(x=>`<option value="${x}"${x===h?' selected':''}>${chHH(x)}${g.has(x)?' · guardada':''}</option>`).join('');
   $('chEst').innerHTML = CH.guardada && !CH.tocado ? `<span class="cam-st ok">Ronda de las ${chHH(h)} guardada</span>` : `<span class="cam-st warn">Sin guardar · ${CH.de==='turno' ? 'parte del estado del turno' : CH.de==='guardada' ? 'con cambios' : 'copiada de la ronda de las '+CH.de}</span>`;
   const st = chStat(E), pc = (n,b) => b ? Math.round(n/b*100)+'%' : '—';
-  const cay = [], vol = []; if (prev) CAM_EQ.forEach(e=>{ const a = prev.eq[e], b = E[e]; if (a.r===SS || b.r===SS) return; ['r','f'].forEach(k=>{ if (a[k]==='✔' && b[k]==='✘') cay.push([e,k]); if (a[k]==='✘' && b[k]==='✔') vol.push([e,k]); }); });
+  const cay = [], vol = []; if (prev) CAM_EQ.forEach(e=>{ const a = prev.eq[e], b = E[e]; if (a.r===SS || b.r===SS) return; if (a.r==='✔' && b.r==='✘') cay.push([e,'r']); if (a.r==='✘' && b.r==='✔') vol.push([e,'r']); });
   const todas = [...g].filter(x=>x!==h).map(x=>chEstado(f,t,x)).concat([E]);
-  const siempre = CAM_EQ.filter(e=>E[e].r!==SS && todas.every(z=>z[e].r==='✘' || z[e].f==='✘'));
+  const siempre = CAM_EQ.filter(e=>E[e].r!==SS && todas.every(z=>z[e].r==='✘'));
   const tile = (l,v,sb,c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${sb}</i></div>`;
   $('chKpis').innerHTML = tile('Hora en revisión', chHH(h), `ronda ${L.indexOf(h)+1} de 12 · ${g.size} guardada${g.size===1?'':'s'}`)
-    + tile('Rostro operativo', `${st.r}/${st.base}`, `${pc(st.r,st.base)} de la flota con sistema`, 'v') + tile('Frontal operativo', `${st.f}/${st.base}`, `${pc(st.f,st.base)} de la flota con sistema`, 'v')
+    + tile('Rostro operativo', `${st.r}/${st.base}`, `${pc(st.r,st.base)} de la flota con sistema`, 'v') + tile('Sin rostro', st.base - st.r, st.base - st.r ? `${pc(st.base - st.r, st.base)} de la flota con sistema` : 'todos operativos', st.base - st.r ? 'c' : '')
     + tile('Cambios en la hora', `${cay.length} ▼ · ${vol.length} ▲`, prev ? `vs ronda de las ${chHH(prev.h)}` : 'primera ronda del turno', cay.length ? 'c' : '')
     + tile('Con falla todo el turno', siempre.length, siempre.slice(0,4).join(' · ') + (siempre.length>4?' …':'') || 'ninguno', 'f');
   const cayS = new Set(cay.map(x=>x[0])), volS = new Set(vol.map(x=>x[0]));
   const q = norm(CAM.buscar||'');
-  const vis = CAM_EQ.filter(e=>(!q || (/^\d+$/.test(q) ? +e.replace(/\D/g,'')===+q : norm(e).includes(q))) && (CH.ver==='todos' || cayS.has(e) || volS.has(e) || E[e].r==='✘' || E[e].f==='✘'));
-  const sq = x => x.r===SS ? '<i class="s" title="Sin sistema"></i>' : `<i class="${x.r==='✔'?'g':'r'}" title="Rostro"></i><i class="${x.f==='✔'?'g':'r'}" title="Frontal"></i>`;
+  const vis = CAM_EQ.filter(e=>(!q || (/^\d+$/.test(q) ? +e.replace(/\D/g,'')===+q : norm(e).includes(q))) && (CH.ver==='todos' || cayS.has(e) || volS.has(e) || E[e].r==='✘'));
+  const sq = x => x.r===SS ? '<i class="s" title="Sin sistema"></i>' : `<i class="${x.r==='✔'?'g':'r'}" title="Rostro"></i>`;
   const motS = (e,k) => `<select data-chm="${k}" data-eq="${e}" aria-label="Motivo ${k==='rm'?'rostro':'frontal'}"><option value="">Motivo ${k==='rm'?'rostro':'frontal'}…</option>${Object.keys(CAM_MOT).map(m=>`<option${m===E[e][k]?' selected':''}>${m}</option>`).join('')}</select>`;
   const filas = vis.map(e=>{ const x = E[e];
-    const celdas = L.map(z=>{ if (z===h) return x.r===SS ? '<td class="sel"><i class="s"></i></td>' : `<td class="sel"><button type="button" class="${x.r==='✔'?'g':'r'}" data-cht="r" data-eq="${e}" title="Rostro">R</button><button type="button" class="${x.f==='✔'?'g':'r'}" data-cht="f" data-eq="${e}" title="Frontal">F</button></td>`;
+    const celdas = L.map(z=>{ if (z===h) return x.r===SS ? '<td class="sel"><i class="s"></i></td>' : `<td class="sel"><button type="button" class="${x.r==='✔'?'g':'r'}" data-cht="r" data-eq="${e}" title="Rostro">R</button></td>`;
       const v = g.has(z) ? chEstado(f,t,z)[e] : null; return v ? `<td>${sq(v)}</td>` : '<td class="p"></td>'; }).join('');
     let nov = '';
-    if (x.r!==SS){ const c = cay.filter(y=>y[0]===e).map(y=>y[1]==='r'?'rostro':'frontal'), v = vol.filter(y=>y[0]===e).map(y=>y[1]==='r'?'rostro':'frontal');
-      nov = (c.length ? `<span class="m">▼ cayó ${c.join(' y ')}</span> ` : '') + (v.length ? `<span class="v">▲ volvió ${v.join(' y ')}</span> ` : '') + (x.r==='✘' ? motS(e,'rm') : '') + (x.f==='✘' ? ' '+motS(e,'fm') : ''); }
+    if (x.r!==SS) nov = (cayS.has(e) ? '<span class="m">▼ cayó rostro</span> ' : '') + (volS.has(e) ? '<span class="v">▲ volvió rostro</span> ' : '') + (x.r==='✘' ? motS(e,'rm') : '');
     else nov = '<span class="reg-msg">Sin sistema</span>';
     return `<tr class="${cayS.has(e)?'cay':volS.has(e)?'vol':''}"><td class="l"><b>${e}</b></td>${celdas}<td class="l">${nov}</td></tr>`; }).join('');
   $('chTabla').innerHTML = `<table class="ch-t"><thead><tr><th class="l">Equipo</th>${L.map(z=>`<th class="${z===h?'sel':''}">${String(z).padStart(2,'0')}</th>`).join('')}<th class="l">Novedad de la hora</th></tr></thead><tbody>${filas || `<tr><td colspan="${L.length+2}" class="reg-msg" style="padding:10px">Sin camiones con falla ni cambios en esta hora.</td></tr>`}</tbody></table>`;
   const li = cay.map(([e,k])=>`<li class="m">▼ <b>${e}</b> ${k==='r'?'rostro':'frontal'}${E[e][k==='r'?'rm':'fm'] ? ' · '+esc(E[e][k==='r'?'rm':'fm']) : ' · <i>falta el motivo</i>'}</li>`).join('') + vol.map(([e,k])=>`<li class="v">▲ <b>${e}</b> ${k==='r'?'rostro':'frontal'} volvió</li>`).join('');
-  const sigR = CAM_EQ.filter(e=>E[e].r==='✘' && !cay.some(y=>y[0]===e&&y[1]==='r')), sigF = CAM_EQ.filter(e=>E[e].f==='✘' && !cay.some(y=>y[0]===e&&y[1]==='f'));
-  $('chRonda').innerHTML = `<h3>Ronda de las ${chHH(h)}</h3><ul>${li || '<li>Sin cambios respecto a la hora anterior.</li>'}${sigR.length ? `<li>Siguen sin rostro: ${sigR.join(', ')}</li>` : ''}${sigF.length ? `<li>Siguen sin frontal: ${sigF.join(', ')}</li>` : ''}</ul>`;
-  $('chGraf').innerHTML = `<h3>Disponibilidad hora a hora</h3>${chGrafico(f,t)}`;
+  const sigR = CAM_EQ.filter(e=>E[e].r==='✘' && !cay.some(y=>y[0]===e&&y[1]==='r'));
+  $('chRonda').innerHTML = `<h3>Ronda de las ${chHH(h)} · rostro</h3><ul>${li || '<li>Sin cambios respecto a la hora anterior.</li>'}${sigR.length ? `<li>Siguen sin rostro: ${sigR.join(', ')}</li>` : ''}</ul>`;
+  $('chGraf').innerHTML = `<h3>Disponibilidad de rostro hora a hora</h3>${chGrafico(f,t)}`;
 }
 function chGrafico(f, t){
   const L = chHoras(t), g = new Set(chGuardadas(f,t)), pts = L.map((h,i)=>{ const E = h===CH.h ? CH.edit : g.has(h) ? chEstado(f,t,h) : null; if (!E) return null; const s = chStat(E); return {i, r: s.base ? s.r/s.base*100 : 0, f: s.base ? s.f/s.base*100 : 0}; });
-  const ok = pts.filter(Boolean), mn = Math.max(0, Math.min(85, ...ok.map(p=>Math.min(p.r,p.f))) - 5);
+  const ok = pts.filter(Boolean), mn = Math.max(0, Math.min(85, ...ok.map(p=>p.r)) - 5);
   const W = 520, GH = 210, Lm = 38, T = 14, B = 26, cw = (W-Lm-8)/12, y = v => T + (GH-T-B)*(1-(v-mn)/(100-mn));
   const ticks = [...new Set([mn, Math.round((mn+100)/2), 90, 100].map(v=>Math.round(v)))].filter(v=>v>=mn);
   let s = `<svg viewBox="0 0 ${W} ${GH}" width="100%">` + ticks.map(v=>`<line x1="${Lm}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="#E5E7EB"/><text x="${Lm-5}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#555">${v}%</text>`).join('');
   s += `<line x1="${Lm}" x2="${W-8}" y1="${y(90)}" y2="${y(90)}" stroke="#D92D20" stroke-dasharray="4 3"/>`;
   const pl = (k,c) => ok.length ? `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${ok.map(p=>`${(Lm+p.i*cw+cw/2).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ')}"/>` + ok.map(p=>`<circle cx="${(Lm+p.i*cw+cw/2).toFixed(1)}" cy="${y(p[k]).toFixed(1)}" r="3.5" fill="${c}"><title>${chHH(L[p.i])} · ${Math.round(p[k])}%</title></circle>`).join('') : '';
-  s += pl('r','#1F3E9C') + pl('f','#0F8B8D') + L.map((h,i)=>`<text x="${Lm+i*cw+cw/2}" y="${GH-8}" text-anchor="middle" font-size="10" fill="${pts[i]?'#333':'#AAA'}">${String(h).padStart(2,'0')}</text>`).join('') + '</svg>';
-  return s + `<div class="legend"><span><i style="background:#1F3E9C"></i>Rostro</span><span><i style="background:#0F8B8D"></i>Frontal</span><span><i style="background:none;border-top:2px dashed #D92D20;height:0;border-radius:0"></i>Meta 90%</span></div>`;
+  s += pl('r','#1F3E9C') + L.map((h,i)=>`<text x="${Lm+i*cw+cw/2}" y="${GH-8}" text-anchor="middle" font-size="10" fill="${pts[i]?'#333':'#AAA'}">${String(h).padStart(2,'0')}</text>`).join('') + '</svg>';
+  return s + `<div class="legend"><span><i style="background:#1F3E9C"></i>Rostro</span><span><i style="background:none;border-top:2px dashed #D92D20;height:0;border-radius:0"></i>Meta 90%</span></div>`;
 }
 async function chGuardar(){
   if (!regListo()){ aviso('Falta la conexión a la base', 'Ve a Registro → ⚙ Conexión.', 'err'); return; }
   const {f,t} = CAM.cur, h = CH.h, E = CH.edit;
-  const sinMot = CAM_EQ.filter(e=>(E[e].r==='✘' && !E[e].rm) || (E[e].f==='✘' && !E[e].fm)).length;
-  const filas = CAM_EQ.filter(e=>E[e].r!=='✔' || E[e].f!=='✔').map(e=>({eq:e, r:E[e].r, f:E[e].f, rm:E[e].r==='✘'?(E[e].rm||''):'', fm:E[e].f==='✘'?(E[e].fm||''):''}));
+  const sinMot = CAM_EQ.filter(e=>E[e].r==='✘' && !E[e].rm).length;
+  const filas = CAM_EQ.filter(e=>E[e].r!=='✔').map(e=>({eq:e, r:E[e].r, f:'', rm:E[e].r==='✘'?(E[e].rm||''):'', fm:''}));
   const tt = aviso('Guardando ronda…', `${camLbl(f,t)} · ${chHH(h)}`, 'info'); $('chGuardar').disabled = true;
   try {
     await regApiPost({action:'camHora', asis:REG.asis||'', fecha:fmt(f), turno:t, hora:chHH(h), filas});
     const k = camKey(f,t); if (!CH.rondas.has(k)) CH.rondas.set(k, new Map());
-    const eq = {}; filas.forEach(x=>{ eq[x.eq] = {r:x.r, f:x.f, rm:x.rm, fm:x.fm}; }); CH.rondas.get(k).set(h, {eq, por:REG.asis||''});
+    const eq = {}; filas.forEach(x=>{ eq[x.eq] = {r:x.r, f:'✔', rm:x.rm, fm:''}; }); CH.rondas.get(k).set(h, {eq, por:REG.asis||''});
     CH.guardada = true; CH.tocado = false; CH.de = 'guardada';
-    // la última ronda del turno pasa a ser el estado del turno (rostro y frontal); audio y novedades se mantienen
+    // la última ronda del turno pasa a ser el estado de ROSTRO del turno; frontal, audio y novedades se mantienen
     const g = chGuardadas(f,t);
-    if (g[g.length-1]===h){ CAM_EQ.forEach(e=>{ const x = E[e], c = CAM.edit[e] || (CAM.edit[e] = {r:'',f:'',nov:'',rm:'',fm:'',au:''}); if (x.r===SS){ c.r = SS; c.f = SS; return; } if (c.r===SS) return; c.r = x.r; c.f = x.f; c.rm = x.rm||''; c.fm = x.fm||''; });
+    if (g[g.length-1]===h){ CAM_EQ.forEach(e=>{ const x = E[e], c = CAM.edit[e] || (CAM.edit[e] = {r:'',f:'',nov:'',rm:'',fm:'',au:''}); if (x.r===SS){ c.r = SS; c.f = SS; return; } if (c.r===SS) return; c.r = x.r; c.rm = x.r==='✘' ? (x.rm||'') : ''; if (!c.f) c.f = '✔'; });
       tt.set('Ronda guardada', `${chHH(h)} · actualizando el estado del turno…`, 'info'); await camGuardar(); }
     tt.set('Ronda guardada', `${camLbl(f,t)} · ${chHH(h)} · ${filas.length} camión(es) con falla${sinMot ? ` · ${sinMot} sin motivo` : ''}`, sinMot ? 'warn' : 'ok');
     chPintar();
@@ -3690,7 +3822,7 @@ async function camExcelAud(){
 function chSemana(ini, fin){
   let n = 0, r = 0, fr = 0, base = 0; const caidas = {};
   for (let d = ini; d <= fin; d++) ['Día','Noche'].forEach(t=>chGuardadas(d,t).forEach(h=>{ const E = chEstado(d,t,h), s = chStat(E); n++; r += s.r; fr += s.f; base += s.base;
-    CAM_EQ.forEach(e=>{ if (E[e].r==='✘' || E[e].f==='✘') caidas[e] = (caidas[e]||0) + 1; }); }));
+    CAM_EQ.forEach(e=>{ if (E[e].r==='✘') caidas[e] = (caidas[e]||0) + 1; }); }));
   return {n, r: base ? r/base*100 : null, f: base ? fr/base*100 : null, top: Object.entries(caidas).sort((a,b)=>b[1]-a[1]).slice(0,3)};
 }
 
@@ -4880,7 +5012,7 @@ function shellPend(n){ ['navPend','rtabPend'].forEach(id=>{ const b = $(id); if 
 $('sbAbrir').addEventListener('click', ()=>document.body.classList.add('menu-ab'));
 $('mMas').addEventListener('click', ()=>document.body.classList.add('menu-ab'));
 $('sbFondo').addEventListener('click', ()=>document.body.classList.remove('menu-ab'));
-document.addEventListener('keydown', e=>{ if (e.key==='Escape'){ document.body.classList.remove('menu-ab'); $('camImgModal').classList.add('hidden'); } });
+document.addEventListener('keydown', e=>{ if (e.key==='Escape'){ document.body.classList.remove('menu-ab'); $('camImgModal').classList.add('hidden'); $('novModal').classList.add('hidden'); } });
 
 const DASH = { ini: null };
 function dashBase(){
@@ -5028,6 +5160,7 @@ try { Object.assign(REG, JSON.parse(localStorage.getItem('fatigaCfg')||'{}')); }
 })();
 const regGuardarCfg = () => { try { localStorage.setItem('fatigaCfg', JSON.stringify({url:REG.url})); } catch(e){} };
 try { REG.ses = JSON.parse(localStorage.getItem('fatigaSesion')||'null'); } catch(e){ REG.ses = null; }
+REG.nov = []; novInit();
 const regListo = () => !!(REG.url && REG.ses && REG.ses.token && REG.ses.exp > Date.now() && !REG.ses.cambiar);
 async function regApiGet(){
   // la lectura va por POST para que la sesión no quede en la dirección (historial del navegador, registros de Google)
@@ -5067,6 +5200,7 @@ async function regCargar(silencioso){
     REG.base = regBase();
     if (location.hash==='#operadores') asigMostrar();
     camDesdeBase(j.cam); chDesdeBase(j.camHora); if (location.hash==='#camaras') camMostrar();
+    novDesdeBase(j.nov, j.cfg); try { $('camMon').value = camMonit(); } catch(e){}
     diaDesdeBase(j.dia, j.correo); if (j.log) logDesdeBase(j.log); else LOG.pend = true; if (location.hash==='#historial') logMostrar();
     $('regEstado').className='reg-msg ok'; $('regEstado').textContent = `Conectado · ${REG.bd.length-1} alertas en la base · ${REG.ops.length-1} operadores`;
     $('regOpList').innerHTML = asigNombres().map(n=>`<option value="${esc(n)}">`).join('');
