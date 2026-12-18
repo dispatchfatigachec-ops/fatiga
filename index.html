@@ -1114,9 +1114,9 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
    <div class="ch-g"><div class="ch-tw" id="chTabla"></div><div class="ch-c"><div class="box" id="chRonda"></div><div class="box" id="chGraf"></div></div></div>
   </div>
   <div class="box">
-   <div class="cam-bar"><h3 style="margin:0;flex:1">Reporte del turno</h3><button type="button" class="btn" id="camImg">Imagen simple</button><button type="button" class="btn" id="camImgAud">Imagen de audio</button><button type="button" class="btn" id="camTxt">Copiar texto para WhatsApp</button><button type="button" class="btn pri" id="camPdf">Descargar PDF</button></div>
+   <div class="cam-bar"><h3 style="margin:0;flex:1">Reporte del turno</h3><button type="button" class="btn" id="camImg">Imagen de cámaras</button><button type="button" class="btn" id="camImgAud">Imagen de audio</button><button type="button" class="btn" id="camTxt">Copiar texto para WhatsApp</button><button type="button" class="btn pri" id="camPdf">Descargar PDF</button></div>
   <div class="modal hidden" id="camImgModal" role="dialog" aria-modal="true" aria-labelledby="camImgTit"><div class="box mbox cimg-box">
-    <div class="cimg-top"><h3 id="camImgTit" style="margin:0;flex:1">Imagen simple de cámaras</h3><label id="camImgHoraW">Hora<select id="camImgHora"></select></label><button type="button" class="btn" id="camImgCopiar">Copiar imagen</button><button type="button" class="btn pri" id="camImgBajar">Descargar PNG</button><button type="button" class="btn" id="camImgXls">Descargar Excel</button><button type="button" class="btn" id="camImgCerrar" aria-label="Cerrar">✕</button></div>
+    <div class="cimg-top"><h3 id="camImgTit" style="margin:0;flex:1">Imagen de cámaras</h3><label id="camImgHoraW">Hora<select id="camImgHora"></select></label><button type="button" class="btn" id="camImgCopiar">Copiar imagen</button><button type="button" class="btn pri" id="camImgBajar">Descargar PNG</button><button type="button" class="btn" id="camImgXls">Descargar Excel</button><button type="button" class="btn" id="camImgCerrar" aria-label="Cerrar">✕</button></div>
     <div class="hint" id="camImgAviso"></div>
     <div class="cimg-prev"><img id="camImgPrev" alt="Estado de cámaras por equipo"></div>
   </div></div>
@@ -4238,7 +4238,7 @@ function camImgAbrir(modo){
     const g = chGuardadas(CAM.cur.f, CAM.cur.t); CAM.imgH = modo==='cam' && g.length ? String(g[g.length-1]) : '';
     $('camImgHora').innerHTML = `<option value="">Estado del turno</option>` + g.map(h=>`<option value="${h}"${String(h)===CAM.imgH?' selected':''}>${chHH(h)}</option>`).join(''); }
   $('camImgHoraW').classList.toggle('hidden', CAM.imgModo!=='cam');
-  $('camImgTit').textContent = CAM.imgModo==='aud' ? 'Imagen de audio (general del turno)' : 'Imagen simple de cámaras';
+  $('camImgTit').textContent = CAM.imgModo==='aud' ? 'Imagen de audio (general del turno)' : 'Imagen de cámaras';
   const cv = CAM.imgModo==='aud' ? camImagenAud() : camImagen(); $('camImgPrev').src = cv.toDataURL('image/png'); CAM.img = cv;
   const st = camStats(camImgE()), av = [];
   if (!CAM.guardado) av.push('El turno aún no está guardado: la imagen muestra lo que tienes en pantalla.');
@@ -4246,7 +4246,7 @@ function camImgAbrir(modo){
   else if (st.pend) av.push(`${st.pend} equipo${st.pend===1?'':'s'} sin revisar (salen con «—»).`);
   $('camImgAviso').textContent = av.join(' ');
   $('camImgModal').classList.remove('hidden');
-  logCliente('Imagen simple de cámaras', camLbl(CAM.cur.f, CAM.cur.t));
+  logCliente('Imagen de cámaras', camLbl(CAM.cur.f, CAM.cur.t));
 }
 function camImgBlob(){ return new Promise(r=>CAM.img.toBlob(r, 'image/png')); }
 function camTexto(){
