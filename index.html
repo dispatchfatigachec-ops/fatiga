@@ -2256,7 +2256,7 @@ function rsOpsEstado(d, per){
   }).sort((a,b)=>b.p-a.p || b.total-a.total || b.cr-a.cr || a.op.localeCompare(b.op));
 }
 function rsConclusiones(d, prev, per, hayPrev, nMan){
-  nMan = nMan || 0;
+  nMan = nMan || [];
   const n = d.length, c = [], cs = comStats(d);
   if (!n) return c;
   if (S.tipo!=='operador'){ const ne = new Set(d.map(r=>r.eq).filter(Boolean)).size; c.push(`<b>${n}</b> alerta${n===1?'':'s'} en ${ne} equipo${ne===1?'':'s'}.`); }
@@ -2266,8 +2266,8 @@ function rsConclusiones(d, prev, per, hayPrev, nMan){
   if (top && gt.size>1){ const [g,tu] = top[0].split('|'); const ncr = count(top[1],r=>r.nivel==='Crítico'); c.push(`Guardia <b>${g}</b>, turno ${tu.toLowerCase()}: ${top[1].length} alertas y ${ncr} crítica${ncr===1?'':'s'}.`); }
   const fat = count(d, r=>r.fat), k = new Map(); d.filter(r=>r.fat).forEach(r=>{ const kk = r.oper+'|'+r.fg+'|'+r.turno; k.set(kk,(k.get(kk)||0)+1); });
   const dos = new Set([...k].filter(x=>x[1]>=2).map(x=>x[0].split('|')[0]));
-  const fT = fat + nMan;
-  c.push(fT ? `<b>${fT}</b> evento${fT===1?'':'s'} de fatiga${nMan ? ` (${nMan===fT ? (nMan===1 ? 'levantó la mano' : 'levantaron la mano') : `incluye ${nMan} que levant${nMan===1?'ó':'aron'} la mano`})` : ''}; ${dos.size ? `<b>${dos.size}</b> operador${dos.size===1?' repitió':'es repitieron'} en el mismo turno.` : 'ningún operador repitió en el mismo turno.'}` : 'Sin eventos de fatiga.');
+  const fT = fat + nMan.length, mTxt = nMan.length ? rsManoDet(nMan, per) : '';
+  c.push(fT ? `<b>${fT}</b> evento${fT===1?'':'s'} de fatiga${nMan.length ? (nMan.length===fT ? `: ${mTxt}` : `, ${nMan.length===1 ? '1 de ellos' : nMan.length+' de ellos'} ${mTxt}`) : ''}; ${dos.size ? `<b>${dos.size}</b> operador${dos.size===1?' repitió':'es repitieron'} en el mismo turno.` : 'ningún operador repitió en el mismo turno.'}` : 'Sin eventos de fatiga.');
   return c.slice(0,5);
 }
 /* tabla de alertas críticas y moderadas (o del operador). fit: en la Hoja 1 de turno/día se recorta lo que no entre en la hoja */
@@ -2316,10 +2316,14 @@ function rsBoxGuardias(gt, per, novs, man){
 }
 /* «Levantó la mano» (reporte voluntario): no es alerta del sistema, pero se suma a los eventos de fatiga del reporte */
 function rsMano(per){ const L = (S.data && S.data.mano) || []; return S.tipo==='operador' && !resolverOper(S.oper) ? [] : L.filter(r=>r.fg>=per.ini && r.fg<=per.fin && per.filtro(r)); }
-function rsManoTxt(man, per){
-  const det = man.slice(0,4).map(r=>`${per.ini!==per.fin ? fmtC(r.fg)+' ' : ''}${hhmm(r.m)} ${esc(r.eq)}${r.oper && r.oper!=='SIN ASIGNAR' ? ' ('+esc(r.oper)+')' : ''}`).join(', ');
-  return `<b>${man.length}</b> operador${man.length===1?' levantó':'es levantaron'} la mano (reporte voluntario, sumado a eventos de fatiga): ${det}${man.length>4 ? ` y ${man.length-4} más` : ''}.`;
+// «levantó la mano a las 03:52, DT-051 (OPERADOR)» / «levantaron la mano: 03:52 DT-051 (…), 21:40 DT-044 (…)»
+function rsManoDet(man, per){
+  const it = r => `${per.ini!==per.fin ? fmtC(r.fg)+' ' : ''}${hhmm(r.m)}, ${esc(r.eq)}${r.oper && r.oper!=='SIN ASIGNAR' ? ' ('+esc(r.oper)+')' : ''}`;
+  if (man.length===1) return `levantó la mano a las ${it(man[0])}`;
+  return `levantaron la mano: ${man.slice(0,4).map(it).join('; ')}${man.length>4 ? ` y ${man.length-4} más` : ''}`;
 }
+// sin alertas del sistema el Resumen no tiene conclusiones: la mano va en su propia línea, con el mismo formato
+function rsManoTxt(man, per){ return `<b>${man.length}</b> evento${man.length===1?'':'s'} de fatiga: ${rsManoDet(man, per)}.`; }
 /* ===== Novedades del sistema (comentarios de fallas: sin energía, sin sistema…) ===== */
 const CAMIONES_DEF = 51;
 // REG se declara más abajo: el primer reporte (datos de ejemplo) se arma antes, por eso se lee con try
@@ -2418,8 +2422,8 @@ function rsHoja1(per, P){
     + tile('Pausas activas', obl, obl||vol ? `obligatoria${obl===1?'':'s'}${vol ? ` · ${vol} voluntaria${vol===1?'':'s'}` : ''}` : 'sin pausas', 'v')
     + tile('Declaraciones de fatiga', decl, decl ? `con acta` : 'sin actas', 'd');
   let h = `<section class="sheet${P?' pres h1':''} rs">${head(info.tit, info.sub, info.chips)}${notaData(per.ini)}<div class="rk-row rk5">${tiles}</div>`;
-  const con = rsConclusiones(d, prev, per, hayPrev, man.length);
-  const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${novResumen(novs).map(x=>`<li class="rs-nov">${x}</li>`).join('')}${(n ? con : ['No hay alertas registradas en el periodo.']).concat(man.length ? [rsManoTxt(man, per)] : []).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  const con = rsConclusiones(d, prev, per, hayPrev, man);
+  const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${novResumen(novs).map(x=>`<li class="rs-nov">${x}</li>`).join('')}${(n ? con : ['No hay alertas registradas en el periodo.']).concat(!n && man.length ? [rsManoTxt(man, per)] : []).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   if (!n){
     // sin alertas: igual se muestra el resumen (con las novedades del sistema) y las guardias que trabajaron
     if (S.tipo==='operador') return h + `<div class="empty">No hay alertas registradas en el periodo.</div></section>`;
