@@ -2293,8 +2293,8 @@ function rsFatTxt(d){
 }
 /* «Por guardia y turno»: guardias con alertas + las que trabajaron sin alertas (turno, día o semana) + descanso.
    Si una guardia tuvo una novedad del sistema en ese turno, se muestra debajo de su barra. */
-function rsBoxGuardias(gt, per, novs){
-  gt = new Map(gt);
+function rsBoxGuardias(gt, per, novs, man){
+  gt = new Map(gt); man = man || [];
   const turnoF = S.tipo==='dia' ? 'Día' : S.tipo==='noche' ? 'Noche' : null;
   const vale = (g,tu) => (!turnoF || tu===turnoF) && (S.tipo!=='guardia14' || g===S.g14);
   if (['dia','noche','guardia','semanal'].includes(S.tipo)){
@@ -2304,10 +2304,17 @@ function rsBoxGuardias(gt, per, novs){
     if (S.tipo==='semanal') [...gt.keys()].filter(k=>k.endsWith('|Descanso')).forEach(k=>{ const g = k.split('|')[0]; if ([...gt.keys()].some(x=>x!==k && x.startsWith(g+'|') && gt.get(x).length)) gt.delete(k); });
   }
   novs.forEach(x=>{ const kk = x.g+'|'+x.t; if (vale(x.g, x.t) && !gt.has(kk)) gt.set(kk, []); });
+  man.forEach(x=>{ const kk = x.g+'|'+x.turno; if (!gt.has(kk)) gt.set(kk, []); });
   const filas = [...gt].sort((a,b)=>a[0].localeCompare(b[0])), gm = Math.max(1, ...filas.map(x=>x[1].length));
   return `<h3>Por guardia y turno</h3>${filas.map(([kk,rs])=>{ const [g,tu] = kk.split('|');
     const nv = [...new Set(novs.filter(x=>x.g===g && x.t===tu).map(x=>(per.ini!==per.fin ? fmtC(x.f)+': ' : '') + x.n.texto))];
-    return `<div class="rs-hb g"><span>${gChip(g)} Guardia ${g} · ${tu}</span><div class="t"><i style="width:${rs.length/gm*100}%;background:#1F3E9C"></i></div><b>${rs.length}</b><em>${nv.length && !rs.length ? '⚠ falla del sistema' : `${count(rs,r=>r.nivel==='Crítico')} crít. · ${count(rs,r=>r.fat)} fatiga`}</em></div>${nv.length ? `<div class="rs-hbn">⚠ ${nv.map(esc).join(' · ')}</div>` : ''}`; }).join('')}`;
+    return `<div class="rs-hb g"><span>${gChip(g)} Guardia ${g} · ${tu}</span><div class="t"><i style="width:${rs.length/gm*100}%;background:#1F3E9C"></i></div><b>${rs.length}</b><em>${nv.length && !rs.length ? '⚠ falla del sistema' : `${count(rs,r=>r.nivel==='Crítico')} crít. · ${count(rs,r=>r.fat) + count(man,x=>x.g===g && x.turno===tu)} fatiga`}</em></div>${nv.length ? `<div class="rs-hbn">⚠ ${nv.map(esc).join(' · ')}</div>` : ''}`; }).join('')}`;
+}
+/* «Levantó la mano» (reporte voluntario): no es alerta del sistema, pero se suma a los eventos de fatiga del reporte */
+function rsMano(per){ const L = (S.data && S.data.mano) || []; return S.tipo==='operador' && !resolverOper(S.oper) ? [] : L.filter(r=>r.fg>=per.ini && r.fg<=per.fin && per.filtro(r)); }
+function rsManoTxt(man, per){
+  const det = man.slice(0,4).map(r=>`${per.ini!==per.fin ? fmtC(r.fg)+' ' : ''}${hhmm(r.m)} ${esc(r.eq)}${r.oper && r.oper!=='SIN ASIGNAR' ? ' ('+esc(r.oper)+')' : ''}`).join(', ');
+  return `<b>${man.length}</b> operador${man.length===1?' levantó':'es levantaron'} la mano (reporte voluntario, sumado a eventos de fatiga): ${det}${man.length>4 ? ` y ${man.length-4} más` : ''}.`;
 }
 /* ===== Novedades del sistema (comentarios de fallas: sin energía, sin sistema…) ===== */
 const CAMIONES_DEF = 51;
@@ -2400,19 +2407,19 @@ function rsHoja1(per, P){
   // tarjeta «Alertas»: «14 de 51 camiones monitoreados.»
   const tileA = S.tipo==='operador' ? tile('Alertas', n, vs)
     : `<div class="rk"><span>Alertas</span><div class="rk-mon"><b>${n}</b><em>de ${camMonit()} camiones<br>monitoreados.</em></div><i>${n ? `${nEq} equipo${nEq===1?'':'s'} · ${nOp} operador${nOp===1?'':'es'}` : 'sin alertas'}</i></div>`;
-  const novs = novPeriodo(per);
+  const novs = novPeriodo(per), man = rsMano(per), nFat = count(d,r=>r.fat) + man.length;
   const tiles = tileA
     + tile('Críticas', cr, n ? `de ${n} alerta${n===1?'':'s'}` : '—', 'c')
-    + tile('Eventos de fatiga', count(d,r=>r.fat), rsFatTxt(d), 'f')
+    + tile('Eventos de fatiga', nFat, nFat ? [count(d,r=>r.fat) ? rsFatTxt(d) : '', man.length ? `${man.length} levantó la mano` : ''].filter(Boolean).join(' · ') : 'sin eventos', 'f')
     + tile('Pausas activas', obl, obl||vol ? `obligatoria${obl===1?'':'s'}${vol ? ` · ${vol} voluntaria${vol===1?'':'s'}` : ''}` : 'sin pausas', 'v')
     + tile('Declaraciones de fatiga', decl, decl ? `con acta` : 'sin actas', 'd');
   let h = `<section class="sheet${P?' pres h1':''} rs">${head(info.tit, info.sub, info.chips)}${notaData(per.ini)}<div class="rk-row rk5">${tiles}</div>`;
   const con = rsConclusiones(d, prev, per, hayPrev);
-  const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${novResumen(novs).map(x=>`<li class="rs-nov">${x}</li>`).join('')}${(n ? con : ['No hay alertas registradas en el periodo.']).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${novResumen(novs).map(x=>`<li class="rs-nov">${x}</li>`).join('')}${(n ? con : ['No hay alertas registradas en el periodo.']).concat(man.length ? [rsManoTxt(man, per)] : []).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   if (!n){
     // sin alertas: igual se muestra el resumen (con las novedades del sistema) y las guardias que trabajaron
     if (S.tipo==='operador') return h + `<div class="empty">No hay alertas registradas en el periodo.</div></section>`;
-    return h + `<div class="rs-vac">${imp}<div class="box">${rsBoxGuardias(new Map(), per, novs)}</div></div></section>`;
+    return h + `<div class="rs-vac">${imp}<div class="box">${rsBoxGuardias(new Map(), per, novs, man)}</div></div></section>`;
   }
   const corto = P && ['dia','noche','guardia'].includes(S.tipo);
   const evo = rsEvoBox(d, per, P ? 620 : 1040, corto ? 165 : P ? 190 : 220);
@@ -2421,7 +2428,7 @@ function rsHoja1(per, P){
   const boxTipo = `<div class="box"><h3>Por tipo de alerta</h3><div class="${P && tipos.length>1 ? 'rs-tipo2' : ''}">${tipos.map(([t,rs])=>`<div class="rs-hb"><span>${esc(t)}</span><div class="t"><i style="width:${rs.length/tm*100}%;background:${NIV_COL[S.data.matriz[t]]||'#A5ADBA'}"></i></div><b>${rs.length}</b></div>`).join('')}</div></div>`;
   // guardia y turno (sin combinar turnos)
   const gt = new Map(); d.forEach(r=>{ const kk = r.g+'|'+r.turno; gt.set(kk,(gt.get(kk)||[]).concat(r)); });
-  const boxG = rsBoxGuardias(gt, per, novs);
+  const boxG = rsBoxGuardias(gt, per, novs, man);
   const nv = NIVELES.map(x=>[x, count(d,r=>r.nivel===x)]).filter(x=>x[1]);
   const boxN = `<h3 style="margin-top:${P?8:16}px">Por nivel de riesgo</h3><div class="rs-nv">${nv.map(([x,v])=>`<span style="flex:${v};background:${NIV_COL[x]}" title="${esc(x)}">${v/n>=0.05?v:''}</span>`).join('')}</div>${legendHTML(nv.map(([x,v])=>[`${x} ${v}`, NIV_COL[x]]))}`;
   const boxGN = `<div class="box">${boxG}${boxN}</div>`;
