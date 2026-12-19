@@ -2217,27 +2217,29 @@ function rsInfo(per){
   return {sub:'', subTxt:sub, chips, tit};
 }
 // evolución: turnos siempre separados (barra de turno día y barra de turno noche), color = nivel
-function rsEvoCols(d, per){
+function rsEvoCols(d, per, man){
+  man = man || []; const sg = fn => nivelSegs(d.filter(fn)).concat([{n:MANO, c:MANO_COL, v:count(man, fn)}]);
   const t = S.tipo, D = S.data, dias = per.fin - per.ini + 1, cols = [];
   const hora = (r) => Math.floor(r.m/60);
   if (t==='dia' || t==='noche' || (t==='guardia')){
     const j0 = t==='noche' ? 12 : 0, n = t==='guardia' ? 24 : 12;
-    for (let j=j0; j<j0+n; j++){ const h = (j+7)%24; cols.push({label: String(h).padStart(2,'0')+'h', segs: nivelSegs(d.filter(r=>hora(r)===h))}); }
+    for (let j=j0; j<j0+n; j++){ const h = (j+7)%24; cols.push({label: String(h).padStart(2,'0')+'h', segs: sg(r=>hora(r)===h)}); }
     return {cols, tipo:'hora', hl: (c,i)=> t==='guardia' && i>=12};
   }
   if (dias <= 16){
-    for (let s=per.ini; s<=per.fin; s++) ['Día','Noche'].forEach(tu=>cols.push({label:'', sub: t==='operador' ? '' : D.rol(s,tu), group: tu==='Día' ? fmtC(s) : null, segs: nivelSegs(d.filter(r=>r.fg===s && r.turno===tu))}));
+    for (let s=per.ini; s<=per.fin; s++) ['Día','Noche'].forEach(tu=>cols.push({label:'', sub: t==='operador' ? '' : D.rol(s,tu), group: tu==='Día' ? fmtC(s) : null, segs: sg(r=>r.fg===s && r.turno===tu)}));
     return {cols, tipo:'dia', hl:(c,i)=>i%2===1};
   }
   for (let w=weekStart(per.ini); w<=per.fin; w+=7){ const a = Math.max(w, per.ini), b = Math.min(w+6, per.fin);
-    ['Día','Noche'].forEach(tu=>cols.push({label:'', group: tu==='Día' ? `${fmtC(a)}–${fmtC(b)}` : null, segs: nivelSegs(d.filter(r=>r.fg>=a && r.fg<=b && r.turno===tu))})); }
+    ['Día','Noche'].forEach(tu=>cols.push({label:'', group: tu==='Día' ? `${fmtC(a)}–${fmtC(b)}` : null, segs: sg(r=>r.fg>=a && r.fg<=b && r.turno===tu)})); }
   return {cols, tipo:'semana', hl:(c,i)=>i%2===1};
 }
-function rsEvoBox(d, per, W, H){
-  const e = rsEvoCols(d, per);
+const MANO_COL = '#0F8B8D';
+function rsEvoBox(d, per, W, H, man){
+  man = man || []; const e = rsEvoCols(d, per, man);
   const tit = e.tipo==='hora' ? 'Alertas por hora' : e.tipo==='dia' ? 'Alertas por día' : 'Alertas por semana';
   const turnos = e.tipo!=='hora' || S.tipo==='guardia';
-  const leg = `<div class="legend">${turnos ? '<span><i class="lg-dia"></i>Turno día</span><span><i class="lg-noche"></i>Turno noche</span><span class="lg-sep"></span>' : ''}${NIVELES.filter(n=>d.some(r=>r.nivel===n)).map(n=>`<span><i style="background:${NIV_COL[n]}"></i>${esc(n)}</span>`).join('')}</div>`;
+  const leg = `<div class="legend">${turnos ? '<span><i class="lg-dia"></i>Turno día</span><span><i class="lg-noche"></i>Turno noche</span><span class="lg-sep"></span>' : ''}${NIVELES.filter(n=>d.some(r=>r.nivel===n)).map(n=>`<span><i style="background:${NIV_COL[n]}"></i>${esc(n)}</span>`).join('')}${man.length ? `<span><i style="background:${MANO_COL}"></i>Levantó la mano</span>` : ''}</div>`;
   return `<div class="box"><h3>${tit}</h3>${vCols(e.cols,{W, H, highlight:e.hl})}${leg}</div>`;
 }
 function rsOpsEstado(d, per){
@@ -2253,7 +2255,8 @@ function rsOpsEstado(d, per){
     return Object.assign(o, {cr, decl, est, p});
   }).sort((a,b)=>b.p-a.p || b.total-a.total || b.cr-a.cr || a.op.localeCompare(b.op));
 }
-function rsConclusiones(d, prev, per, hayPrev){
+function rsConclusiones(d, prev, per, hayPrev, nMan){
+  nMan = nMan || 0;
   const n = d.length, c = [], cs = comStats(d);
   if (!n) return c;
   if (S.tipo!=='operador'){ const ne = new Set(d.map(r=>r.eq).filter(Boolean)).size; c.push(`<b>${n}</b> alerta${n===1?'':'s'} en ${ne} equipo${ne===1?'':'s'}.`); }
@@ -2263,7 +2266,8 @@ function rsConclusiones(d, prev, per, hayPrev){
   if (top && gt.size>1){ const [g,tu] = top[0].split('|'); const ncr = count(top[1],r=>r.nivel==='Crítico'); c.push(`Guardia <b>${g}</b>, turno ${tu.toLowerCase()}: ${top[1].length} alertas y ${ncr} crítica${ncr===1?'':'s'}.`); }
   const fat = count(d, r=>r.fat), k = new Map(); d.filter(r=>r.fat).forEach(r=>{ const kk = r.oper+'|'+r.fg+'|'+r.turno; k.set(kk,(k.get(kk)||0)+1); });
   const dos = new Set([...k].filter(x=>x[1]>=2).map(x=>x[0].split('|')[0]));
-  c.push(fat ? `<b>${fat}</b> evento${fat===1?'':'s'} de fatiga; ${dos.size ? `<b>${dos.size}</b> operador${dos.size===1?' repitió':'es repitieron'} en el mismo turno.` : 'ningún operador repitió en el mismo turno.'}` : 'Sin eventos de fatiga.');
+  const fT = fat + nMan;
+  c.push(fT ? `<b>${fT}</b> evento${fT===1?'':'s'} de fatiga${nMan ? ` (${nMan===fT ? (nMan===1 ? 'levantó la mano' : 'levantaron la mano') : `incluye ${nMan} que levant${nMan===1?'ó':'aron'} la mano`})` : ''}; ${dos.size ? `<b>${dos.size}</b> operador${dos.size===1?' repitió':'es repitieron'} en el mismo turno.` : 'ningún operador repitió en el mismo turno.'}` : 'Sin eventos de fatiga.');
   return c.slice(0,5);
 }
 /* tabla de alertas críticas y moderadas (o del operador). fit: en la Hoja 1 de turno/día se recorta lo que no entre en la hoja */
@@ -2414,7 +2418,7 @@ function rsHoja1(per, P){
     + tile('Pausas activas', obl, obl||vol ? `obligatoria${obl===1?'':'s'}${vol ? ` · ${vol} voluntaria${vol===1?'':'s'}` : ''}` : 'sin pausas', 'v')
     + tile('Declaraciones de fatiga', decl, decl ? `con acta` : 'sin actas', 'd');
   let h = `<section class="sheet${P?' pres h1':''} rs">${head(info.tit, info.sub, info.chips)}${notaData(per.ini)}<div class="rk-row rk5">${tiles}</div>`;
-  const con = rsConclusiones(d, prev, per, hayPrev);
+  const con = rsConclusiones(d, prev, per, hayPrev, man.length);
   const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${novResumen(novs).map(x=>`<li class="rs-nov">${x}</li>`).join('')}${(n ? con : ['No hay alertas registradas en el periodo.']).concat(man.length ? [rsManoTxt(man, per)] : []).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   if (!n){
     // sin alertas: igual se muestra el resumen (con las novedades del sistema) y las guardias que trabajaron
@@ -2422,7 +2426,7 @@ function rsHoja1(per, P){
     return h + `<div class="rs-vac">${imp}<div class="box">${rsBoxGuardias(new Map(), per, novs, man)}</div></div></section>`;
   }
   const corto = P && ['dia','noche','guardia'].includes(S.tipo);
-  const evo = rsEvoBox(d, per, P ? 620 : 1040, corto ? 165 : P ? 190 : 220);
+  const evo = rsEvoBox(d, per, P ? 620 : 1040, corto ? 165 : P ? 190 : 220, man);
   const tipos = [...groupBy(d,'tipo')].sort((a,b)=>b[1].length-a[1].length), tm = tipos[0][1].length;
   const cero = (S.data.tipos||[]).filter(t=>!S.excl.has(t) && !tipos.some(x=>x[0]===t));
   const boxTipo = `<div class="box"><h3>Por tipo de alerta</h3><div class="${P && tipos.length>1 ? 'rs-tipo2' : ''}">${tipos.map(([t,rs])=>`<div class="rs-hb"><span>${esc(t)}</span><div class="t"><i style="width:${rs.length/tm*100}%;background:${NIV_COL[S.data.matriz[t]]||'#A5ADBA'}"></i></div><b>${rs.length}</b></div>`).join('')}</div></div>`;
