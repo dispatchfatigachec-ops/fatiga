@@ -1378,10 +1378,16 @@ function toSerial(v){
   if (m){ const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return Math.round((Date.UTC(y,+m[2]-1,+m[1])-EPOCH)/MS); }
   return null;
 }
+// findCol se llama miles de veces (una por columna y por alerta): se guarda el resultado por encabezado para no normalizar los títulos cada vez
+const FINDCOL_MEMO = new WeakMap();
 function findCol(header, ...names){
-  const H = header.map(norm);
-  for (const n of names){ const k=norm(n); const i=H.findIndex(h=>h.startsWith(k)); if (i>=0) return i; }
-  return -1;
+  let c = FINDCOL_MEMO.get(header);
+  const firma = header.length + '|' + header[0] + '|' + header[header.length-1];
+  if (!c || c.firma !== firma){ c = {firma, H: header.map(norm), r: new Map()}; FINDCOL_MEMO.set(header, c); }
+  const key = names.join('\u0001'); if (c.r.has(key)) return c.r.get(key);
+  let res = -1;
+  for (const n of names){ const k=norm(n); const i=c.H.findIndex(h=>h.startsWith(k)); if (i>=0){ res = i; break; } }
+  c.r.set(key, res); return res;
 }
 function procesar(raw){
   // raw = {bd:[[...]], op:[[...]], listas:[[...]]}
@@ -3924,15 +3930,24 @@ async function asigGuardar(){
   if (sinConf && !confirm(`${sinConf} equipo(s) no están marcados como «Mismo» ni se cambiaron. ¿Guardar igual con el operador que tienen?`)) return;
   const tt = aviso('Guardando operadores…', `${fmtS(f)} turno ${t.toLowerCase()}`, 'info'); $('asGuardar').disabled = true;
   try {
-    await regApiPost({action:'asig', asis:REG.asis||'', turnos:[{fecha:fmt(f), turno:t, guardia:g, filas}]});
     // la hoja Operadores (asignación habitual por guardia) se actualiza con este turno
     const ops = (REG.ops||[]).slice(1).filter(r=>!(String(r[1]).toUpperCase()===g && esCamion(String(r[2]))));
     CAM_EQ.forEach(e=>{ if (ASIG.edit[e]) ops.push([ASIG.edit[e], g, e]); });
-    await regApiPost({action:'ops', ops});
     const nuevos = filas.map(x=>x.op).filter(o=>o && !ASIG.lista.includes(o));
-    if (nuevos.length){ ASIG.lista = [...new Set([...ASIG.lista, ...nuevos])].sort(); await regApiPost({action:'lista', nombres:ASIG.lista}); }
-    ASIG.tocado = false;
-    await regCargar(true);
+    const lista = nuevos.length ? [...new Set([...ASIG.lista, ...nuevos])].sort() : null;
+    const asig = {action:'asig', asis:REG.asis||'', turnos:[{fecha:fmt(f), turno:t, guardia:g, filas}]};
+    if (REG.srvV >= 6){
+      // Apps Script v6: turno + hoja Operadores + lista de nombres + datos actualizados, todo en un solo viaje
+      const j = await regApiPost(Object.assign(asig, {ops, leer:true}, lista ? {nombres:lista} : {}));
+      if (lista) ASIG.lista = lista; ASIG.tocado = false;
+      await regCargar(true, j.datos);
+    } else {
+      await regApiPost(asig);
+      await regApiPost({action:'ops', ops});
+      if (lista){ ASIG.lista = lista; await regApiPost({action:'lista', nombres:ASIG.lista}); }
+      ASIG.tocado = false;
+      await regCargar(true);
+    }
     tt.set('Operadores guardados', `${filas.length - filas.filter(x=>!x.op).length} equipos con operador${vacios?` · ${vacios} camión(es) en blanco`:''}${nuevos.length?` · ${nuevos.length} nombre(s) nuevo(s) agregados a la lista`:''}`, 'ok');
   } catch(e){ tt.set('No se guardaron los operadores', e.message, 'err'); }
   finally { $('asGuardar').disabled = false; }
@@ -3985,8 +4000,8 @@ async function asigImportar(file){
     const ya = turnos.filter(x=>ASIG.turnos.has(asKey(toSerial(x.fecha), x.turno)));
     if (ya.length && !confirm(`${ya.length} turno(s) del Excel ya están en la base. ¿Reemplazarlos?`)){ t.set('Importación cancelada', '', 'info'); return; }
     if (lista.length){ ASIG.lista = [...new Set([...ASIG.lista, ...lista])].sort(); await regApiPost({action:'lista', nombres:ASIG.lista}); }
-    for (let i=0; i<turnos.length; i+=8) await regApiPost({action:'asig', asis:REG.asis||'', turnos:turnos.slice(i,i+8)});
-    await regCargar(true);
+    for (let i=0; i<turnos.length; i+=8){ const b = {action:'asig', asis:REG.asis||'', turnos:turnos.slice(i,i+8)}; if (i+8>=turnos.length) await regGuardar(b); else await regApiPost(b); }
+    if (!turnos.length) await regCargar(true);
     t.set('Operadores importados', `${lista.length} nombres en la lista · ${turnos.length} turno(s)`, 'ok');
   } catch(e){ t.set('No se importó', e.message, 'err'); }
 }
@@ -5183,7 +5198,14 @@ async function regApiGet(){
 }
 async function regApiPost(body){
   const r = await fetch(REG.url, {method:'POST', body: JSON.stringify(Object.assign({token: REG.ses ? REG.ses.token : ''}, body))});
-  const j = await r.json(); if (!j.ok) return sesionError(j.error); return j;
+  const j = await r.json(); if (!j.ok) return sesionError(j.error); if (j.v) REG.srvV = j.v; return j;
+}
+/* Guardar y refrescar en UN solo viaje: con el Apps Script v6 la misma llamada guarda y devuelve los datos ya actualizados
+   (antes eran dos: guardar y después leer toda la base). Con un Apps Script anterior hace los dos viajes como siempre. */
+async function regGuardar(body){
+  const j = await regApiPost(Object.assign({}, body, {leer:true}));
+  await regCargar(true, j && j.datos);
+  return j;
 }
 // la alerta tal como está cargada en la página (títulos de la hoja → valor): el servidor la compara antes de sobrescribir
 const regFilaObj = row => { const H = REG.bd[0]||[], o = {}; H.forEach((h,i)=>{ if (h) o[h] = row && row[i]!=null ? String(row[i]) : ''; }); return o; };
@@ -5203,11 +5225,11 @@ function regAsign(eq, g, fg, turno){
   const r = REG.ops.slice(1).find(x => String(x[cE]??'').trim().toUpperCase()===eq && String(x[cG]??'').trim().toUpperCase()===g);
   return r ? String(r[0]) : '';
 }
-async function regCargar(silencioso){
+async function regCargar(silencioso, pre){
   if (!regListo()){ $('regEstado').textContent='Inicia sesión para usar la base.'; pedirAcceso(); return false; }
   $('regEstado').className='reg-msg'; $('regEstado').textContent='Conectando…';
   try {
-    const j = await regApiGet();
+    const j = pre || await regApiGet();
     REG.bd = (j.bd && j.bd.length) ? j.bd : [REG_COLS];
     REG.ops = (j.op && j.op.length) ? j.op : [['Operador','Guardia','Equipo']];
     REG.seg = {}; (j.seg||[]).slice(1).forEach(r=>{ if (r[0]) REG.seg[r[0]+'|'+r[1]] = {texto:r[3]||'', fecha:r[4]||''}; });
@@ -5533,7 +5555,7 @@ function regInit(){
     rec['En reporte (Sí/No)'] = e.target.checked ? 'Sí' : 'No';
     e.target.disabled = true; const msg=$('regMsg'), si = e.target.checked;
     const t = aviso(si ? 'Incluyendo en el reporte…' : 'Quitando del reporte…', descAlerta(rec), 'info');
-    try { await regApiPost({action:'update', id, record:rec, antes:regFilaObj(row)}); await regCargar(true); msg.className='reg-msg ok'; msg.textContent = si ? 'La alerta vuelve a contar en los reportes.' : 'La alerta ya no cuenta en los reportes (sigue guardada en la base).';
+    try { await regGuardar({action:'update', id, record:rec, antes:regFilaObj(row)}); msg.className='reg-msg ok'; msg.textContent = si ? 'La alerta vuelve a contar en los reportes.' : 'La alerta ya no cuenta en los reportes (sigue guardada en la base).';
       t.set(si ? 'La alerta vuelve a contar en los reportes' : 'La alerta ya no cuenta en los reportes', descAlerta(rec) + (si ? '' : ' · sigue guardada en la base'), 'ok'); }
     catch(err){ if (esConflicto(err)){ msg.className='reg-msg err'; msg.textContent='No se cambió: '+sinConflicto(err.message)+' Recargué la tabla; revisa la alerta y vuelve a marcar si corresponde.'; t.set('No se cambió: otra persona editó esta alerta', sinConflicto(err.message), 'err'); try { await regCargar(true); } catch(e2){} return; }
       e.target.checked = !si; e.target.disabled=false; msg.className='reg-msg err'; msg.textContent='No se pudo cambiar: '+err.message; t.set('No se pudo cambiar', err.message + ' · la alerta quedó como estaba', 'err'); }
@@ -5562,7 +5584,7 @@ function regInit(){
     const k = e.target.dataset.segsave; if (!k) return;
     const inp = [...document.querySelectorAll('#regPend input[data-segk]')].find(i=>i.dataset.segk===k); if (!inp) return;
     const t = aviso('Guardando seguimiento…', inp.dataset.op, 'info'); e.target.disabled = true;
-    try { await regApiPost({action:'seg', op:inp.dataset.op, inicio:inp.dataset.ini, guardia:inp.dataset.g, texto:inp.value.trim()}); await regCargar(true); t.set('Seguimiento guardado', inp.dataset.op, 'ok'); }
+    try { await regGuardar({action:'seg', op:inp.dataset.op, inicio:inp.dataset.ini, guardia:inp.dataset.g, texto:inp.value.trim()}); t.set('Seguimiento guardado', inp.dataset.op, 'ok'); }
     catch(err){ e.target.disabled = false; t.set('No se guardó el seguimiento', inp.dataset.op + ' · ' + err.message, 'err'); }
   });
   $('regTabla').addEventListener('click', async e=>{
@@ -5574,7 +5596,7 @@ function regInit(){
       const H = REG.bd[0], row = REG.bd.find((x,i)=>i>0 && x[findCol(H,'ID')]===del) || [];
       const d = [row[findCol(H,'Equipo')], row[findCol(H,'Hora de alerta')], row[findCol(H,'Tipo de alerta')]].filter(Boolean).join(' · ');
       const t = aviso('Eliminando alerta…', d, 'info');
-      try { await regApiPost({action:'delete', id:del, antes:regFilaObj(row)}); await regCargar(true); t.set('Alerta eliminada', d, 'ok'); if (REG.editId===del) regLimpiar(); }
+      try { await regGuardar({action:'delete', id:del, antes:regFilaObj(row)}); t.set('Alerta eliminada', d, 'ok'); if (REG.editId===del) regLimpiar(); }
       catch(err){ if (esConflicto(err)){ $('regMsg').className='reg-msg err'; $('regMsg').textContent='No se eliminó: '+sinConflicto(err.message)+' Recargué la tabla para que veas la versión actual.'; t.set('No se eliminó: otra persona editó esta alerta', sinConflicto(err.message), 'err'); try { await regCargar(true); } catch(e2){} return; } $('regMsg').className='reg-msg err'; $('regMsg').textContent='No se eliminó: '+err.message; t.set('No se eliminó la alerta', err.message, 'err'); }
     }
   });
@@ -5590,11 +5612,11 @@ function regInit(){
     if (REG.tErr){ REG.tErr.cerrar(); REG.tErr = null; }
     const editando = !!REG.editId, t = aviso(editando ? 'Guardando cambios…' : 'Guardando alerta…', descAlerta(R), 'info');
     try {
-      if (REG.editId) await regApiPost({action:'update', id:REG.editId, record:R, antes:REG.editAntes||undefined}); else await regApiPost({action:'add', record:R});
+      const j = await regApiPost(REG.editId ? {action:'update', id:REG.editId, record:R, antes:REG.editAntes||undefined, leer:true} : {action:'add', record:R, leer:true});
       t.set(editando ? 'Cambios guardados' : 'Alerta guardada en la base', descAlerta(R) + (R['En reporte (Sí/No)']==='No' ? ' · no cuenta en el reporte' : ''), 'ok');
       REG.asis = R['Asistente'] || REG.asis; regGuardarCfg();
       const c = regCalc(); if (c){ const {a, b} = regFiltroFechas(); if ((a!=null && c.fg<a) || (b!=null && c.fg>b)){ $('fDesde').value = $('fHasta').value = toISO(c.fg); } if ($('fTurno').value && $('fTurno').value!==c.turno) $('fTurno').value = c.turno; }
-      await regCargar(true); regLimpiar(); msg.className='reg-msg ok'; msg.textContent='Alerta guardada.';
+      await regCargar(true, j && j.datos); regLimpiar(); msg.className='reg-msg ok'; msg.textContent='Alerta guardada.';
     } catch(err){
       if (editando && esConflicto(err)){
         // no se pisa el trabajo de la otra persona: se recarga la base y se deja el formulario como estaba.
@@ -5635,8 +5657,9 @@ function regInit(){
       recs.forEach(r=>{ const k = clave(r['Fecha (calendario)'], r['Hora de alerta'], r['Equipo'], r['Tipo de alerta (E-Mine)']); if (!ya.has(k)){ ya.add(k); nuevas.push(r); } });
       const repetidas = recs.length - nuevas.length;
       for (let i=0;i<nuevas.length;i+=200){ msg.textContent=`Subiendo alertas nuevas ${i+1}–${Math.min(i+200,nuevas.length)} de ${nuevas.length}…`; t.set('Subiendo Excel a la base…', msg.textContent, 'info'); await regApiPost({action:'bulk', records:nuevas.slice(i,i+200)}); }
-      if (ops.length){ msg.textContent='Subiendo operadores…'; t.set('Subiendo Excel a la base…', 'Actualizando la lista de operadores', 'info'); await regApiPost({action:'ops', ops}); }
-      await regCargar(true); msg.className='reg-msg ok'; msg.textContent=`Listo: ${nuevas.length} alertas nuevas subidas${repetidas?` (${repetidas} ya estaban en la base y no se duplicaron)`:''}; lista de ${ops.length} operadores actualizada.`;
+      if (ops.length){ msg.textContent='Subiendo operadores…'; t.set('Subiendo Excel a la base…', 'Actualizando la lista de operadores', 'info'); await regGuardar({action:'ops', ops}); }
+      else await regCargar(true);
+      msg.className='reg-msg ok'; msg.textContent=`Listo: ${nuevas.length} alertas nuevas subidas${repetidas?` (${repetidas} ya estaban en la base y no se duplicaron)`:''}; lista de ${ops.length} operadores actualizada.`;
       t.set(nuevas.length ? `${nuevas.length} alertas nuevas subidas` : 'No había alertas nuevas', (repetidas?`${repetidas} ya estaban en la base y no se duplicaron · `:'') + `${ops.length} operadores actualizados`, 'ok');
     } catch(err){ msg.className='reg-msg err'; msg.textContent='No se pudo subir: '+err.message; t.set('No se pudo subir el Excel', err.message + ' · revisa si alguna parte ya se subió con «Actualizar» antes de reintentar', 'err'); }
   });
