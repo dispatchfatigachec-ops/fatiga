@@ -104,7 +104,7 @@ table.t tr.crit td{background:#FCE8E8}
 .pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
 .nota{font-size:11.5px;color:#374151}
 .empty{padding:40px;text-align:center;color:#374151;border:1px dashed #D9DEE8;border-radius:8px}
-.tcards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tcards{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .tcard{border:1px solid #D9DEE8;border-left:5px solid var(--k);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;min-height:74px}
 .tcard span{font-size:11.5px;font-weight:600;color:#3B4456;line-height:1.2}
 .tcard b{font-family:var(--font-display);font-size:30px;line-height:1.05;margin-top:auto;font-variant-numeric:tabular-nums}
@@ -119,7 +119,7 @@ table.t tr.crit td{background:#FCE8E8}
 .sh-head .fcard i{font-style:normal;font-size:11.5px;font-weight:700;color:#D64545;letter-spacing:.04em}
 .sh-head .meta .tot{margin-top:2px;color:#18202E}
 .sheet.pres{width:1500px;min-height:1060px;height:auto;gap:12px;overflow:visible;padding:26px 30px}
-.sheet.pres .tcards{grid-template-columns:repeat(10,1fr);gap:6px}
+.sheet.pres .tcards{grid-template-columns:repeat(11,1fr);gap:6px}
 .sheet.pres .tcard{min-height:62px;padding:6px 8px}.sheet.pres .tcard span{font-size:11px}.sheet.pres .tcard b{font-size:24px}
 .nota-data{font-size:11.5px;color:#7A5200;background:#FFF6DE;border-left:3px solid #F0A04B;padding:5px 10px;border-radius:4px;margin-top:-4px}
 .sheet table.t tr.grp td{background:#EEF2FB!important;font-weight:700;color:#1F3E9C;padding:5px 6px}
@@ -1336,11 +1336,11 @@ document.getElementById('logoImg').src = LOGO;
 /* ================= Configuración ================= */
 const NIVELES = ['Crítico','Moderado','Leve','Conducta insegura','Condición del sistema'];
 const NIV_COL = {'Crítico':'#D64545','Moderado':'#F0A04B','Leve':'#7CC58F','Conducta insegura':'#5B9BD5','Condición del sistema':'#A5ADBA','Sin clasificar':'#D0D4DC'};
-const FATIGA = ['Bostezo frecuente','Conducción con fatiga','Conducción con fatiga reiterada'];
+const FATIGA = ['Bostezo frecuente','Conducción con fatiga','Conducción con fatiga reiterada','Levantó la mano'];
 const G_COL = {A:'#1F3E9C',B:'#0F8B8D',C:'#8E44AD'};
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const MANO = 'Levantó la mano';
-const MATRIZ_DEF = {'Bostezo':'Leve','Bostezo frecuente':'Moderado','Conducción con fatiga':'Crítico','Conducción con fatiga reiterada':'Crítico','Uso de celular':'Crítico','Sin uso de cinturón de seguridad':'Crítico','Distracción':'Conducta insegura','Fumar en cabina':'Conducta insegura','Cámara obstruida':'Condición del sistema','Conductor no detectado':'Condición del sistema'};
+const MATRIZ_DEF = {'Bostezo':'Leve','Bostezo frecuente':'Moderado','Levantó la mano':'Moderado','Conducción con fatiga':'Crítico','Conducción con fatiga reiterada':'Crítico','Uso de celular':'Crítico','Sin uso de cinturón de seguridad':'Crítico','Distracción':'Conducta insegura','Fumar en cabina':'Conducta insegura','Cámara obstruida':'Condición del sistema','Conductor no detectado':'Condición del sistema'};
 const UMBRAL_REINC = 2;
 
 /* ================= Fechas (número de serie de Excel = días desde 30/12/1899) ================= */
@@ -1422,7 +1422,7 @@ function procesar(raw){
   };
   if (c.fecha<0 || c.hora<0 || c.tipo<0) throw new Error('La hoja BD_Alertas no tiene las columnas Fecha, Hora de alerta y Tipo de alerta.');
   const rol = (fg, turno) => { const b = Math.floor((((fg-anchor)%21)+21)%21/7); return turno==='Día' ? 'ACB'[b] : 'BAC'[b]; };
-  const recs = [], mano = []; // «Levantó la mano»: reporte voluntario del operador, no es alerta del sistema
+  const recs = []; // «Levantó la mano» (reporte voluntario del operador) también entra: es evento de fatiga, nivel moderado
   for (let i=1;i<bd.length;i++){
     const r = bd[i]; const f = toSerial(r[c.fecha]), m = toMinutes(r[c.hora]); const tipo = String(r[c.tipo]??'').trim();
     if (f==null || m==null || !tipo) continue;
@@ -1436,19 +1436,18 @@ function procesar(raw){
     let oper = reem || (raw.asigFn && raw.asigFn(fg, turno, eq, g)) || asign[eq+'|'+g];
     if (!oper){ const a = c.auto>=0 ? String(r[c.auto]??'').trim() : ''; oper = a && !a.startsWith('⚠') ? a : 'SIN ASIGNAR'; }
     const mc = c.hcom>=0 ? toMinutes(r[c.hcom]) : null;
-    (tipo===MANO ? mano : recs).push({ id: c.id>=0 ? String(r[c.id]??'') : '', f, m, turno, fg, g, eq, oper, reem: !!reem, tipo, nivel: matriz[tipo] || 'Sin clasificar', fat: FATIGA.includes(tipo), res: 'C',
+    recs.push({ id: c.id>=0 ? String(r[c.id]??'') : '', f, m, turno, fg, g, eq, oper, reem: !!reem, tipo, nivel: matriz[tipo] || 'Sin clasificar', fat: FATIGA.includes(tipo), res: 'C',
       minCom: mc==null ? null : ((mc - m + 1440) % 1440), mres: c.hres>=0 ? toMinutes(r[c.hres]) : null,
       com: (c.com>=0 && r[c.com]) || comunic[tipo] || '', acc: c.acc>=0 ? (r[c.acc]||'') : (acciones[tipo] || ''), obs: c.obs>=0 ? (r[c.obs]||'') : '',
       pausa: c.pausa>=0 ? String(r[c.pausa]??'') : '', seg: c.seg>=0 ? String(r[c.seg]??'') : '', det: c.det>=0 && r[c.det]!==null && r[c.det]!=='' && !isNaN(+r[c.det]) ? +r[c.det] : null,
       resp: c.resp>=0 ? String(r[c.resp]??'') : '', segR: c.segR>=0 ? String(r[c.segR]??'') : '', acta: c.acta>=0 ? String(r[c.acta]??'') : '', evid: c.evid>=0 ? String(r[c.evid]??'').trim() : '', actaRev: c.actaRev>=0 ? String(r[c.actaRev]??'') : '', actaObs: c.actaObs>=0 ? String(r[c.actaObs]??'') : '' });
   }
-  if (!recs.length && !mano.length) throw new Error('No hay alertas registradas en BD_Alertas.');
+  if (!recs.length) throw new Error('No hay alertas registradas en BD_Alertas.');
   recs.sort((a,b)=> a.fg-b.fg || ((a.m-420+1440)%1440) - ((b.m-420+1440)%1440));
   const tipos = [...new Set([...Object.keys(matriz), ...recs.map(r=>r.tipo)])];
   const bloque = (fg, g) => fg - ((((fg - anchor - ({A:0,C:7,B:14}[g]||0)) % 21) + 21) % 21);
-  mano.sort((a,b)=> a.fg-b.fg || ((a.m-420+1440)%1440) - ((b.m-420+1440)%1440));
-  const L = recs.length ? recs : mano;
-  return { recs, mano, infoOp, matriz, tipos, anchor, rol, bloque, min: L[0].fg, max: L[L.length-1].fg };
+  const L = recs;
+  return { recs, infoOp, matriz, tipos, anchor, rol, bloque, min: L[0].fg, max: L[L.length-1].fg };
 }
 function leerLibro(buf){
   const wb = XLSX.read(buf, {type:'array'});
@@ -1558,7 +1557,7 @@ function heat(rows, {W=1040}={}){
 const nivelSegs = rs => NIVELES.map(n=>({n, c:NIV_COL[n], v:count(rs,r=>r.nivel===n)}));
 const LEG_NIV = legendHTML(NIVELES.map(n=>[n,NIV_COL[n]]));
 const legTN = d => `<div class="legend"><span><i class="lg-dia"></i>Turno día</span><span><i class="lg-noche"></i>Turno noche</span><span class="lg-sep"></span>${NIVELES.filter(n=>d.some(r=>r.nivel===n)).map(n=>`<span><i style="background:${NIV_COL[n]}"></i>${n}</span>`).join('')}</div>`;
-const TIPO_COL = {'Bostezo':'#8FCB7E','Bostezo frecuente':'#F0A04B','Conducción con fatiga':'#D64545','Conducción con fatiga reiterada':'#8B1E1E','Uso de celular':'#E377C2','Sin uso de cinturón de seguridad':'#9467BD','Distracción':'#4C8BD6','Fumar en cabina':'#2BB3C0','Cámara obstruida':'#A5ADBA','Conductor no detectado':'#374151'};
+const TIPO_COL = {'Levantó la mano':'#0F8B8D','Bostezo':'#8FCB7E','Bostezo frecuente':'#F0A04B','Conducción con fatiga':'#D64545','Conducción con fatiga reiterada':'#8B1E1E','Uso de celular':'#E377C2','Sin uso de cinturón de seguridad':'#9467BD','Distracción':'#4C8BD6','Fumar en cabina':'#2BB3C0','Cámara obstruida':'#A5ADBA','Conductor no detectado':'#374151'};
 const EXTRA_COL = ['#BCBD22','#17BECF','#FF9896','#C49C94','#7F7F7F'];
 const tipoCol = t => TIPO_COL[t] || EXTRA_COL[Math.abs([...t].reduce((a,c)=>a+c.charCodeAt(0),0)) % EXTRA_COL.length];
 const tipoSegs = rs => S.data.tipos.map(t=>({n:t, c:tipoCol(t), v:count(rs,r=>r.tipo===t)}));
@@ -1620,7 +1619,7 @@ function head(titulo, sub, meta){
 }
 function foot(){ return ''; }
 function kpiRow(k, extra=[]){
-  const items = [['Alertas', k.total, '#1F3E9C'], ['Críticas', k.crit, '#D64545'], ['Eventos de fatiga', k.fat, '#F0A04B', 'bostezo frec. + conducción'],
+  const items = [['Alertas', k.total, '#1F3E9C'], ['Críticas', k.crit, '#D64545'], ['Eventos de fatiga', k.fat, '#F0A04B', 'bostezo frec., conducción y mano'],
     ['Operadores con alerta', k.ops, '#0F8B8D'], ['Comunicadas ≤ 2 min', k.ok2==null?'-':Math.round(k.ok2*100)+'%', k.ok2!=null&&k.ok2<0.8?'#D64545':'#2E7D32', k.prom==null?'':'prom. '+k.prom.toFixed(1)+' min'], ...extra];
   return `<div class="kpis" style="--n:${items.length}">`+items.map(([l,v,c,i])=>`<div class="kpi" style="--k:${c}"><span>${l}</span><b>${v}</b>${i?`<i>${i}</i>`:''}</div>`).join('')+'</div>';
 }
@@ -1676,7 +1675,7 @@ function reincidentes(d, D){
 }
 function tablaReinc(d, periodo){
   const rs = reincidentes(d);
-  const nota = `<div class="sub">Reincidente: eventos de fatiga confirmados (bostezo moderado o conducción con fatiga) en <b>${UMBRAL_DIAS} o más días distintos</b> de una misma guardia de 14 días → la Supervisión coordina su derivación a Salud Ocupacional (numeral 7.2.3). En amarillo, operadores con 2 días.</div>`;
+  const nota = `<div class="sub">Reincidente: eventos de fatiga confirmados (bostezo moderado, conducción con fatiga o levantó la mano) en <b>${UMBRAL_DIAS} o más días distintos</b> de una misma guardia de 14 días → la Supervisión coordina su derivación a Salud Ocupacional (numeral 7.2.3). En amarillo, operadores con 2 días.</div>`;
   if (!rs.length) return `<div class="box"><h3>Operadores reincidentes</h3>${nota}<div class="nota">Ningún operador tiene eventos de fatiga en 2 o más días de su guardia ${periodo}.</div></div>`;
   return `<div class="box"><h3>Operadores reincidentes</h3>${nota}<table class="t"><thead><tr><th class="l">Operador</th><th>Guardia</th><th>Equipo</th><th>Días con evento en la guardia</th><th>Eventos en la guardia</th><th>Guardia de 14 días</th><th>Último evento</th><th class="l">Seguimiento con SSOMA</th></tr></thead><tbody>${rs.map(o=>{ const sg=(REG.seg||{})[segKey(o.op,o.b)]; return `<tr class="${o.dias>=UMBRAL_DIAS?'crit':'warn'}"><td class="l">${esc(o.op)}</td><td>${gChip(o.g)}</td><td>${esc(o.eq)}</td><td><b>${o.dias}</b>${o.dias>=UMBRAL_DIAS?' · derivar':''}</td><td>${o.fatBloque}</td><td>${fmtS(o.b)} al ${fmtS(o.b+13)}</td><td>${fmtS(o.ult)}</td><td class="l">${sg&&sg.texto?esc(sg.texto):'—'}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
@@ -1781,7 +1780,7 @@ const MATRIZ_DIF = [ // alerta, radio al operador, comunicar a, pausa / medida (
   ['Conductor no detectado','Ubicarse frente a la cámara','Supervisión, si persiste','—'],
 ];
 function matrizBox(d){
-  const filas = MATRIZ_DIF.map(([t,ra,co,me])=>{
+  const filas = MATRIZ_DIF.concat([[MANO,'—','—','Pausa activa voluntaria']]).map(([t,ra,co,me])=>{
     const nv = S.data.matriz[t] || '', n = count(d,r=>r.tipo===t);
     return `<tr${n?'':' style="color:#6B7280"'}><td class="l"><span class="dot" style="background:${tipoCol(t)}"></span><b>${esc(t)}</b></td><td>${nv?nivPill(nv):''}</td><td><b>${n}</b></td><td class="l">${esc(ra)}</td><td class="l">${esc(co)}</td><td class="l">${esc(me)}</td></tr>`;
   }).join('');
@@ -1811,11 +1810,11 @@ function presSemanal(fecha){
 
 
 /* ===== Hoja «Eventos de fatiga por fecha y turno» + «Operadores con 2 o más eventos» =====
-   Solo eventos de fatiga: bostezo frecuente y conducción con fatiga (incluye la reiterada). */
-const EV_FAT = ['Bostezo frecuente','Conducción con fatiga','Conducción con fatiga reiterada'];
+   Solo eventos de fatiga: bostezo frecuente, conducción con fatiga (incluye la reiterada) y levantó la mano. */
+const EV_FAT = FATIGA;
 const esEvFat = r => EV_FAT.includes(r.tipo) && r.fat;
 const evFatDe = (ini, fin, filtro) => ((S.full||S.data).recs).filter(r=>r.fg>=ini && r.fg<=fin && esEvFat(r) && (!filtro || filtro(r)));
-const evFatTxt = ev => { const b = count(ev,r=>r.tipo==='Bostezo frecuente'); return `${b} bostezo frecuente · ${ev.length-b} conducción con fatiga`; };
+const evFatTxt = ev => { const b = count(ev,r=>r.tipo==='Bostezo frecuente'); const m = count(ev,r=>r.tipo===MANO); return `${b} bostezo frecuente · ${ev.length-b-m} conducción con fatiga · ${m} levantó la mano`; };
 const dMes = f => { const z = dDate(f); return `${z.getUTCDate()}-${MES3[z.getUTCMonth()].replace(/^./,c=>c.toUpperCase())}`; };
 function graficoEventos(ev, ini, fin){
   const n = fin-ini+1, porSemana = n > 31, B = [];
@@ -1854,7 +1853,7 @@ function tablaEventosOper(ev){
 function hojaEventos(ini, fin, filtro){
   const ev = evFatDe(ini, fin, filtro);
   const per = `Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia`;
-  return `<section class="sheet">${head('EVENTOS DE FATIGA', per + (fin-ini+1>14 && fin-ini+1<=31 ? ' · el gráfico muestra el día del mes' : ''), `<span>Bostezo frecuente y conducción con fatiga</span><span class="tot">Total: <b>${ev.length}</b> eventos</span>`)}
+  return `<section class="sheet">${head('EVENTOS DE FATIGA', per + (fin-ini+1>14 && fin-ini+1<=31 ? ' · el gráfico muestra el día del mes' : ''), `<span>Bostezo frecuente, conducción con fatiga y levantó la mano</span><span class="tot">Total: <b>${ev.length}</b> eventos</span>`)}
     <div class="box"><h3>Eventos por fecha y turno</h3><div class="sub">${per} · ${ev.length} evento${ev.length===1?'':'s'} (${evFatTxt(ev)})</div>${graficoEventos(ev, ini, fin)}</div>
     <div class="box"><h3>Operadores con 2 o más eventos</h3><div class="sub">${per} · fila en rojo: 3 o más eventos</div>${tablaEventosOper(ev)}</div></section>`;
 }
@@ -1869,7 +1868,7 @@ function hojaEventos(ini, fin, filtro){
 }
 
 /* ===== Reporte semanal bilingüe (español / 中文) ===== */
-const ZH_TIPO = {'Bostezo':'打哈欠','Bostezo frecuente':'频繁打哈欠','Conducción con fatiga':'疲劳驾驶','Conducción con fatiga reiterada':'重复疲劳驾驶','Uso de celular':'使用手机','Sin uso de cinturón de seguridad':'未系安全带','Distracción':'分心驾驶','Fumar en cabina':'驾驶室内吸烟','Cámara obstruida':'摄像头被遮挡','Conductor no detectado':'未检测到驾驶员'};
+const ZH_TIPO = {'Levantó la mano':'主动举手报告疲劳','Bostezo':'打哈欠','Bostezo frecuente':'频繁打哈欠','Conducción con fatiga':'疲劳驾驶','Conducción con fatiga reiterada':'重复疲劳驾驶','Uso de celular':'使用手机','Sin uso de cinturón de seguridad':'未系安全带','Distracción':'分心驾驶','Fumar en cabina':'驾驶室内吸烟','Cámara obstruida':'摄像头被遮挡','Conductor no detectado':'未检测到驾驶员'};
 const ZH_NIV = {'Leve':'轻度','Moderado':'中度','Crítico':'严重','Conducta insegura':'不安全行为','Condición del sistema':'系统状况'};
 const ZH_ACTA = {'Recibida':'已收到','Pendiente':'待提交','No se tomó':'未录取','':'待提交'};
 const bi = (es, zh) => `${es}<span class="zh">${zh}</span>`;
@@ -1883,7 +1882,7 @@ function repBJ(fecha){
   const meta = headMeta(`<span>Total 合计</span>`, d.length);
   const head2 = t => `<div class="sh-head"><div class="logo"><img src="${LOGO}" alt="CHEC"></div><div class="t">${fechaCard()}<div class="tt"><h2>${t}</h2><p>${sub}</p></div></div><div class="meta">${meta}</div></div>`;
   // hoja 1: resumen y eventos por tipo
-  const tipos = MATRIZ_DIF.map(x=>x[0]);
+  const tipos = MATRIZ_DIF.map(x=>x[0]).concat(MANO);
   const filas = tipos.map(t=>{ const x=d.filter(r=>r.tipo===t), nv=D.matriz[t]||''; return `<tr${x.length?'':' style="color:#6B7280"'}><td class="l"><span class="dot" style="background:${tipoCol(t)}"></span><b>${esc(t)}</b><span class="zh">${ZH_TIPO[t]||''}</span></td><td>${nv?nivPill(nv):''}<span class="zh">${ZH_NIV[nv]||''}</span></td><td>${count(x,r=>r.turno==='Día')}</td><td>${count(x,r=>r.turno==='Noche')}</td><td><b>${x.length}</b></td></tr>`; }).join('');
   let h = `<section class="sheet bj">${head2(bi('REPORTE SEMANAL DE FATIGA Y SOMNOLENCIA','每周疲劳与嗜睡报告'))}
     <div class="bjk">
@@ -2222,8 +2221,8 @@ function rsInfo(per){
   return {sub:'', subTxt:sub, chips, tit};
 }
 // evolución: turnos siempre separados (barra de turno día y barra de turno noche), color = nivel
-function rsEvoCols(d, per, man){
-  man = man || []; const sg = fn => nivelSegs(d.filter(fn)).concat([{n:MANO, c:MANO_COL, v:count(man, fn)}]);
+function rsEvoCols(d, per){
+  const sg = fn => nivelSegs(d.filter(fn));
   const t = S.tipo, D = S.data, dias = per.fin - per.ini + 1, cols = [];
   const hora = (r) => Math.floor(r.m/60);
   if (t==='dia' || t==='noche' || (t==='guardia')){
@@ -2239,12 +2238,11 @@ function rsEvoCols(d, per, man){
     ['Día','Noche'].forEach(tu=>cols.push({label:'', group: tu==='Día' ? `${fmtC(a)}–${fmtC(b)}` : null, segs: sg(r=>r.fg>=a && r.fg<=b && r.turno===tu)})); }
   return {cols, tipo:'semana', hl:(c,i)=>i%2===1};
 }
-const MANO_COL = '#0F8B8D';
-function rsEvoBox(d, per, W, H, man){
-  man = man || []; const e = rsEvoCols(d, per, man);
+function rsEvoBox(d, per, W, H){
+  const e = rsEvoCols(d, per);
   const tit = e.tipo==='hora' ? 'Alertas por hora' : e.tipo==='dia' ? 'Alertas por día' : 'Alertas por semana';
   const turnos = e.tipo!=='hora' || S.tipo==='guardia';
-  const leg = `<div class="legend">${turnos ? '<span><i class="lg-dia"></i>Turno día</span><span><i class="lg-noche"></i>Turno noche</span><span class="lg-sep"></span>' : ''}${NIVELES.filter(n=>d.some(r=>r.nivel===n)).map(n=>`<span><i style="background:${NIV_COL[n]}"></i>${esc(n)}</span>`).join('')}${man.length ? `<span><i style="background:${MANO_COL}"></i>Levantó la mano</span>` : ''}</div>`;
+  const leg = `<div class="legend">${turnos ? '<span><i class="lg-dia"></i>Turno día</span><span><i class="lg-noche"></i>Turno noche</span><span class="lg-sep"></span>' : ''}${NIVELES.filter(n=>d.some(r=>r.nivel===n)).map(n=>`<span><i style="background:${NIV_COL[n]}"></i>${esc(n)}</span>`).join('')}</div>`;
   return `<div class="box"><h3>${tit}</h3>${vCols(e.cols,{W, H, highlight:e.hl})}${leg}</div>`;
 }
 function rsOpsEstado(d, per){
@@ -2276,7 +2274,7 @@ function rsConclusiones(d, prev, per, hayPrev, nMan){
   } else if (top && gt.size>1){ const [g,tu] = top[0].split('|'); c.push(lineaGT(g, tu, top[1])); }
   const fat = count(d, r=>r.fat), k = new Map(); d.filter(r=>r.fat).forEach(r=>{ const kk = r.oper+'|'+r.fg+'|'+r.turno; k.set(kk,(k.get(kk)||0)+1); });
   const dos = new Set([...k].filter(x=>x[1]>=2).map(x=>x[0].split('|')[0]));
-  const fT = fat + nMan.length, mTxt = nMan.length ? rsManoDet(nMan, per) : '';
+  const fT = fat, mTxt = nMan.length ? rsManoDet(nMan, per) : '';
   c.push(fT ? `<b>${fT}</b> evento${fT===1?'':'s'} de fatiga${nMan.length ? (nMan.length===fT ? `: ${mTxt}` : `, ${nMan.length===1 ? '1 de ellos' : nMan.length+' de ellos'} ${mTxt}`) : ''}; ${dos.size ? `<b>${dos.size}</b> operador${dos.size===1?' repitió':'es repitieron'} en el mismo turno.` : 'ningún operador repitió en el mismo turno.'}` : 'Sin eventos de fatiga.');
   return c.slice(0,5);
 }
@@ -2307,8 +2305,8 @@ function rsFatTxt(d){
 }
 /* «Por guardia y turno»: guardias con alertas + las que trabajaron sin alertas (turno, día o semana) + descanso.
    Si una guardia tuvo una novedad del sistema en ese turno, se muestra debajo de su barra. */
-function rsBoxGuardias(gt, per, novs, man){
-  gt = new Map(gt); man = man || [];
+function rsBoxGuardias(gt, per, novs){
+  gt = new Map(gt);
   const turnoF = S.tipo==='dia' ? 'Día' : S.tipo==='noche' ? 'Noche' : null;
   const vale = (g,tu) => (!turnoF || tu===turnoF) && (S.tipo!=='guardia14' || g===S.g14);
   if (['dia','noche','guardia','semanal'].includes(S.tipo)){
@@ -2318,22 +2316,19 @@ function rsBoxGuardias(gt, per, novs, man){
     if (S.tipo==='semanal') [...gt.keys()].filter(k=>k.endsWith('|Descanso')).forEach(k=>{ const g = k.split('|')[0]; if ([...gt.keys()].some(x=>x!==k && x.startsWith(g+'|') && gt.get(x).length)) gt.delete(k); });
   }
   novs.forEach(x=>{ const kk = x.g+'|'+x.t; if (vale(x.g, x.t) && !gt.has(kk)) gt.set(kk, []); });
-  man.forEach(x=>{ const kk = x.g+'|'+x.turno; if (!gt.has(kk)) gt.set(kk, []); });
   const filas = [...gt].sort((a,b)=>a[0].localeCompare(b[0])), gm = Math.max(1, ...filas.map(x=>x[1].length));
   return `<h3>Por guardia y turno</h3>${filas.map(([kk,rs])=>{ const [g,tu] = kk.split('|');
     const nv = [...new Set(novs.filter(x=>x.g===g && x.t===tu).map(x=>(per.ini!==per.fin ? fmtC(x.f)+': ' : '') + x.n.texto))];
-    return `<div class="rs-hb g"><span>${gChip(g)} Guardia ${g} · ${tu}</span><div class="t"><i style="width:${rs.length/gm*100}%;background:#1F3E9C"></i></div><b>${rs.length}</b><em>${nv.length && !rs.length ? '⚠ falla del sistema' : `${count(rs,r=>r.nivel==='Crítico')} crít. · ${count(rs,r=>r.fat) + count(man,x=>x.g===g && x.turno===tu)} fatiga`}</em></div>${nv.length ? `<div class="rs-hbn">⚠ ${nv.map(esc).join(' · ')}</div>` : ''}`; }).join('')}`;
+    return `<div class="rs-hb g"><span>${gChip(g)} Guardia ${g} · ${tu}</span><div class="t"><i style="width:${rs.length/gm*100}%;background:#1F3E9C"></i></div><b>${rs.length}</b><em>${nv.length && !rs.length ? '⚠ falla del sistema' : `${count(rs,r=>r.nivel==='Crítico')} crít. · ${count(rs,r=>r.fat)} fatiga`}</em></div>${nv.length ? `<div class="rs-hbn">⚠ ${nv.map(esc).join(' · ')}</div>` : ''}`; }).join('')}`;
 }
-/* «Levantó la mano» (reporte voluntario): no es alerta del sistema, pero se suma a los eventos de fatiga del reporte */
-function rsMano(per){ const L = (S.data && S.data.mano) || []; return S.tipo==='operador' && !resolverOper(S.oper) ? [] : L.filter(r=>r.fg>=per.ini && r.fg<=per.fin && per.filtro(r)); }
+/* «Levantó la mano» (reporte voluntario): evento de fatiga moderado; ya viene en per.d. Aquí solo se separa para nombrarlo en el Resumen */
+function rsMano(per){ return per.d.filter(r=>r.tipo===MANO); }
 // «levantó la mano a las 03:52, DT-051 (OPERADOR)» / «levantaron la mano: 03:52 DT-051 (…), 21:40 DT-044 (…)»
 function rsManoDet(man, per){
   const it = r => `${per.ini!==per.fin ? fmtC(r.fg)+' ' : ''}${hhmm(r.m)}, ${esc(r.eq)}${r.oper && r.oper!=='SIN ASIGNAR' ? ' ('+esc(r.oper)+')' : ''}`;
   if (man.length===1) return `levantó la mano a las ${it(man[0])}`;
   return `levantaron la mano: ${man.slice(0,4).map(it).join('; ')}${man.length>4 ? ` y ${man.length-4} más` : ''}`;
 }
-// sin alertas del sistema el Resumen no tiene conclusiones: la mano va en su propia línea, con el mismo formato
-function rsManoTxt(man, per){ return `<b>${man.length}</b> evento${man.length===1?'':'s'} de fatiga: ${rsManoDet(man, per)}.`; }
 /* ===== Novedades del sistema (comentarios de fallas: sin energía, sin sistema…) ===== */
 const CAMIONES_DEF = 51;
 // REG se declara más abajo: el primer reporte (datos de ejemplo) se arma antes, por eso se lee con try
@@ -2425,28 +2420,28 @@ function rsHoja1(per, P){
   // tarjeta «Alertas»: «14 de 51 camiones monitoreados.»
   const tileA = S.tipo==='operador' ? tile('Alertas', n, vs)
     : `<div class="rk"><span>Alertas</span><div class="rk-mon"><b>${n}</b><em>de ${camMonit()} camiones<br>monitoreados.</em></div><i>${n ? `${nEq} equipo${nEq===1?'':'s'} · ${nOp} operador${nOp===1?'':'es'}` : 'sin alertas'}</i></div>`;
-  const novs = novPeriodo(per), man = rsMano(per), nFat = count(d,r=>r.fat) + man.length;
+  const novs = novPeriodo(per), man = rsMano(per), nFat = count(d,r=>r.fat);
   const tiles = tileA
     + tile('Críticas', cr, n ? `de ${n} alerta${n===1?'':'s'}` : '—', 'c')
-    + tile('Eventos de fatiga', nFat, nFat ? [count(d,r=>r.fat) ? rsFatTxt(d) : '', man.length ? `${man.length} levantó la mano` : ''].filter(Boolean).join(' · ') : 'sin eventos', 'f')
+    + tile('Eventos de fatiga', nFat, rsFatTxt(d), 'f')
     + tile('Pausas activas', obl, obl||vol ? `obligatoria${obl===1?'':'s'}${vol ? ` · ${vol} voluntaria${vol===1?'':'s'}` : ''}` : 'sin pausas', 'v')
     + tile('Declaraciones de fatiga', decl, decl ? `con acta` : 'sin actas', 'd');
   let h = `<section class="sheet${P?' pres h1':''} rs">${head(info.tit, info.sub, info.chips)}${notaData(per.ini)}<div class="rk-row rk5">${tiles}</div>`;
   const con = rsConclusiones(d, prev, per, hayPrev, man);
-  const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${novResumen(novs).map(x=>`<li class="rs-nov">${x}</li>`).join('')}${(n ? con : ['No hay alertas registradas en el periodo.']).concat(!n && man.length ? [rsManoTxt(man, per)] : []).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  const imp = `<div class="box rs-imp"><h3>Resumen</h3><ul>${novResumen(novs).map(x=>`<li class="rs-nov">${x}</li>`).join('')}${(n ? con : ['No hay alertas registradas en el periodo.']).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   if (!n){
     // sin alertas: igual se muestra el resumen (con las novedades del sistema) y las guardias que trabajaron
     if (S.tipo==='operador') return h + `<div class="empty">No hay alertas registradas en el periodo.</div></section>`;
-    return h + `<div class="rs-vac">${imp}<div class="box">${rsBoxGuardias(new Map(), per, novs, man)}</div></div></section>`;
+    return h + `<div class="rs-vac">${imp}<div class="box">${rsBoxGuardias(new Map(), per, novs)}</div></div></section>`;
   }
   const corto = P && ['dia','noche','guardia'].includes(S.tipo);
-  const evo = rsEvoBox(d, per, P ? 620 : 1040, corto ? 165 : P ? 190 : 220, man);
+  const evo = rsEvoBox(d, per, P ? 620 : 1040, corto ? 165 : P ? 190 : 220);
   const tipos = [...groupBy(d,'tipo')].sort((a,b)=>b[1].length-a[1].length), tm = tipos[0][1].length;
   const cero = (S.data.tipos||[]).filter(t=>!S.excl.has(t) && !tipos.some(x=>x[0]===t));
   const boxTipo = `<div class="box"><h3>Por tipo de alerta</h3><div class="${P && tipos.length>1 ? 'rs-tipo2' : ''}">${tipos.map(([t,rs])=>`<div class="rs-hb"><span>${esc(t)}</span><div class="t"><i style="width:${rs.length/tm*100}%;background:${NIV_COL[S.data.matriz[t]]||'#A5ADBA'}"></i></div><b>${rs.length}</b></div>`).join('')}</div></div>`;
   // guardia y turno (sin combinar turnos)
   const gt = new Map(); d.forEach(r=>{ const kk = r.g+'|'+r.turno; gt.set(kk,(gt.get(kk)||[]).concat(r)); });
-  const boxG = rsBoxGuardias(gt, per, novs, man);
+  const boxG = rsBoxGuardias(gt, per, novs);
   const nv = NIVELES.map(x=>[x, count(d,r=>r.nivel===x)]).filter(x=>x[1]);
   const boxN = `<h3 style="margin-top:${P?8:16}px">Por nivel de riesgo</h3><div class="rs-nv">${nv.map(([x,v])=>`<span style="flex:${v};background:${NIV_COL[x]}" title="${esc(x)}">${v/n>=0.05?v:''}</span>`).join('')}</div>${legendHTML(nv.map(([x,v])=>[`${x} ${v}`, NIV_COL[x]]))}`;
   const boxGN = `<div class="box">${boxG}${boxN}</div>`;
@@ -2635,7 +2630,7 @@ function topHojaOp(o, k, per, T, P, sub){
 /* ===================== ACUMULADOS (correo «Reporte acumulado turno · fin de guardia») =====================
    Sistema = eventos de fatiga del E-Mine (misma regla del Top 10). Mano = registros «Levantó la mano». SIN ASIGNAR va aparte. */
 S.acum = '';
-const acuMano = () => (S.full && S.full.mano) || (S.data && S.data.mano) || [];
+const acuMano = () => S.data ? S.data.recs.filter(r=>r.tipo===MANO) : [];
 /* vuelve Reportes al tipo «Alertas» (lo usan el correo diario y el Inicio, que abren reportes concretos) */
 function repModoAlertas(){ S.top = false; S.acum = ''; if (S.tipo==='operador') S.tipo = S.operBase || 'rango'; S.operBase = null; }
 function acuModo(m){
@@ -2660,7 +2655,7 @@ function acuGDatos(){
   const enCurso = r.f>=b && r.f<=b+13, lim = enCurso ? r.f : b+13;
   const cols = [...Array(14)].map((_,i)=>{ const f = b+i, t = D.rol(f,'Día')===g ? 'Día' : 'Noche'; return {f, t, lbl: (t==='Día'?'☀ día ':'☾ noche ')+(i+1), fut: f>lim, hoy: enCurso && f===r.f}; });
   const en = x => x.g===g && x.fg>=b && x.fg<=lim;
-  const sys = D.recs.filter(x=>x.fat && en(x)), mano = acuMano().filter(en);
+  const sys = D.recs.filter(x=>x.fat && x.tipo!==MANO && en(x)), mano = acuMano().filter(en);
   const A = acuAgrupar(sys, mano, cols, x=>x.fg);
   return Object.assign(A, {g, b, cols, lim, enCurso, r, nS: sys.filter(x=>x.oper && x.oper!==TOP_SIN).length, nM: mano.filter(x=>x.oper && x.oper!==TOP_SIN).length, hoyN: enCurso ? r.f-b+1 : 14});
 }
@@ -2669,9 +2664,9 @@ function acuNDatos(){
   const tues = []; for (let x = per.ini; x <= Math.min(per.fin, r.f); x++) if (dDate(x).getUTCDay()===2 && (!gF || D.rol(x,'Noche')===gF)) tues.push(x);
   const set = new Set(tues), cols = tues.map(f=>({f, g: D.rol(f,'Noche'), lbl: 'Guardia '+D.rol(f,'Noche')}));
   const en = x => x.turno==='Noche' && set.has(x.fg) && x.g===D.rol(x.fg,'Noche');
-  const sys = D.recs.filter(x=>x.fat && en(x)), mano = acuMano().filter(en);
+  const sys = D.recs.filter(x=>x.fat && x.tipo!==MANO && en(x)), mano = acuMano().filter(en);
   const A = acuAgrupar(sys, mano, cols, x=>x.fg);
-  // promedio de eventos del sistema por número de noche (1..7) en esos mismos bloques (solo bloques con datos desde la noche 1)
+  // promedio de eventos de fatiga por número de noche (1..7) en esos mismos bloques (solo bloques con datos desde la noche 1)
   const okB = tues.filter(t=>t-6 >= D.min), fuera = tues.filter(t=>t-6 < D.min);
   const bloques = okB.map(t=>{ const gg = D.rol(t,'Noche'); return {t, g:gg, n:[...Array(7)].map((_,k)=>count(D.recs, x=>x.fat && x.turno==='Noche' && x.fg===t-6+k && x.g===gg))}; });
   const prom = [...Array(7)].map((_,k)=> bloques.length ? bloques.reduce((a,b)=>a+b.n[k],0)/bloques.length : null);
@@ -2690,7 +2685,7 @@ function acuGuardia(P){
   const h0 = head('ACUMULADO DE LA GUARDIA', sub, chips);
   const rep = A.ops.filter(o=>o.s+o.m>=2).length;
   const tile = (l, v, sb, c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${sb}</i></div>`;
-  const kp = `<div class="rk-row rk4">` + tile('Eventos de fatiga', A.nS, 'identificados por el sistema', 'f')
+  const kp = `<div class="rk-row rk4">` + tile('Eventos de fatiga', A.nS+A.nM, `${A.nS} por el sistema · ${A.nM} levantó la mano`, 'f')
     + tile('Levantaron la mano', A.nM, 'reportes voluntarios', 'm')
     + tile('Operadores con eventos', A.ops.length, A.enCurso ? 'en la guardia hasta hoy' : 'en la guardia')
     + tile('Repetitivos', rep, 'operadores con 2 o más', rep ? 'c' : '') + `</div>`;
@@ -2756,7 +2751,7 @@ function topReporte(P){
   const top10 = T.top.reduce((a,o)=>a+o.n,0), lider = T.ops[0], emp = T.ops.filter(o=>o.n===lider.n);
   const tile = (l, v, sb, c='') => `<div class="rk ${c}"><span>${l}</span><b>${v}</b><i>${sb}</i></div>`;
   const kp = `<div class="rk-row rk4">`
-    + tile('Eventos de fatiga', T.ev.length, T.sin ? `${T.idn} con operador · ${T.sin} sin asignar` : 'bostezo frecuente y conducción con fatiga', 'f')
+    + tile('Eventos de fatiga', T.ev.length, T.sin ? `${T.idn} con operador · ${T.sin} sin asignar` : 'bostezo frecuente, conducción con fatiga y levantó la mano', 'f')
     + tile('Operadores con eventos', T.ops.length, `de ${T.consid} con alertas en el periodo`)
     + tile('Mayor acumulado', `<em class="tp-lid">${emp.length>1 ? `${emp.length} operadores` : esc(lider.op)}</em>`, `${lider.n} evento${lider.n===1?'':'s'}${emp.length>1?' cada uno (empate)':''} · ${pct(lider.n, T.idn)} del total`, 'c')
     + tile('Concentración top ' + T.top.length, pct(top10, T.idn), `${top10} de ${T.idn} eventos con operador`) + `</div>`;
@@ -4733,7 +4728,7 @@ async function diaPdfLib(){
   throw new Error('No se pudo cargar la librería de PDF (revisa la conexión a internet).');
 }
 const diaDecKey = r => r.id ? 'id:'+r.id : ['r', r.f, r.m, r.eq, r.tipo].join('|');
-function diaDecBase(){ const D = REG.base || S.data; return D ? D.recs.concat(D.mano||[]) : []; }
+function diaDecBase(){ const D = REG.base || S.data; return D ? D.recs : []; }
 function diaDecDesdeBase(f){
   const L = diaDecBase().filter(r=>r.fg===f && tieneDecl(r.acta, r.acc, r.evid))
     .sort((a,b)=>((a.m-420+1440)%1440)-((b.m-420+1440)%1440));
@@ -5096,7 +5091,7 @@ function dashPintar(){
    + k('', 'Comunicadas ≤ 2 min', pctTxt(cs.ok2, cs.n), cs.n ? `${cs.ok2} de ${cs.n} con hora · mediana ${minTxt(cs.med)}` : 'sin horas de comunicación')
    + k(npend ? 'c' : 'ok', 'Seguimientos pendientes', npend, `${pi.pend.length} declaración(es) · ${pi.reinc.length} reincidente(s)`, npend ? 'up' : 'dn', '#registro" data-rtab="pend')
    + k('c', 'Nivel crítico', crit, n ? pctTxt(crit, n)+' del total' : '—')
-   + k('f', 'Eventos de fatiga', fat.length, 'Bostezo frecuente y conducción con fatiga')
+   + k('f', 'Eventos de fatiga', fat.length, 'Bostezo frecuente, conducción con fatiga y levantó la mano')
    + k('d', 'Declaraciones de fatiga', decl, 'con declaración registrada')
    + k('', 'Guardia con más alertas', gTop, ['A','B','C'].map(g=>g+': '+(w.filter(r=>r.g===g).length)).join(' · '));
   // evolución: días de la semana o últimas 8 semanas
@@ -5299,14 +5294,14 @@ function regChips(){
     let top = REG._chipsTop;
     if (!top || REG._chipsN !== REG.bd.length){
       const ci = findCol(REG.bd[0]||[], 'Tipo de alerta'), c = new Map();
-      if (ci>=0) REG.bd.slice(1).forEach(r=>{ const t = String(r[ci]||'').trim(); if (MATRIZ_DEF[t]) c.set(t,(c.get(t)||0)+1); });
+      if (ci>=0) REG.bd.slice(1).forEach(r=>{ const t = String(r[ci]||'').trim(); if (MATRIZ_DEF[t] && t!==MANO) c.set(t,(c.get(t)||0)+1); });
       top = [...c].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,6);
       REG_CHIPS_DEF.forEach(t=>{ if (top.length<5 && !top.includes(t) && MATRIZ_DEF[t]) top.push(t); });
       REG._chipsTop = top; REG._chipsN = REG.bd.length;
     }
     const sel = $('rTipo').value;
     $('rChips').innerHTML = top.map(t=>`<button type="button" class="rchip" data-tipo="${esc(t)}" aria-pressed="${t===sel}"><i style="background:${NIV_COL[MATRIZ_DEF[t]]||'#A5ADBA'}"></i>${esc(t)}</button>`).join('')
-      + `<button type="button" class="rchip mano" data-tipo="${MANO}" aria-pressed="${sel===MANO}" title="El operador reportó su fatiga por su cuenta (no es alerta del E-Mine)">✋ ${MANO}</button><span class="rmano-h${sel===MANO?'':' hidden'}">Reporte voluntario: no cuenta como alerta del sistema; sale aparte en los acumulados.</span>`;
+      + `<button type="button" class="rchip mano" data-tipo="${MANO}" aria-pressed="${sel===MANO}" title="El operador reportó su fatiga por su cuenta (evento de fatiga, nivel moderado)">✋ ${MANO}</button><span class="rmano-h${sel===MANO?'':' hidden'}">Reporte voluntario: cuenta como evento de fatiga, nivel moderado.</span>`;
   }
 }
 function regAyudas(){
@@ -5371,6 +5366,7 @@ function regCalc(){
   if (CTRL_INTERNO.includes(tipo)) html += `<div class="aviso r"><b>Primero O1 / SSOMA, después Beijing.</b> Comunica este evento al O1 y a SSOMA y registra la hora de comunicación. Recién después publícalo en el grupo con Beijing.</div>`;
   if (R['En reporte (Sí/No)']==='No') html += `<div class="aviso a">Esta alerta queda guardada en la base pero <b>no se cuenta en los reportes</b> ni para el 2.º evento o la reincidencia. Anota el motivo en Observaciones.</div>`;
   if (fat && enTurno>=2) html += `<div class="aviso r"><b>Segundo evento confirmado del operador en el turno.</b> Detención inmediata e informar a la Supervisión: relevo, o equipo detenido y descanso mínimo de 30 min con reevaluación.${tipo==='Conducción con fatiga reiterada'?' Tomar la Declaración de fatiga (Anexo 2).':tipo==='Conducción con fatiga'?' Si es la 2.ª conducción con fatiga del operador, regístrala como «Conducción con fatiga reiterada»: solo esa lleva Declaración (Anexo 2).':' No lleva Declaración (Anexo 2): solo se toma en la conducción con fatiga reiterada.'}</div>`;
+  else if (fat && tipo===MANO) html += `<div class="aviso a">Reporte voluntario del operador: pausa activa voluntaria. Cuenta como evento de fatiga del turno y de la guardia.</div>`;
   else if (fat) html += `<div class="aviso a">Primer evento: estacionar en zona segura, pausa activa obligatoria de 5 a 10 min. No lleva Declaración (Anexo 2).</div>`;
   if (fat && dias>=3) html += `<div class="aviso r"><b>Reincidencia:</b> eventos de fatiga en ${dias} días distintos de esta guardia. Informar a la Supervisión para su derivación a Salud Ocupacional.</div>`;
   { const dup = regDuplicada(R); if (dup){ const H = REG.bd[0]; html += `<div class="aviso r"><b>¿Alerta repetida?</b> Ya hay una alerta igual: ${esc(R['Equipo'])} · ${esc(tipo)} · ${hhmm(toMinutes(dup[findCol(H,'Hora de alerta')]))}. Si es la misma, edita esa en vez de guardar otra.</div>`; } }
