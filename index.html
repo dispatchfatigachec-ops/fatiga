@@ -286,6 +286,11 @@ body.rol-lectura #regForm,body.rol-lectura .btn.pri:not(#pdfBtn):not(#gBtn),body
 .pp-cap table.t th{background:#15388C;font-size:13.5px;padding:8px 6px}
 .pp-cap table.t td{padding:7px 7px}
 .pp-cap table.t td.l[style]{font-size:12.5px!important}
+.pp-cap .zh{display:block;font-size:.8em;font-weight:500;color:#5B6478;line-height:1.25}
+.pp-cap .box h3 .zh{font-size:15px;color:#5B6478;font-weight:600}
+.pp-cap table.t th .zh{color:#D5DEF7;font-size:.82em}
+.pp-cap .legend .zh,.pp-cap .resumen .zh,.pp-cap .tcard i .zh{display:inline;font-size:1em;color:inherit;margin-left:4px}
+.pp-cap .resumen{line-height:1.75}
 .pp-cap table.t td:nth-child(-n+5){white-space:nowrap}
 /* ===== Correo diario ===== */
 .dia-t{font-size:13.5px;max-width:1100px}.dia-t td,.dia-t th{padding:6px 8px}
@@ -484,7 +489,7 @@ table.ch-t{border-collapse:collapse;width:100%;font-size:13px}.ch-t th{position:
 .ctab tr.ss td{color:#6B7280}.ctab .cam-ss{font-weight:600}
 .ctg{display:inline-flex;border:1px solid #CFD6E2;border-radius:8px;overflow:hidden}
 .ctg .cb{border:0;border-radius:0;width:36px;height:30px;margin:0}
-.ctab .csel{min-width:150px;max-width:180px;margin-left:0;padding:5px 6px;font-size:13px}.ctg .cb+.cb{border-left:1px solid #CFD6E2}.ctab .csel.off{background:#FAFBFC;color:#B0B7C3;border-style:dashed}
+.ctab .csel{min-width:150px;max-width:180px;margin-left:0;padding:5px 6px;font-size:13px}.ctg .cb+.cb{border-left:1px solid #CFD6E2}.ctab .csel[data-sel=au]{max-width:none;font-size:12px;padding:6px 0 6px 3px}.ctab .csel.off{background:#FAFBFC;color:#B0B7C3;border-style:dashed}
 .cvs{font-size:12.5px;color:#6B7280}.cvs.up{color:#2E7D32;font-weight:700}.cvs.dn{color:#C62828;font-weight:700}
 @media (max-width:900px){.cam-kpis{grid-template-columns:1fr 1fr}}
 @media (max-width:700px){
@@ -3259,20 +3264,82 @@ function pptCamTurno(fin){
 }
 /* bloques HTML de la página que se convierten en imagen para las láminas 2 a 5 */
 /* para el PowerPoint: leyenda y barras solo con los niveles que aparecen, y letra de los gráficos más grande */
+/* ===== PowerPoint bilingüe (español · 中文): solo para las capturas de las láminas 2 a 5; la página no cambia ===== */
+const ZH_TURNO = {'Día':'白班', 'Noche':'夜班'};
+const ZH_MOT = {'NO CARGA':'加载失败', 'NO VINCULADO':'未绑定', 'PANTALLA NEGRA':'黑屏', 'OTRO':'不可用'};
+const ZH_CAMN = {'Rostro':'人脸', 'Frontal':'前视'};
+const ZH_FRASE = [['detencion inmediata','立即停车'],['estacionar','停车'],['zona segura','安全区域'],['pausa activa obligatoria','强制活动休息'],['pausa activa','活动休息'],['relevo','换班'],['descanso','休息'],['reevaluacion','重新评估'],['declaracion','疲劳声明书'],['anexo 2','附件2'],['confirmar su estado','确认状态'],['puede continuar','可继续作业'],['supervision','主管'],['ssoma','安全环保部'],['operador','操作员'],['retirar la obstruccion','清除遮挡'],['ubicarse frente a la camara','面向摄像头']];
+const sinTilde = t => String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const zhFrase = t => { const n = sinTilde(t); const v = []; ZH_FRASE.forEach(([k,z])=>{ if (n.includes(k) && !v.some(x=>x.includes(z))) v.push(z); }); return v.join('，'); };
+const zhFecha = f => { const z = dDate(f); return `${z.getUTCMonth()+1}月${z.getUTCDate()}日`; };
+const zhPeriodo = (ini, fin) => { const a = dDate(ini), b = dDate(fin); return `${b.getUTCFullYear()}年${a.getUTCMonth()+1}月${a.getUTCDate()}日–${a.getUTCMonth()===b.getUTCMonth() ? '' : (b.getUTCMonth()+1)+'月'}${b.getUTCDate()}日`; };
 const pptNiveles = d => NIVELES.filter(n=>d.some(r=>r.nivel===n));
-const pptLeyenda = d => { const n = pptNiveles(d); return n.length ? legendHTML(n.map(x=>[x,NIV_COL[x]])) : ''; };
-const pptNivelBars = (d, W) => hBars(pptNiveles(d).map(n=>({label:n, segs:[{n, c:NIV_COL[n], v:count(d,r=>r.nivel===n)}]})), {W, rowH:30, empty:'Sin alertas'});
+const pptLeyenda = d => { const n = pptNiveles(d); return n.length ? '<div class="legend">'+n.map(x=>`<span><i style="background:${NIV_COL[x]}"></i>${esc(x)}<span class="zh">${ZH_NIV[x]||''}</span></span>`).join('')+'</div>' : ''; };
+const pptNivelBars = (d, W) => hBars(pptNiveles(d).map(n=>({label:`${n} ${ZH_NIV[n]||''}`, segs:[{n, c:NIV_COL[n], v:count(d,r=>r.nivel===n)}]})), {W, rowH:30, empty:'Sin alertas · 无报警'});
+const pptGuardBars = (d, W) => hBars(['A','B','C'].map(g=>({label:`Guardia ${g} · ${g}班`, segs:nivelSegs(d.filter(r=>r.g===g))})), {W, rowH:30});
 const pptLetra = (html, k) => html.replace(/font-size="([\d.]+)"/g, (m,v)=>`font-size="${+(v*k).toFixed(1)}"`);
+function pptTypeCards(d){
+  return '<div class="tcards compact">' + S.data.tipos.map(t=>{
+    const n = count(d,r=>r.tipo===t), nv = S.data.matriz[t] || 'Sin clasificar';
+    return `<div class="tcard${n?'':' zero'}" style="--k:${NIV_COL[nv]}"><span>${esc(t)}<span class="zh">${ZH_TIPO[t]||''}</span></span><b>${n}</b><i>${esc(nv)}<span class="zh">${ZH_NIV[nv]||''}</span></i></div>`;
+  }).join('') + '</div>';
+}
+function pptResumenAl(d){
+  const k = kpis(d);
+  const pv = count(d,r=>norm(r.pausa)==='voluntaria'), po = count(d,r=>norm(r.pausa)==='obligatoria');
+  const parts = [`<b>${k.total}</b> alertas<span class="zh">报警</span>`, `<b>${k.crit}</b> críticas<span class="zh">严重</span>`, `<b>${count(d,r=>r.nivel==='Moderado')}</b> moderadas<span class="zh">中度</span>`,
+    `<b>${k.fat}</b> eventos de fatiga<span class="zh">疲劳事件</span>`, `<b>${k.ops}</b> operadores con alerta<span class="zh">有报警的操作员</span>`,
+    `comunicadas en ≤ 2 min<span class="zh">2分钟内通知</span>: <b>${k.ok2==null?'-':Math.round(k.ok2*100)+'%'}</b>${k.prom==null?'':' (prom. 平均 '+k.prom.toFixed(1)+' min)'}`];
+  if (pv || po) parts.push(`pausas activas<span class="zh">活动休息</span>: <b>${po}</b> obligatorias<span class="zh">强制</span> · <b>${pv}</b> voluntarias<span class="zh">自愿</span>`);
+  return `<div class="resumen">${parts.join('<span class="sep">|</span>')}</div>`;
+}
+function pptTablaAlertas(d, max=40){
+  if(!d.length) return '<div class="empty">Sin alertas · 无报警</div>';
+  const rows = d.slice(0, max);
+  const th = (es, zh, l) => `<th${l?' class="l"':''}>${bi(es, zh)}</th>`;
+  const pausa = v => { const n = norm(v); return v ? esc(v)+(n==='obligatoria'?'<span class="zh">强制</span>':n==='voluntaria'?'<span class="zh">自愿</span>':'') : '<span class="nota">-</span>'; };
+  return `<table class="t"><thead><tr>${th('Fecha','日期')}${th('Hora','时间')}${th('Turno','班次')}${th('Guardia','班组')}${th('Equipo','设备')}${th('Operador','操作员',1)}${th('Tipo de alerta','警报类型',1)}${th('Nivel','级别')}${th('Comunicado a','通知对象')}${th('Pausa activa','活动休息')}${th('Declaración','声明书')}${th('Acción adoptada','采取的措施',1)}</tr></thead><tbody>`+
+    rows.map(r=>{ const zc = zhFrase(r.com), za = zhFrase(r.acc);
+      return `<tr class="${r.nivel==='Crítico'?'crit':''}"><td style="white-space:nowrap">${fmtS(r.f)}<span class="zh">${zhFecha(r.f)}</span></td><td>${hhmm(r.m)}</td><td>${r.turno}<span class="zh">${ZH_TURNO[r.turno]||''}</span></td><td>${gChip(r.g)}</td><td>${esc(r.eq)}</td><td class="l">${esc(r.oper)}</td><td class="l">${esc(r.tipo)}<span class="zh">${ZH_TIPO[r.tipo]||''}</span></td><td>${nivPill(r.nivel)}<span class="zh">${ZH_NIV[r.nivel]||''}</span></td><td>${esc(r.com)}${zc?`<span class="zh">${zc}</span>`:''}</td><td>${pausa(r.pausa)}</td><td>${tieneDecl(r.acta, r.acc, r.evid) ? declBadge('Recibida', /^https?:/i.test(r.evid||'') ? r.evid : '').replace('✔ Recibida','✔ Sí')+'<span class="zh">已提交</span>' : '<span class="nota">-</span>'}</td><td class="l" style="font-size:10px">${esc(r.acc)}${za?`<span class="zh">${za}</span>`:''}${r.obs?`<br><i class="nota">${esc(r.obs)}</i>`:''}</td></tr>`; }).join('')+
+    '</tbody></table>'+(d.length>max?`<div class="nota">Se muestran ${max} de ${d.length} alertas. 共${d.length}条，显示${max}条。</div>`:'');
+}
+function pptTablaEvOper(ev){
+  const M = new Map(); ev.forEach(e=>{ if (!M.has(e.oper)) M.set(e.oper, []); M.get(e.oper).push(e); });
+  const ops = [...M.entries()].filter(([,l])=>l.length>=2).map(([op,l])=>{
+    const k = new Map(); l.sort((a,b)=>a.fg-b.fg || (a.turno==='Noche')-(b.turno==='Noche')).forEach(e=>{ const kk = e.fg+'|'+e.turno; k.set(kk, (k.get(kk)||{f:e.fg, t:e.turno, n:0})); k.get(kk).n++; });
+    const v = [...k.values()];
+    const y = a => a.length > 1 ? a.slice(0,-1).join(', ') + ' y ' + a[a.length-1] : a[0];
+    const obs = y(v.map(x=>`${dMes(x.f)} ${x.t}${x.n>1?` (${x.n} eventos)`:''}`));
+    const obsZh = v.map(x=>`${zhFecha(x.f)}${ZH_TURNO[x.t]}${x.n>1?`（${x.n}次）`:''}`).join('、');
+    return {op, n:l.length, obs, obsZh, eq:[...new Set(l.map(e=>e.eq))].join(', ')}; })
+    .sort((a,b)=>b.n-a.n || a.op.localeCompare(b.op));
+  if (!ops.length) return `<div class="nota">Ningún operador tiene 2 o más eventos de fatiga en el periodo.<span class="zh">本期没有操作员发生2次及以上疲劳事件。</span></div>`;
+  const tot = ops.reduce((a,b)=>a+b.n,0);
+  return `<table class="t ev-t"><thead><tr><th class="l">${bi('Operador','操作员')}</th><th>${bi('Equipo','设备')}</th><th>${bi('Cantidad de eventos','事件数量')}</th><th class="l">${bi('Observaciones','备注')}</th></tr></thead><tbody>
+    ${ops.map(o=>`<tr${o.n>=3?' class="crit"':''}><td class="l">${esc(o.op)}</td><td>${esc(o.eq)}</td><td><b>${o.n}</b></td><td class="l">${esc(o.obs)}<span class="zh">${o.obsZh}</span></td></tr>`).join('')}
+    <tr class="tot"><td class="l"><b>Total de los ${ops.length} operador${ops.length===1?'':'es'}</b><span class="zh">${ops.length}名操作员合计</span></td><td></td><td><b>${tot}</b></td><td class="l"><b>De ${ev.length} eventos registrados en el periodo</b><span class="zh">本期共记录${ev.length}次事件</span></td></tr></tbody></table>`;
+}
+function pptGraficoEv(ev, ini, fin){
+  const svg = pptLetra(graficoEventos(ev, ini, fin), 1.3)
+    .replace(/<rect x="[\d.]+" y="6" width="22"[\s\S]*?>Noche<\/text>/, '')
+    .replace('>Cantidad de eventos</text>', '>Cantidad de eventos · 事件数量</text>');
+  return `<div class="legend" style="justify-content:flex-end"><span><i style="background:#4F78B0"></i>Día<span class="zh">白班</span></span><span><i style="background:#0B2160"></i>Noche<span class="zh">夜班</span></span></div>${svg}`;
+}
 function pptBloques(ini, fin){
   const D = S.data, d = D.recs.filter(r=>r.fg>=ini && r.fg<=fin), cm = critMod(d);
-  const ev = evFatDe(ini, fin), per = `Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia`;
+  const ev = evFatDe(ini, fin);
+  const b = count(ev,r=>r.tipo==='Bostezo frecuente'), m = count(ev,r=>r.tipo===MANO);
+  const per = `Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia<span class="zh">${zhPeriodo(ini, fin)} · 按班次日期</span>`;
+  const evZh = `${ev.length}次事件（${b}次频繁打哈欠 · ${ev.length-b-m}次疲劳驾驶 · ${m}次主动举手报告疲劳）`;
+  const top = topOpsTurnos(d,5,460,D.rol(ini,'Día'),D.rol(ini,'Noche')).replace(LEG_CM, pptLeyenda(cm))
+    .replace('>Turno día', '>Turno día 白班').replace('>Turno noche', '>Turno noche 夜班').replace(/Sin alertas críticas ni moderadas/g, 'Sin alertas críticas ni moderadas · 无严重及中度报警');
   return [
-    `${typeCards(d, true)}${resumen(d)}<div class="box"><h3>Alertas por día</h3>${pptLetra(vCols(colsRango(d,ini,fin),{W:1100,H:250}), 1.45)}${pptLeyenda(d)}</div>`,
-    `<div class="grid2"><div class="box"><h3>Operadores con mayor número de alertas críticas y moderadas</h3>${topOpsTurnos(d,5,460,D.rol(ini,'Día'),D.rol(ini,'Noche')).replace(LEG_CM, pptLeyenda(cm))}</div>
-      <div class="box"><h3>Comparación por guardia</h3>${guardBars(d,460)}${pptLeyenda(d)}<h3 style="margin-top:12px">Alertas por nivel</h3>${pptNivelBars(d,460)}</div></div>`,
-    `<div class="box"><h3>Alertas críticas y moderadas del periodo (${cm.length})</h3>${cm.length ? tablaAlertas(cm,{max:40}) : '<div class="nota">Sin alertas críticas ni moderadas en el periodo.</div>'}</div>`,
-    `<div class="box"><h3>Eventos por fecha y turno</h3><div class="sub">${per} · ${ev.length} evento${ev.length===1?'':'s'} (${evFatTxt(ev)})</div>${pptLetra(graficoEventos(ev, ini, fin), 1.3)}</div>
-      <div class="box"><h3>Operadores con 2 o más eventos</h3><div class="sub">${per} · fila en rojo: 3 o más eventos</div>${tablaEventosOper(ev)}</div>`
+    `${pptTypeCards(d)}${pptResumenAl(d)}<div class="box"><h3>${bi('Alertas por día','每日报警')}</h3>${pptLetra(vCols(colsRango(d,ini,fin),{W:1100,H:230}), 1.45)}${pptLeyenda(d)}</div>`,
+    `<div class="grid2"><div class="box"><h3>${bi('Operadores con mayor número de alertas críticas y moderadas','严重及中度报警最多的操作员')}</h3>${top}</div>
+      <div class="box"><h3>${bi('Comparación por guardia','各班组对比')}</h3>${pptGuardBars(d,460)}${pptLeyenda(d)}<h3 style="margin-top:12px">${bi('Alertas por nivel','按级别统计的报警')}</h3>${pptNivelBars(d,460)}</div></div>`,
+    `<div class="box"><h3>${bi(`Alertas críticas y moderadas del periodo (${cm.length})`, `本期严重及中度报警（${cm.length}）`)}</h3>${cm.length ? pptTablaAlertas(cm, 40) : '<div class="nota">Sin alertas críticas ni moderadas en el periodo.<span class="zh">本期无严重及中度报警。</span></div>'}</div>`,
+    `<div class="box"><h3>${bi('Eventos por fecha y turno','按日期和班次统计的事件')}</h3><div class="sub">Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia · ${ev.length} evento${ev.length===1?'':'s'} (${evFatTxt(ev)})<span class="zh">${zhPeriodo(ini, fin)} · ${evZh}</span></div>${pptGraficoEv(ev, ini, fin)}</div>
+      <div class="box"><h3>${bi('Operadores con 2 o más eventos','发生2次及以上事件的操作员')}</h3><div class="sub">${per.replace('fecha de guardia<', 'fecha de guardia · fila en rojo: 3 o más eventos<').replace('按班次日期<', '按班次日期 · 红色行：3次及以上<')}</div>${pptTablaEvOper(ev)}</div>`
   ];
 }
 async function pptCapturas(ini, fin){
@@ -3319,6 +3386,11 @@ function pptTabla(xml, encabezado, filas, boxH, nth=0, szMax=1000){
   return out;
 }
 /* línea de resumen bajo la tabla de rostro / frontal */
+function pptResumenZh(lista){
+  if (!lista.length) return '';
+  const c = {}; lista.forEach(m=>{ c[m] = (c[m]||0) + 1; });
+  return `\n${lista.length}台设备故障：` + Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`${n} ${ZH_MOT[m]||m}`).join(' · ');
+}
 function pptResumen(lista){
   if (!lista.length) return 'Sin equipos con falla en el turno.';
   const c = {}; lista.forEach(m=>{ c[m] = (c[m]||0) + 1; });
@@ -3350,7 +3422,7 @@ async function pptGenerar(){
     const rd = n => zip.file(n).async('string'), wr = (n, s) => zip.file(n, s);
     // 1 · portada
     let s1 = await rd('ppt/slides/slide1.xml');
-    s1 = setTextos(s1, [['02', dd2(ini)], [' DICIEMBRE', ' '+MESES_L[dDate(ini).getUTCMonth()]], ['AL 08 DE DICIEMBRE', `AL ${dd2(fin)} DE ${MESES_L[dDate(fin).getUTCMonth()]}`]]);
+    s1 = setTextos(s1, [['02', dd2(ini)], [' DICIEMBRE', ' '+MESES_L[dDate(ini).getUTCMonth()]], ['AL 08 DE DICIEMBRE', `AL ${dd2(fin)} DE ${MESES_L[dDate(fin).getUTCMonth()]}`], ['ZH_FECHA', zhPeriodo(ini, fin).replace('–', ' 至 ')]]);
     wr('ppt/slides/slide1.xml', s1);
     // 2 a 5 · capturas de la página
     t.set('Armando la presentación…', 'Capturando gráficos y tablas', 'info');
@@ -3358,23 +3430,23 @@ async function pptGenerar(){
     const tit = {2:['Reporte de alertas del periodo 2-8 dic 2026 ', `Reporte de alertas del periodo ${per} `], 4:['Alertas críticas y moderadas del periodo 2-8 dic 2026 ', `Alertas críticas y moderadas del periodo ${per} `], 5:['Eventos de fatiga del periodo 2-8 dic 2026 ', `Eventos de fatiga del periodo ${per} `]};
     for (let n=2; n<=5; n++){
       let x = await rd(`ppt/slides/slide${n}.xml`);
-      if (tit[n]) x = setTextos(x, [tit[n]]);
+      if (tit[n]) x = setTextos(x, [tit[n], ['ZH_PER', zhPeriodo(ini, fin)]]);
       x = pptImagen(x, caps[n-2]); wr(`ppt/slides/slide${n}.xml`, x);
       zip.file(`ppt/media/image${n+4}.png`, caps[n-2].data, {base64:true});
     }
     // 6 y 7 · cámaras (rostro / frontal)
     const ce = pptCamElegido(), ct = ce ? ce.ct : null, E6 = ce ? ce.eq : null;
-    const lbl = ce ? `${dd2(ce.f)}/${mm2(ce.f)} ${ce.t}${ce.h!=null ? ' · '+chHH(ce.h) : ''}` : '';
+    const lbl = ce ? `${dd2(ce.f)}/${mm2(ce.f)} ${ce.t} ${ZH_TURNO[ce.t]||''}${ce.h!=null ? ' · '+chHH(ce.h) : ''}` : '';
     const filasCam = k => !E6 ? [] : CAM_EQ.map(e=>{ const x = E6[e]||{}; if (x.r===SS) return {eq:e, m:'NO VINCULADO'}; if (x[k]!=='✘') return null; return {eq:e, m: x[k==='r'?'rm':'fm'] || 'OTRO'}; }).filter(Boolean)
-      .map((z,i)=>{ const st = EST_VID[z.m] || EST_VID.OTRO, txt = z.m==='OTRO' ? 'NO DISPONIBLE' : `${CAM_MOT[z.m].replace(/^⚠\s*/,'')} - ${z.m}`;
+      .map((z,i)=>{ const st = EST_VID[z.m] || EST_VID.OTRO, txt = z.m==='OTRO' ? '不可用 - NO DISPONIBLE' : `${CAM_MOT[z.m].replace(/^⚠\s*/,'')} - ${z.m}`;
         return {m: EST_VID[z.m] ? z.m : 'OTRO', celdas:[Object.assign({t:String(i+1)}, CEL_N), Object.assign({t:z.eq}, CEL_EQ), {t:txt, fill:st.fill, color:st.color, b:true}]}; });
     for (const [n, k, nom] of [[6,'r','Rostro'],[7,'f','Frontal']]){
       let x = await rd(`ppt/slides/slide${n}.xml`);
       const fl = filasCam(k);
-      x = pptTabla(x, `${nom} ${lbl}`, fl, 4876800);
+      x = pptTabla(x, `${nom} ${ZH_CAMN[nom]} · ${lbl}`, fl, 4754880);
       const wk = chSemanaK(ini, fin, k);
-      x = pptResumen2(x, E6 ? pptResumen(fl.map(f=>f.m)).replace('en el turno', ce.h!=null ? 'en la ronda' : 'en el turno') : 'Sin datos de cámaras en la semana.',
-        wk.n && wk.pc!=null ? `Disponibilidad ${nom.toLowerCase()} de la semana: ${wk.pc.toFixed(1)}% (${wk.n} ${wk.porTurno ? 'turno' : 'ronda'}${wk.n===1?'':'s'})${wk.top.length ? (wk.porTurno ? ' · Más turnos caídos: ' : ' · Más horas caídas: ')+wk.top.map(([e,n])=>`${e} (${n}${wk.porTurno ? '' : ' h'})`).join(', ') : ''}` : wk.porTurno ? 'Disponibilidad frontal de la semana: sin turnos de cámaras guardados.' : 'Disponibilidad de la semana: sin rondas horarias guardadas.');
+      x = pptResumen2(x, E6 ? pptResumen(fl.map(f=>f.m)).replace('en el turno', ce.h!=null ? 'en la ronda' : 'en el turno') + pptResumenZh(fl.map(f=>f.m)) : 'Sin datos de cámaras en la semana. · 本周无摄像头数据。',
+        wk.n && wk.pc!=null ? `Disponibilidad ${nom.toLowerCase()} de la semana · 本周${ZH_CAMN[nom]}可用率: ${wk.pc.toFixed(1)}% (${wk.n} ${wk.porTurno ? 'turno' : 'ronda'}${wk.n===1?'':'s'})${wk.top.length ? (wk.porTurno ? ' · Más turnos caídos 故障最多: ' : ' · Más horas caídas 故障最多: ')+wk.top.map(([e,n])=>`${e} (${n}${wk.porTurno ? '' : ' h'})`).join(', ') : ''}` : wk.porTurno ? 'Disponibilidad frontal de la semana: sin turnos de cámaras guardados. · 本周无前视摄像头记录。' : 'Disponibilidad de la semana: sin rondas horarias guardadas. · 本周无每小时巡检记录。');
       wr(`ppt/slides/slide${n}.xml`, x);
       // imágenes de ejemplo que subiste (arriba: NO CARGA, abajo: PANTALLA NEGRA)
       let rels = await rd(`ppt/slides/_rels/slide${n}.xml.rels`);
@@ -3389,9 +3461,9 @@ async function pptGenerar(){
     let s8 = await rd('ppt/slides/slide8.xml');
     s8 = setTextos(s8, [['Reporte de cámaras (Frontal) ', 'Reporte de cámaras (Audio) ']]);
     const aud = !ct ? [] : CAM_EQ.map(e=>({eq:e, a:(ct.eq[e]||{}).au||''}));
-    const filasAud = aud.filter(z=>z.a && z.a!=='OPERATIVO').map(z=>{ const st = EST_AUD[z.a]; return {celdas:[Object.assign({t:String(+z.eq.slice(3))}, CEL_N), Object.assign({t:z.eq}, CEL_EQ), {t:`${st.zh} - ${z.a}`, fill:st.fill, color:st.color, b:true}]}; });
-    const nOp = aud.filter(z=>z.a==='OPERATIVO').length, nNo = aud.filter(z=>z.a==='NO SE ESCUCHA').length, nMal = 65 - nOp - nNo;
-    const encA = ct ? `AUDIO ${dd2(ct.f)}/${mm2(ct.f)}/${String(dDate(ct.f).getUTCFullYear()).slice(2)} ${ct.t}` : 'AUDIO', mA = Math.ceil(filasAud.length/2);
+    const filasAud = aud.filter(z=>z.a && !audEsOk(z.a)).map(z=>{ const st = EST_AUD[z.a]; return {celdas:[Object.assign({t:String(+z.eq.slice(3))}, CEL_N), Object.assign({t:z.eq}, CEL_EQ), {t:`${st.zh} - ${z.a}`, fill:st.fill, color:st.color, b:true}]}; });
+    const nOp = aud.filter(z=>audEsOk(z.a)).length, nNo = aud.filter(z=>z.a==='NO SE ESCUCHA').length, nMal = 65 - nOp - nNo;
+    const encA = ct ? `AUDIO 音频 ${dd2(ct.f)}/${mm2(ct.f)}/${String(dDate(ct.f).getUTCFullYear()).slice(2)} ${ct.t} ${ZH_TURNO[ct.t]||''}` : 'AUDIO 音频', mA = Math.ceil(filasAud.length/2);
     s8 = pptTabla(s8, encA, filasAud.slice(0, mA), 5303520, 0, 800);
     s8 = pptTabla(s8, encA, filasAud.slice(mA), 5303520, 1, 800);
     // tabla resumen (segunda tabla): valores y sin la fila «Sin problema»
@@ -3408,7 +3480,7 @@ async function pptGenerar(){
     s8 = s8.slice(0, j0) + t2 + s8.slice(s8.indexOf('</a:tbl>', j0));
     wr('ppt/slides/slide8.xml', s8);
     let ch = await rd('ppt/charts/chart1.xml');
-    ch = ch.replace(/<a:t>AUDIO [^<]*<\/a:t>/, `<a:t>${xesc(ct ? `AUDIO ${dd2(ct.f)}/${mm2(ct.f)} ${ct.t} – Flota de camiones` : 'AUDIO – Flota de camiones')}</a:t>`);
+    ch = ch.replace(/<a:t>AUDIO [^<]*<\/a:t>/, `<a:t>${xesc(ct ? `AUDIO 音频 ${dd2(ct.f)}/${mm2(ct.f)} ${ct.t} ${ZH_TURNO[ct.t]||''} – Flota de camiones 车队` : 'AUDIO 音频 – Flota de camiones 车队')}</a:t>`);
     const nums = [nOp, nNo, nMal]; let k = 0;
     ch = ch.replace(/(<c:numCache>[\s\S]*?<\/c:numCache>)/, nc=>nc.replace(/<c:v>[^<]*<\/c:v>/g, ()=>`<c:v>${nums[k++]??0}</c:v>`));
     wr('ppt/charts/chart1.xml', ch);
@@ -3448,8 +3520,10 @@ function pptResumen2(xml, l1, l2){
   const s0 = xml.lastIndexOf('<p:sp>', i), s1 = xml.indexOf('</p:sp>', i) + 7; let sp = xml.slice(s0, s1);
   const p0 = sp.indexOf('<a:p>'), p1 = sp.lastIndexOf('</a:p>') + 6, par = sp.slice(p0, p1);
   const par2 = par.replace('<a:t>RESUMEN DE FALLAS</a:t>', `<a:t>${xesc(l2)}</a:t>`).replace(/sz="\d+" b="1"/, 'sz="1050" b="0"').replace('val="141B2D"', 'val="475467"');
-  sp = sp.slice(0, p0) + par.replace('<a:t>RESUMEN DE FALLAS</a:t>', `<a:t>${xesc(l1)}</a:t>`) + par2 + sp.slice(p1);
-  sp = sp.replace(/<a:off x="(\d+)" y="\d+"\/><a:ext cx="(\d+)" cy="\d+"\/>/, '<a:off x="$1" y="5852160"/><a:ext cx="$2" cy="457200"/>');
+  const [l1es, l1zh] = String(l1).split('\n');
+  const parZh = l1zh ? par.replace('<a:t>RESUMEN DE FALLAS</a:t>', `<a:t>${xesc(l1zh)}</a:t>`).replace(/sz="\d+" b="1"/, 'sz="1050" b="1"') : '';
+  sp = sp.slice(0, p0) + par.replace('<a:t>RESUMEN DE FALLAS</a:t>', `<a:t>${xesc(l1es)}</a:t>`) + parZh + par2 + sp.slice(p1);
+  sp = sp.replace(/<a:off x="(\d+)" y="\d+"\/><a:ext cx="(\d+)" cy="\d+"\/>/, '<a:off x="$1" y="5669280"/><a:ext cx="$2" cy="868680"/>');
   return xml.slice(0, s0) + sp + xml.slice(s1);
 }
 function pptCamSelects(ini, fin){
@@ -3813,17 +3887,17 @@ function camImagenAud(){
   const F = 'Calibri, Carlito, "Segoe UI", Arial, sans-serif'; c.fillStyle = '#fff'; c.fillRect(0,0,W,H);
   c.fillStyle = '#1F3E9C'; c.fillRect(0,0,W,TOP-12); c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.font = `bold 19px ${F}`; c.textAlign = 'left';
   c.fillText(`ESTADO DEL AUDIO · ${fmtY(f).toUpperCase()} · TURNO ${t.toUpperCase()}`, M, (TOP-12)/2);
-  c.font = `15px ${F}`; c.textAlign = 'right'; c.fillText(`Operativo ${n('OPERATIVO')} · No se escucha ${n('NO SE ESCUCHA')} · No operativo ${n('NO OPERATIVO')}${sinM?` · Sin marcar ${sinM}`:''}`, W-M, (TOP-12)/2);
-  const COL = {'OPERATIVO':['#B7E1A1','#1D4D2B'], 'NO SE ESCUCHA':['#FFE699','#7A5200'], 'NO OPERATIVO':['#F4B6B0','#8B1E1E']};
+  c.font = `15px ${F}`; c.textAlign = 'right'; c.fillText(`Operativo ${count(CAM_EQ, e=>E[e].r!==SS && audEsOk(E[e].au))} · No se escucha ${n('NO SE ESCUCHA')} · No operativo ${n('NO OPERATIVO')}${sinM?` · Sin marcar ${sinM}`:''}`, W-M, (TOP-12)/2);
+  const COL = {'OPERATIVO':['#B7E1A1','#1D4D2B'], 'OPERATIVO CON RETORNO':['#B7E1A1','#1D4D2B'], 'OPERATIVO SIN RETORNO':['#DDF1D2','#1D4D2B'], 'NO SE ESCUCHA':['#FFE699','#7A5200'], 'NO OPERATIVO':['#F4B6B0','#8B1E1E']};
   [CAM_EQ.slice(0,mit), CAM_EQ.slice(mit)].forEach((L,b)=>{ const x0 = M + b*(TW+GAP);
     c.fillStyle = '#1F4E79'; c.fillRect(x0, TOP, TW, HH); c.fillStyle = '#fff'; c.font = `bold 15px ${F}`; c.textAlign = 'center'; c.fillText('CÓDIGO', x0+60, TOP+HH/2+1); c.fillText('AUDIO', x0+120+(TW-120)/2, TOP+HH/2+1);
     L.forEach((e,i)=>{ const y = TOP + HH + i*RH, v = E[e] || {}, ss = v.r===SS, a = v.au||'', col = ss ? ['#FFFF00','#101828'] : COL[a] || ['#fff','#98A2B3'];
       c.fillStyle = ss ? '#FFFF00' : '#fff'; c.fillRect(x0, y, 120, RH); c.fillStyle = col[0]; c.fillRect(x0+120, y, TW-120, RH);
       c.fillStyle = '#101828'; c.font = `16px ${F}`; c.fillText(e, x0+60, y+RH/2+1);
-      c.fillStyle = col[1]; c.font = `${a==='OPERATIVO'||!a?'':'bold '}14px ${F}`; c.fillText(ss ? 'NO HAY SISTEMA' : a || '—', x0+120+(TW-120)/2, y+RH/2+1);
+      c.fillStyle = col[1]; c.font = `${audEsOk(a)||!a?'':'bold '}14px ${F}`; c.fillText(ss ? 'NO HAY SISTEMA' : a || '—', x0+120+(TW-120)/2, y+RH/2+1);
       c.strokeStyle = '#000'; c.lineWidth = 1; c.strokeRect(x0+.5, y+.5, TW-1, RH); c.beginPath(); c.moveTo(x0+120.5, y); c.lineTo(x0+120.5, y+RH); c.stroke(); }); });
   c.textAlign = 'left'; c.font = `13px ${F}`; let xL = M; const yL = H - 16;
-  [['#B7E1A1','Operativo'],['#FFE699','No se escucha'],['#F4B6B0','No operativo'],['#FFFF00','No hay sistema']].forEach(([bg,tx])=>{ c.fillStyle = bg; c.fillRect(xL, yL-7, 16, 14); c.strokeStyle = '#000'; c.strokeRect(xL+.5, yL-6.5, 15, 13); xL += 22; c.fillStyle = '#475467'; c.fillText(tx, xL, yL+1); xL += c.measureText(tx).width + 22; });
+  [['#B7E1A1','Operativo con retorno'+(audDet(n)?` (${n('OPERATIVO CON RETORNO')})`:'')],['#DDF1D2','Operativo sin retorno'+(audDet(n)?` (${n('OPERATIVO SIN RETORNO')})`:'')],['#FFE699','No se escucha'],['#F4B6B0','No operativo'],['#FFFF00','No hay sistema']].forEach(([bg,tx])=>{ c.fillStyle = bg; c.fillRect(xL, yL-7, 16, 14); c.strokeStyle = '#000'; c.strokeRect(xL+.5, yL-6.5, 15, 13); xL += 22; c.fillStyle = '#475467'; c.fillText(tx, xL, yL+1); xL += c.measureText(tx).width + 22; });
   return cv;
 }
 async function camExcelAud(){
@@ -3833,12 +3907,12 @@ async function camExcelAud(){
   ws.columns = [13,26,3,13,26].map(w=>({width:w}));
   const BRD = {style:'thin', color:{argb:'FF000000'}}, BOX = {top:BRD, left:BRD, bottom:BRD, right:BRD}, fill = c => ({type:'pattern', pattern:'solid', fgColor:{argb:c}});
   ws.mergeCells('A1:E1'); Object.assign(ws.getCell('A1'), {value:`ESTADO DEL AUDIO · ${fmtY(f).toUpperCase()} · TURNO ${t.toUpperCase()}`, fill:fill('FF1F3E9C'), font:{name:'Calibri', size:15, bold:true, color:{argb:'FFFFFFFF'}}, alignment:{vertical:'middle'}}); ws.getRow(1).height = 30;
-  const COL = {'OPERATIVO':['FFB7E1A1','FF1D4D2B'], 'NO SE ESCUCHA':['FFFFE699','FF7A5200'], 'NO OPERATIVO':['FFF4B6B0','FF8B1E1E']};
+  const COL = {'OPERATIVO':['FFB7E1A1','FF1D4D2B'], 'OPERATIVO CON RETORNO':['FFB7E1A1','FF1D4D2B'], 'OPERATIVO SIN RETORNO':['FFDDF1D2','FF1D4D2B'], 'NO SE ESCUCHA':['FFFFE699','FF7A5200'], 'NO OPERATIVO':['FFF4B6B0','FF8B1E1E']};
   [[CAM_EQ.slice(0,mit),1],[CAM_EQ.slice(mit),4]].forEach(([L,c0])=>{
     ['CÓDIGO','AUDIO'].forEach((h,j)=>Object.assign(ws.getCell(3, c0+j), {value:h, fill:fill('FF1F4E79'), font:{name:'Calibri', size:12, bold:true, color:{argb:'FFFFFFFF'}}, alignment:{horizontal:'center'}, border:BOX}));
     L.forEach((e,i)=>{ const v = E[e]||{}, ss = v.r===SS, a = v.au||'', col = ss ? ['FFFFFF00','FF101828'] : COL[a] || ['FFFFFFFF','FF98A2B3'];
       Object.assign(ws.getCell(4+i, c0), {value:e, font:{name:'Calibri', size:13}, alignment:{horizontal:'center'}, border:BOX});
-      Object.assign(ws.getCell(4+i, c0+1), {value: ss ? 'NO HAY SISTEMA' : a || '—', fill:fill(col[0]), font:{name:'Calibri', size:12, bold: !!a && a!=='OPERATIVO', color:{argb:col[1]}}, alignment:{horizontal:'center'}, border:BOX}); }); });
+      Object.assign(ws.getCell(4+i, c0+1), {value: ss ? 'NO HAY SISTEMA' : a || '—', fill:fill(col[0]), font:{name:'Calibri', size:12, bold: !!a && !audEsOk(a), color:{argb:col[1]}}, alignment:{horizontal:'center'}, border:BOX}); }); });
   const buf = await wb.xlsx.writeBuffer();
   return new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
@@ -4051,9 +4125,14 @@ const CAM = { turnos:new Map(), cur:null, edit:null, guardado:false, copiadoDe:n
 const SS = 'Sin sistema';
 /* motivos que muestra E-Mine cuando la cámara no está disponible, y estados del audio */
 const CAM_MOT = {'NO CARGA':'加载不出来', 'NO VINCULADO':'⚠ 此设备未绑定视频终端，无法查看视频监控！', 'PANTALLA NEGRA':'视频黑屏了。', 'OTRO':''};
-const CAM_AUD = ['OPERATIVO','NO SE ESCUCHA','NO OPERATIVO'];
+const CAM_AUD = ['OPERATIVO CON RETORNO','OPERATIVO SIN RETORNO','NO SE ESCUCHA','NO OPERATIVO'];
+// audio operativo: con retorno, sin retorno o el «OPERATIVO» a secas de los turnos guardados antes del 24/12/2026
+const audEsOk = a => /^OPERATIVO/.test(a||'');
+// el «OPERATIVO» antiguo solo se ofrece en el camión que todavía lo tiene
+const audOpc = a => a && !CAM_AUD.includes(a) ? [a, ...CAM_AUD] : CAM_AUD;
+const audDet = n => { const c = n('OPERATIVO CON RETORNO'), s = n('OPERATIVO SIN RETORNO'); return c || s ? `${c} con retorno · ${s} sin retorno` : ''; };
 const motSel = (e,k,v) => `<select class="csel mal" data-eq="${e}" data-sel="${k}" title="Motivo (${k==='rm'?'rostro':'frontal'})"><option value="">Motivo ${k==='rm'?'rostro':'frontal'}…</option>${Object.keys(CAM_MOT).map(m=>`<option value="${m}"${m===v?' selected':''}>${m}${CAM_MOT[m]?' · '+CAM_MOT[m].replace(/^⚠ /,'').slice(0,10):''}</option>`).join('')}</select>`;
-const AUD_ZH = {'OPERATIVO':'正常', 'NO SE ESCUCHA':'听不到声音', 'NO OPERATIVO':'设备故障 o 无法使用'};
+const AUD_ZH = {'OPERATIVO':'正常', 'OPERATIVO CON RETORNO':'正常（有回音）', 'OPERATIVO SIN RETORNO':'正常（无回音）', 'NO SE ESCUCHA':'听不到声音', 'NO OPERATIVO':'设备故障 o 无法使用'};
 const camMotTxt = m => m==='OTRO' || !m ? 'NO DISPONIBLE · 不可用' : `${CAM_MOT[m]} - ${m}`;
 const camKey = (f,t) => f+'|'+t;
 const camOrd = (f,t) => f*2 + (t==='Noche'?1:0);
@@ -4110,10 +4189,10 @@ function camPintar(){
   else est = `<span class="cam-st warn">Sin guardar</span>`;
   $('camEstado').innerHTML = est + ` <span class="reg-msg">${st.marc} de ${st.base} camiones marcados${st.pend?` · <b style="color:#C62828">faltan ${st.pend}</b>`:''}</span>`;
   // indicadores del turno (los mismos cálculos del reporte: «Sin sistema» no cuenta)
-  const conSis = CAM_EQ.filter(e=>CAM.edit[e].r!==SS), audOk = count(conSis, e=>CAM.edit[e].au==='OPERATIVO');
+  const conSis = CAM_EQ.filter(e=>CAM.edit[e].r!==SS), audOk = count(conSis, e=>audEsOk(CAM.edit[e].au)), audD = audDet(k=>count(conSis, e=>CAM.edit[e].au===k));
   const mej = count(cambios, c=>c.tipo==='Mejora'), cai = cambios.length - mej, pc = v => st.base ? Math.round(v/st.base*100)+'%' : '—';
   $('camKpis').innerHTML = `<div><b>${pc(st.r)}</b><span>Rostro operativo · ${st.r} de ${st.base}</span></div><div><b>${pc(st.fr)}</b><span>Frontal operativo · ${st.fr} de ${st.base}</span></div>`
-    + `<div><b>${audOk}</b><span>Audio operativo · de ${conSis.length}</span></div>`
+    + `<div><b>${audOk}</b><span>Audio operativo · de ${conSis.length}${audD ? ' · '+audD : ''}</span></div>`
     + `<div class="${cai?'mal':mej?'bien':''}"><b>${cambios.length}</b><span>${prev ? `Cambios vs ${esc(camLbl(prev.f, prev.t))} · ${mej} mejora(s) · ${cai} caída(s)` : 'Cambios vs turno anterior · no hay turno anterior'}</span></div>`;
   const falla = e => { const x = CAM.edit[e]; return x.r!==SS && (x.r!=='✔' || x.f!=='✔'); };
   const sinMarcar = e => { const x = CAM.edit[e]; return x.r!==SS && (!x.r || !x.f); };
@@ -4139,7 +4218,7 @@ function camPintar(){
     const ss = `<button type="button" class="lnk cssb" data-ss="${e}" title="Marcar o quitar «Sin sistema»">${x.r===SS?'Tiene sistema':'S/S'}</button>`;
     if (x.r===SS) return `<tr class="ss"><td class="cq" data-l="Equipo">${e}</td><td colspan="6" class="cam-ss">Sin sistema · no cuenta en los porcentajes</td><td>${ss}</td></tr>`;
     return `<tr class="${cls}"><td class="cq">${e}</td><td data-l="Rostro">${tg(e,'r')}</td><td data-l="Motivo rostro"${x.r==='✘'?'':' class="sinm"'}>${mot(e,'rm',x.r==='✘')}</td><td data-l="Frontal">${tg(e,'f')}</td><td data-l="Motivo frontal"${x.f==='✘'?'':' class="sinm"'}>${mot(e,'fm',x.f==='✘')}</td>`
-      + `<td data-l="Audio"><select class="csel${x.au&&x.au!=='OPERATIVO'?' mal':''}" data-eq="${e}" data-sel="au"><option value="">—</option>${CAM_AUD.map(a=>`<option${a===x.au?' selected':''}>${a}</option>`).join('')}</select></td>`
+      + `<td data-l="Audio"><select class="csel${x.au&&!audEsOk(x.au)?' mal':''}" data-eq="${e}" data-sel="au"><option value="">—</option>${audOpc(x.au).map(a=>`<option${a===x.au?' selected':''}>${a}</option>`).join('')}</select></td>`
       + `<td data-l="Vs. anterior" title="Turno anterior: rostro ${esc(p.r||'·')} · frontal ${esc(p.f||'·')}">${vs(e, c, p)}</td><td>${ss}</td></tr>`; }).join('')}</tbody></table>`
     : `<div class="reg-msg" style="padding:10px">No hay camiones en este filtro.</div>`;
   camReporte();
@@ -4168,7 +4247,7 @@ function camReporte(){
       <div class="box"><h3>Cambios frente al turno anterior</h3>${prev ? `<p><b style="color:#2E8B57">▲ Mejoras (${mej.length}):</b> ${lista(mej.map(c=>`${c.eq} ${c.comp.includes('rostro')?'rostro':'frontal'}`))}</p><p><b style="color:#C62828">▼ Caídas (${cai.length}):</b> ${lista(cai.map(c=>`${c.eq} ${c.comp.includes('rostro')?'rostro':'frontal'}`))}</p>` : '<p>No hay un turno anterior para comparar.</p>'}</div>
       <div class="box"><h3>Fallas por motivo · 故障原因</h3>${['r','f'].map(k=>{ const g = {}; CAM_EQ.forEach(e=>{ const x = CAM.edit[e]; if (x[k]==='✘'){ const m = x[k==='r'?'rm':'fm']||'OTRO'; (g[m]=g[m]||[]).push(e); } });
         return `<p style="margin-top:6px"><b>${k==='r'?'Rostro · 人脸':'Frontal · 前视'} (${k==='r'?sinR.length:sinF.length})</b></p>` + (Object.keys(g).length ? Object.entries(g).map(([m,l])=>`<p class="cmot" style="--m:#${(EST_VID[m]||EST_VID.OTRO).fill}">${esc(camMotTxt(m))} (${l.length}): ${l.join(', ')}</p>`).join('') : '<p>—</p>'); }).join('')}
-        ${(()=>{ const a = {}; CAM_EQ.forEach(e=>{ const v = CAM.edit[e].au; if (v && v!=='OPERATIVO') (a[v]=a[v]||[]).push(e); }); return `<p style="margin-top:6px"><b>Audio · 音频</b></p>` + (Object.keys(a).length ? Object.entries(a).map(([v,l])=>`<p class="cmot" style="--m:#${v==='NO OPERATIVO'?'DA9694':'FFD7CC'}">${AUD_ZH[v]} - ${v} (${l.length}): ${l.join(', ')}</p>`).join('') : '<p>Sin fallas marcadas.</p>'); })()}${st.pend?`<p style="color:#C62828"><b>Faltan marcar ${st.pend} camiones.</b></p>`:''}</div>
+        ${(()=>{ const a = {}; CAM_EQ.forEach(e=>{ const v = CAM.edit[e].au; if (v && !audEsOk(v)) (a[v]=a[v]||[]).push(e); }); return `<p style="margin-top:6px"><b>Audio · 音频</b></p>` + (Object.keys(a).length ? Object.entries(a).map(([v,l])=>`<p class="cmot" style="--m:#${v==='NO OPERATIVO'?'DA9694':'FFD7CC'}">${AUD_ZH[v]} - ${v} (${l.length}): ${l.join(', ')}</p>`).join('') : '<p>Sin fallas marcadas.</p>'); })()}${st.pend?`<p style="color:#C62828"><b>Faltan marcar ${st.pend} camiones.</b></p>`:''}</div>
     </div>
     <div class="box"><h3>Tendencia por turno (% de unidades)</h3>${svg}<div class="cam-leg"><span style="--c:#1F3E9C">Rostro</span><span style="--c:#E07B00">Vía frontal</span><span style="--c:#2E8B57">Ambas</span><span class="reg-msg">D = día · N = noche</span></div></div>
     ${novs?`<div class="box"><h3>Novedades</h3><ul class="pend">${novs}</ul></div>`:''}
@@ -4288,7 +4367,7 @@ function camTexto(){
   const pc = n => st.base ? (Math.round(n*1000/st.base)/10)+'%' : '0%';
   const tz = t==='Día' ? '白班' : '夜班';
   const porMot = k => { const g = {}; CAM_EQ.forEach(e=>{ const x = E[e]; if (x.r===SS) return; if (x[k]==='✘'){ const m = x[k==='r'?'rm':'fm'] || 'OTRO'; (g[m] = g[m]||[]).push(e); } }); return Object.entries(g).map(([m,l])=>`• ${camMotTxt(m)} (${l.length}): ${l.join(', ')}`); };
-  const aud = {}; CAM_EQ.forEach(e=>{ const a = E[e].au; if (a && a!=='OPERATIVO') (aud[a] = aud[a]||[]).push(e); });
+  const aud = {}; CAM_EQ.forEach(e=>{ const a = E[e].au; if (a && !audEsOk(a)) (aud[a] = aud[a]||[]).push(e); });
   const sinAud = CAM_EQ.filter(e=>!E[e].au).length;
   const ss = CAM_EQ.filter(e=>E[e].r===SS);
   const fm = c => `${c.eq} ${c.comp.includes('rostro')?'人脸 rostro':'前视 frontal'}`;
@@ -4364,7 +4443,7 @@ async function camCargarControl(file){
     const iHead = A0 => Math.max(0, (A0||[]).findIndex(r=>norm(r[1])==='codigo'));
     const filas = A0 => (A0||[]).slice(iHead(A0)+1).map(r=>({eq:eqN(r[1]), v:String(r[2]||'').trim()})).filter(x=>x.eq && CAM_EQ.includes(x.eq));
     const mot = v => /NO VINCULADO/i.test(v) ? 'NO VINCULADO' : /PANTALLA NEGRA/i.test(v) ? 'PANTALLA NEGRA' : /NO CARGA/i.test(v) ? 'NO CARGA' : v ? 'OTRO' : '';
-    const aud = v => /NO SE ESCUCHA/i.test(v) ? 'NO SE ESCUCHA' : /NO OPERATIVO/i.test(v) ? 'NO OPERATIVO' : /OPERATIVO/i.test(v) ? 'OPERATIVO' : '';
+    const aud = v => /NO SE ESCUCHA/i.test(v) ? 'NO SE ESCUCHA' : /NO OPERATIVO/i.test(v) ? 'NO OPERATIVO' : /SIN RETORNO/i.test(v) ? 'OPERATIVO SIN RETORNO' : /CON RETORNO/i.test(v) ? 'OPERATIVO CON RETORNO' : /OPERATIVO/i.test(v) ? 'OPERATIVO' : '';
     // turno indicado en el encabezado de ROSTRO (p. ej. «Rostro 08/12 Día»)
     const enc = R ? String((R[iHead(R)]||[])[2]||'') : '';
     const m = enc.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*(D[ií]a|Noche)/i);
@@ -4377,7 +4456,7 @@ async function camCargarControl(file){
     const aplicar = (L, k, km) => { if (!L) return; const fallas = new Map(filas(L).map(x=>[x.eq, mot(x.v)]));
       CAM_EQ.forEach(e=>{ const x = E[e]; if (x.r===SS) return; if (fallas.has(e) && fallas.get(e)){ x[k] = '✘'; x[km] = fallas.get(e); (k==='r' ? nR++ : nF++); } else { x[k] = '✔'; x[km] = ''; } }); };
     aplicar(R, 'r', 'rm'); aplicar(F, 'f', 'fm');
-    if (A) filas(A).forEach(x=>{ const a = aud(x.v); if (a && E[x.eq]){ E[x.eq].au = a; nA++; } });
+    if (A) filas(A).forEach(x=>{ const a = aud(x.v); if (a && E[x.eq]){ if (!(a==='OPERATIVO' && audEsOk(E[x.eq].au))) E[x.eq].au = a; nA++; } });
     CAM.guardado = false; CAM.tocado = true; camPintar();
     t.set('Excel cargado en el turno', `${camLbl(CAM.cur.f, CAM.cur.t)} · ${nR} sin rostro · ${nF} sin frontal · audio de ${nA} camiones. Revisa y pulsa «Guardar turno».`, 'ok');
   } catch(e){ t.set('No se pudo cargar el Excel', e.message, 'err'); }
