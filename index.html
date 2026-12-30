@@ -1208,7 +1208,7 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
     <li><b>Cámaras rostro y frontal (láminas 6 y 7):</b> salen de la ronda horaria que elijas arriba (por defecto, la última ronda del último turno de la semana), con el motivo (no carga, no vinculado, pantalla negra). Debajo de la tabla va la disponibilidad de toda la semana según las rondas y las cámaras con más horas caídas.</li>
     <li><b>Audio (lámina 8):</b> igual que antes, sale del estado del audio de ese turno en <a href="#camaras">Cámaras</a>.</li>
    </ol>
-   <p class="reg-msg">Las láminas 2 a 5 salen de los reportes de la página y respetan «Alertas que se cuentan» de Reportes.</p>
+   <p class="reg-msg">Las láminas 2 a 6 salen de los reportes de la página y respetan «Alertas que se cuentan» de Reportes, salvo eventos de fatiga y uso de celular, que cuentan siempre todas. La presentación sale en español y chino.</p>
   </div>
   <div class="box"><h3>Imágenes de ejemplo de las cámaras (opcional)</h3>
    <p class="reg-msg">Capturas de E-Mine para las láminas de cámaras. Si no subes nada, se usan las de la plantilla.</p>
@@ -3319,11 +3319,34 @@ function pptTablaEvOper(ev){
     ${ops.map(o=>`<tr${o.n>=3?' class="crit"':''}><td class="l">${esc(o.op)}</td><td>${esc(o.eq)}</td><td><b>${o.n}</b></td><td class="l">${esc(o.obs)}<span class="zh">${o.obsZh}</span></td></tr>`).join('')}
     <tr class="tot"><td class="l"><b>Total de los ${ops.length} operador${ops.length===1?'':'es'}</b><span class="zh">${ops.length}名操作员合计</span></td><td></td><td><b>${tot}</b></td><td class="l"><b>De ${ev.length} eventos registrados en el periodo</b><span class="zh">本期共记录${ev.length}次事件</span></td></tr></tbody></table>`;
 }
-function pptGraficoEv(ev, ini, fin){
-  const svg = pptLetra(graficoEventos(ev, ini, fin), 1.3)
+function pptGraficoEv(ev, ini, fin, eje='Cantidad de eventos · 事件数量', k=1.3){
+  const svg = pptLetra(graficoEventos(ev, ini, fin), k)
     .replace(/<rect x="[\d.]+" y="6" width="22"[\s\S]*?>Noche<\/text>/, '')
-    .replace('>Cantidad de eventos</text>', '>Cantidad de eventos · 事件数量</text>');
+    .replace('>Cantidad de eventos</text>', `>${eje}</text>`);
   return `<div class="legend" style="justify-content:flex-end"><span><i style="background:#4F78B0"></i>Día<span class="zh">白班</span></span><span><i style="background:#0B2160"></i>Noche<span class="zh">夜班</span></span></div>${svg}`;
+}
+/* lámina «Uso de celular»: siempre todas las alertas de celular del periodo (no depende de «Alertas que se cuentan») */
+const CEL = 'Uso de celular';
+const celDe = (ini, fin) => ((S.full||S.data).recs).filter(r=>r.fg>=ini && r.fg<=fin && r.tipo===CEL).sort((a,b)=>a.fg-b.fg || a.f-b.f || a.m-b.m);
+function pptCelular(ini, fin){
+  const c = celDe(ini, fin), ops = groupBy(c, 'oper'), max = 16;
+  const reinc = [...ops.entries()].filter(([o,l])=>o!=='SIN ASIGNAR' && l.length>=2).sort((a,b)=>b[1].length-a[1].length);
+  const k = kpis(c), dia = count(c,r=>r.turno==='Día');
+  const _sub = `Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia · <b>${c.length}</b> alerta${c.length===1?'':'s'} · ${dia} de día · ${c.length-dia} de noche · ${k.ops} operador${k.ops===1?'':'es'}${k.ok2==null?'':` · comunicadas en ≤ 2 min: <b>${Math.round(k.ok2*100)}%</b>`}`+
+    `<span class="zh">${zhPeriodo(ini, fin)} · 共${c.length}次使用手机报警 · 白班${dia}次 · 夜班${c.length-dia}次 · ${k.ops}名操作员${k.ok2==null?'':` · 2分钟内通知 ${Math.round(k.ok2*100)}%`}</span>`;
+  const th = (es, zh, l) => `<th${l?' class="l"':''}>${bi(es, zh)}</th>`;
+  const veces = r => { const n = (ops.get(r.oper)||[]).length; return r.oper!=='SIN ASIGNAR' && n>=2 ? ` <b style="color:#C62828">(${n}×)</b>` : ''; };
+  const tabla = !c.length ? '<div class="nota">Sin alertas de uso de celular en el periodo.<span class="zh">本期无使用手机报警。</span></div>' :
+    `<table class="t"><thead><tr>${th('Fecha','日期')}${th('Hora','时间')}${th('Turno','班次')}${th('Guardia','班组')}${th('Equipo','设备')}${th('Operador','操作员',1)}${th('Min. a comunicar','通知用时(分)')}${th('Acción adoptada','采取的措施',1)}${th('Observaciones','备注',1)}</tr></thead><tbody>`+
+    c.slice(0, max).map(r=>{ const zc = zhFrase(r.com) || (/ssoma/i.test(r.com||'') ? '安全环保部' : ''), za = zhFrase(r.acc);
+      return `<tr class="${(ops.get(r.oper)||[]).length>=2 && r.oper!=='SIN ASIGNAR' ? 'crit' : ''}"><td style="white-space:nowrap">${fmtS(r.f)}<span class="zh">${zhFecha(r.f)}</span></td><td>${hhmm(r.m)}</td><td>${r.turno}<span class="zh">${ZH_TURNO[r.turno]||''}</span></td><td>${gChip(r.g)}</td><td>${esc(r.eq)}</td><td class="l">${esc(r.oper)}${veces(r)}</td><td>${r.minCom==null?'<span class="nota">-</span>':r.minCom.toFixed(1)}</td><td class="l" style="font-size:11px">${esc(r.acc)}${za?`<span class="zh">${za}</span>`:''}</td><td class="l" style="font-size:11px">${esc(r.obs)||'<span class="nota">-</span>'}</td></tr>`; }).join('')+
+    '</tbody></table>'+(c.length>max?`<div class="nota">Se muestran ${max} de ${c.length} alertas. 共${c.length}条，显示${max}条。</div>`:'');
+  const nota = reinc.length ? `<div class="sub" style="margin-top:8px">Operadores con 2 o más alertas de celular (fila en rojo): ${reinc.map(([o,l])=>`<b>${esc(o)}</b> (${l.length})`).join(' · ')}<span class="zh">使用手机报警2次及以上的操作员（红色行）：${reinc.map(([o,l])=>`${esc(o)}（${l.length}次）`).join('、')}</span></div>` : '';
+  const kc = (n, es, zh, col) => `<div class="tcard" style="--k:${col}"><span>${es}<span class="zh">${zh}</span></span><b>${n}</b></div>`;
+  const tarjetas = `<div class="tcards" style="grid-template-columns:1fr 1fr;display:grid;gap:10px">${kc(c.length,'Alertas de uso de celular','使用手机报警','#C62828')}${kc(k.ops,'Operadores','操作员','#15388C')}${kc(dia,'Turno día','白班','#4F78B0')}${kc(c.length-dia,'Turno noche','夜班','#0B2160')}${kc(k.ok2==null?'-':Math.round(k.ok2*100)+'%','Comunicadas en ≤ 2 min','2分钟内通知','#2E7D32')}${kc(reinc.length,'Con 2 o más alertas','2次及以上','#E07B00')}</div>`;
+  return `<div class="grid2" style="grid-template-columns:1.75fr 1fr"><div class="box"><h3>${bi('Uso de celular por fecha y turno','按日期和班次统计的使用手机报警')}</h3><div class="sub">Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia<span class="zh">${zhPeriodo(ini, fin)} · 按班次日期</span></div>${pptGraficoEv(c, ini, fin, 'Cantidad de alertas · 报警数量', 1.25)}</div>
+    <div class="box"><h3>${bi('Resumen','汇总')}</h3>${tarjetas}</div></div>
+    <div class="box"><h3>${bi('Detalle de alertas de uso de celular','使用手机报警明细')}</h3>${tabla}${nota}</div>`;
 }
 function pptBloques(ini, fin){
   const D = S.data, d = D.recs.filter(r=>r.fg>=ini && r.fg<=fin), cm = critMod(d);
@@ -3339,7 +3362,8 @@ function pptBloques(ini, fin){
       <div class="box"><h3>${bi('Comparación por guardia','各班组对比')}</h3>${pptGuardBars(d,460)}${pptLeyenda(d)}<h3 style="margin-top:12px">${bi('Alertas por nivel','按级别统计的报警')}</h3>${pptNivelBars(d,460)}</div></div>`,
     `<div class="box"><h3>${bi(`Alertas críticas y moderadas del periodo (${cm.length})`, `本期严重及中度报警（${cm.length}）`)}</h3>${cm.length ? pptTablaAlertas(cm, 40) : '<div class="nota">Sin alertas críticas ni moderadas en el periodo.<span class="zh">本期无严重及中度报警。</span></div>'}</div>`,
     `<div class="box"><h3>${bi('Eventos por fecha y turno','按日期和班次统计的事件')}</h3><div class="sub">Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia · ${ev.length} evento${ev.length===1?'':'s'} (${evFatTxt(ev)})<span class="zh">${zhPeriodo(ini, fin)} · ${evZh}</span></div>${pptGraficoEv(ev, ini, fin)}</div>
-      <div class="box"><h3>${bi('Operadores con 2 o más eventos','发生2次及以上事件的操作员')}</h3><div class="sub">${per.replace('fecha de guardia<', 'fecha de guardia · fila en rojo: 3 o más eventos<').replace('按班次日期<', '按班次日期 · 红色行：3次及以上<')}</div>${pptTablaEvOper(ev)}</div>`
+      <div class="box"><h3>${bi('Operadores con 2 o más eventos','发生2次及以上事件的操作员')}</h3><div class="sub">${per.replace('fecha de guardia<', 'fecha de guardia · fila en rojo: 3 o más eventos<').replace('按班次日期<', '按班次日期 · 红色行：3次及以上<')}</div>${pptTablaEvOper(ev)}</div>`,
+    pptCelular(ini, fin)
   ];
 }
 async function pptCapturas(ini, fin){
@@ -3433,6 +3457,13 @@ async function pptGenerar(){
       if (tit[n]) x = setTextos(x, [tit[n], ['ZH_PER', zhPeriodo(ini, fin)]]);
       x = pptImagen(x, caps[n-2]); wr(`ppt/slides/slide${n}.xml`, x);
       zip.file(`ppt/media/image${n+4}.png`, caps[n-2].data, {base64:true});
+    }
+    // 6 · uso de celular (en la plantilla es el archivo slide9.xml, ubicado después de Eventos de fatiga)
+    if (zip.file('ppt/slides/slide9.xml')){
+      let x = await rd('ppt/slides/slide9.xml');
+      x = setTextos(x, [['Uso de celular del periodo 2-8 dic 2026 ', `Uso de celular del periodo ${per} `], ['ZH_PER', zhPeriodo(ini, fin)]]);
+      x = pptImagen(x, caps[4]); wr('ppt/slides/slide9.xml', x);
+      zip.file('ppt/media/image90.png', caps[4].data, {base64:true});
     }
     // 6 y 7 · cámaras (rostro / frontal)
     const ce = pptCamElegido(), ct = ce ? ce.ct : null, E6 = ce ? ce.eq : null;
@@ -3548,7 +3579,7 @@ function pptPintar(){
   const ct = ce && ce.ct, E = ce && ce.eq, st = E ? camStats(E) : null, w = chSemana(ini, fin);
   const auds = ct ? CAM_EQ.filter(e=>(ct.eq[e]||{}).au).length : 0;
   const sinMot = E ? CAM_EQ.filter(e=>{ const x = E[e]||{}; return (x.r==='✘' && !x.rm) || (x.f==='✘' && !x.fm); }).length : 0;
-  $('pptInfo').innerHTML = `<b>Semana del ${fmtS(ini)} al ${fmtY(fin)}</b> · ${d.length} alertas · ${evFatDe(ini, fin).length} eventos de fatiga (${evFatTxt(evFatDe(ini, fin))}) · ${critMod(d).length} críticas y moderadas`
+  $('pptInfo').innerHTML = `<b>Semana del ${fmtS(ini)} al ${fmtY(fin)}</b> · ${d.length} alertas · ${evFatDe(ini, fin).length} eventos de fatiga (${evFatTxt(evFatDe(ini, fin))}) · ${critMod(d).length} críticas y moderadas · ${celDe(ini, fin).length} de uso de celular`
     + `<br>Cámaras: ${E ? `<b>${esc(camLbl(ce.f, ce.t))}${ce.h!=null ? ' · ronda '+chHH(ce.h) : ' · estado del turno'}</b> · ${st.base - st.r} sin rostro · ${st.base - st.fr} sin frontal · audio marcado en ${auds} de 65` : '<b style="color:#C62828">no hay turnos de cámaras guardados hasta esta semana</b>'}`
     + `<br>Disponibilidad de la semana: ${w.n ? `${w.n} rondas de rostro · ${w.r.toFixed(1)}%${(()=>{ const z = chSemanaK(ini, fin, 'f'); return z.pc!=null ? ` · frontal (por turno) ${z.pc.toFixed(1)}%` : ''; })()}${w.top.length ? ' · más horas caídas: '+w.top.map(([e,n])=>`${e} (${n} h)`).join(', ') : ''}` : 'sin rondas horarias guardadas en la semana'}`
     + (sinMot ? `<br><span style="color:#B26A00">${sinMot} cámara(s) sin motivo marcado: saldrán como «NO DISPONIBLE». Márcalo en Cámaras.</span>` : '')
