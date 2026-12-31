@@ -892,6 +892,72 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
  .log-det{max-width:none}
  .pager label{margin-left:0}
 }
+
+/* ===== Mejoras 31/12/2026 ===== */
+/* barra de acciones que acompaña al bajar: Guardar siempre a la vista */
+.cam-bar.fija{position:sticky;top:62px;z-index:6;background:#fff;margin:0 -18px 8px;padding:9px 18px;border-bottom:1px solid var(--ui-line)}
+.cam-bar.fija .sp{flex:1}
+.mbox>.cam-bar{align-items:center}
+@media (max-width:900px){.cam-bar.fija{position:static}}
+
+#camMain .cp{display:none}
+.rol-lectura #chPegar{display:none}
+#camMain[data-tab="estado"] .cp[data-p="estado"],#camMain[data-tab="rondas"] .cp[data-p="rondas"],#camMain[data-tab="reporte"] .cp[data-p="reporte"]{display:flex}
+#camMain .cam-sel{padding-bottom:0}#camMain .cam-sel .cam-bar{margin-bottom:0}.cam-tabs{margin:4px -18px 0;padding:0 10px;border-bottom:0;border-top:1px solid var(--ui-line)}
+#camMain .cp .cam-kpis{margin-top:0}
+.cam-llenar{align-items:center}.cam-llenar .reg-msg{flex:1 1 320px;margin:0 0 0 6px}
+#chBox .fija{margin-top:4px;align-items:center}#chBox>.cam-bar:first-child{align-items:center}#chBox>.cam-bar h3{flex:0 1 auto!important}#chSub{display:none}.ch-hora{flex-direction:row!important;align-items:center;gap:8px!important}
+.pl .pl-g{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.pl textarea{width:100%;height:300px;resize:vertical;border:1px solid #C5CCD9;border-radius:8px;padding:10px;font:13px/1.5 Consolas,"Cascadia Mono",monospace;tab-size:9}
+.pl textarea:focus-visible{outline:2px solid #1F4FD1;outline-offset:1px}
+.pl h4{margin:0 0 6px;font-size:13.5px;color:#101828}.pl .pl-m{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.pl .pl-m span{border:1px solid var(--ui-line);border-radius:8px;padding:5px 10px;font-size:13px;color:var(--ui-muted)}.pl .pl-m b{color:#101828;font-size:15px;margin-right:4px}
+.pl ul{margin:0 0 14px;padding:0;list-style:none;max-height:176px;overflow:auto;border-top:1px solid #F0F2F6}.pl li{padding:6px 2px;border-bottom:1px solid #F0F2F6;font-size:13px}.pl li b{display:inline-block;min-width:58px}
+.pl .m{color:#B42318}.pl .v{color:#1D6B3A}
+.pl .cam-bar{margin:12px 0 0}
+@media (max-width:700px){.pl .pl-g{grid-template-columns:1fr}.pl textarea{height:150px}}
+@media (max-width:700px){#chBox #chKpis{grid-template-columns:1fr 1fr}#chBox #chKpis .rk:last-child{grid-column:1/-1}}
+#camImgModal .cam-bar label{flex-direction:row;align-items:center;gap:8px}
+/* los avisos salen debajo de la barra fija, para no tapar «Guardar» */
+@media (min-width:901px){body:has(#secCamaras.on) #toasts{top:126px}}
+
+/* Reportes: «Para enviar al grupo» y «Consultas» */
+.rq{background:#fff;border:1px solid var(--ui-line);border-radius:12px;padding:0 18px 18px}
+.rq .rtabs{margin:0 -18px 14px;padding:4px 10px 0}
+#secReportes .app[data-rq="enviar"]>.rbar,#secReportes .app[data-rq="enviar"]>.out{display:none}
+#secReportes .app[data-rq="consultas"] #rqPanel{display:none}
+#secReportes .app[data-rq="consultas"] .rq{padding-bottom:0;border-radius:12px 12px 0 0;border-bottom:0;margin-bottom:-14px}
+#secReportes .app[data-rq="consultas"] .rq .rtabs{margin-bottom:0}
+#secReportes .app[data-rq="consultas"]>.rbar{border-top:0;border-radius:0 0 12px 12px}
+.rq .btn{height:38px;padding:0 12px;font-size:13.5px;width:auto;white-space:nowrap}
+.rq .btn:focus-visible,.rq .lnk:focus-visible,.rq-z:focus-visible,.rq .rtabs button:focus-visible{outline:2px solid #1F4FD1;outline-offset:2px}
+.rq .lnk{background:none;border:0;color:#1F4FD1;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px}
+.rq-tu{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rq-tu .btn{width:38px;padding:0}.rq-tu .btn[disabled]{cursor:default;opacity:.4}
+.rq-tu b{min-width:196px;text-align:center;font-size:15px;color:#101828}
+.rq-f{font-size:13px;color:#8A4B00;margin-left:auto}
+.rq-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;margin-top:18px;align-items:start}
+.rq-c>h3{margin:0;font:700 16px/1.3 var(--font-ui);color:#101828;display:flex;align-items:center;gap:8px}
+.rq-c>h3+p{margin:2px 0 10px;font-size:13px;color:var(--ui-muted)}
+.rq-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.rq-b .ya{background:#EDF7EF;border-color:#B7DDBE;color:#1D6B3A}
+/* el mensaje, como se verá en el grupo */
+.rq-m{background:#D9FDD3;border-radius:10px;padding:5px 5px 10px}
+.rq-v{position:relative;overflow:hidden;border-radius:7px;background:#fff}
+.rq-v .sheet{margin:0;transform-origin:0 0;box-shadow:none}
+.rq-z{position:absolute;inset:0;width:100%;border:0;background:none;cursor:zoom-in;padding:0}
+.rq-m>p{margin:9px 7px 0;font-size:14px;line-height:1.45;color:#111B21}
+.rq-mb{width:min(1420px,100%)!important;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:12px;padding:12px 16px 16px}
+.rq-mb .cam-bar{align-items:center;margin:0 0 10px}.rq-mb>.cam-bar h3{flex:1;margin:0;font:700 16px/1.3 var(--font-ui);color:#101828}
+#rqMV{overflow:hidden;border:1px solid var(--ui-line);border-radius:8px}#rqMV .sheet{margin:0;transform-origin:0 0;box-shadow:none}
+.rq-vac{display:none;margin:6px 0 2px;color:var(--ui-muted);font-size:14px}#rqPanel.vacio .rq-vac{display:block}#rqPanel.vacio .rq-tu,#rqPanel.vacio .rq-g{display:none}
+@media (max-width:900px){
+ body:not(.menu-ab) .topbar{box-shadow:none}
+ .rq{padding:0 12px 14px}.rq .rtabs{margin:0 -12px 12px;padding:2px 4px 0}
+ .rq-g{grid-template-columns:minmax(0,1fr);gap:26px}
+ .rq .btn{height:44px}.rq-tu{flex-wrap:nowrap}.rq-tu b{flex:1;min-width:0}.rq-tu .btn{width:44px;flex:none}
+ .rq-tu:has(.lnk:not(.hidden)),.rq-tu:has(.rq-f:not(.hidden)){flex-wrap:wrap}.rq-tu .lnk,.rq-f{flex:1 1 100%;margin:0}
+ #secReportes .app[data-rq="consultas"] .rq{margin-bottom:-10px}
+}
+
 </style>
 </head>
 <body>
@@ -1084,8 +1150,8 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
  <div class="reg">
   <div class="reg-top"><h2>Cámaras por turno</h2><span class="reg-msg">Rostro y vía frontal · DT-001 a DT-065</span></div>
   <div class="box hidden" id="camSinCon"><h3>Conecta la base primero</h3><p class="reg-msg">Las cámaras se guardan en la misma base en línea que las alertas. Abre el enlace de acceso o ve a <a href="#registro">Registro → ⚙ Conexión</a>.</p></div>
-  <div id="camMain" class="hidden" style="display:contents">
-  <div class="box">
+  <div id="camMain" class="hidden" style="display:contents" data-tab="estado">
+  <div class="box cam-sel">
    <div class="cam-bar">
     <button type="button" class="btn" id="camPrev" title="Turno anterior">◀</button>
     <label>Fecha<input type="date" id="camFecha"></label>
@@ -1094,40 +1160,52 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
     <button type="button" class="btn" id="camHoy">Turno actual</button>
     <span id="camEstado" class="cam-est"></span>
    </div>
+   <div class="rtabs cam-tabs" role="tablist" aria-label="Secciones de cámaras"><button type="button" role="tab" data-ctab="estado" aria-selected="true">Estado del turno</button><button type="button" role="tab" data-ctab="rondas" aria-selected="false">Rondas hora a hora<span class="nbadge hidden" id="ctabRon"></span></button><button type="button" role="tab" data-ctab="reporte" aria-selected="false">Reporte e imágenes</button></div>
+  </div>
+  <div class="box cp" data-p="estado">
    <div class="cam-kpis" id="camKpis"></div>
-   <div class="cam-bar">
-    <div class="seg" id="camFiltro" role="group" aria-label="Filtro"><button type="button" data-f="todos" aria-pressed="true">Todos</button><button type="button" data-f="falla" aria-pressed="false">Sin cámara</button><button type="button" data-f="cambios" aria-pressed="false">Cambios y novedades</button><button type="button" data-f="pend" aria-pressed="false">Sin marcar</button></div>
-    <input type="search" id="camBuscar" class="cam-bus" placeholder="Buscar DT…" aria-label="Buscar camión">
+   <div class="cam-bar cam-llenar">
     <button type="button" class="btn" id="camCopiar">Copiar del turno anterior</button>
     <button type="button" class="btn" id="camTodo">Todo ✔</button>
     <label class="btn" for="camTurnoXls" title="Excel «Control del sistema» con hojas ROSTRO, FRONTAL y AUDIO">Cargar Excel del turno…</label><input type="file" id="camTurnoXls" accept=".xlsx,.xlsm,.xls" class="hidden">
-    <button type="button" class="btn pri" id="camGuardar">Guardar turno</button>
+    <p class="reg-msg">✔ funciona, ✘ no funciona. El turno nuevo se llena con el anterior: corrige lo que cambió y guarda.</p>
    </div>
-   <p class="reg-msg" style="margin:4px 0 8px">✔ = funciona · ✘ = no funciona (elige el motivo). Un turno nuevo se llena solo con el turno anterior: corrige solo lo que cambió y guarda. Los motivos en chino salen en el reporte.</p>
+   <div class="cam-bar fija">
+    <div class="seg" id="camFiltro" role="group" aria-label="Filtro"><button type="button" data-f="todos" aria-pressed="true">Todos</button><button type="button" data-f="falla" aria-pressed="false">Sin cámara</button><button type="button" data-f="cambios" aria-pressed="false">Cambios y novedades</button><button type="button" data-f="pend" aria-pressed="false">Sin marcar</button></div>
+    <input type="search" id="camBuscar" class="cam-bus" placeholder="Buscar DT…" aria-label="Buscar camión">
+    <span class="sp"></span><button type="button" class="btn pri" id="camGuardar">Guardar turno</button>
+   </div>
    <div id="camTabla" class="cam-tabla"></div>
   </div>
-  <div class="box" id="chBox">
+  <div class="box cp" data-p="rondas" id="chBox">
    <div class="cam-bar"><h3 style="margin:0;flex:1">Rondas hora a hora · cámaras de rostro <small class="reg-msg" id="chSub"></small></h3><span id="chEst" class="cam-est"></span></div>
    <div class="ch-chips" id="chChips"></div>
    <div class="rk-row rk5" id="chKpis"></div>
-   <div class="cam-bar" style="margin-top:10px"><label>Hora de la ronda<select id="chHora"></select></label>
+   <div class="cam-bar fija"><label class="ch-hora">Hora de la ronda<select id="chHora"></select></label>
+    <button type="button" class="btn" id="chPegar" title="Pega la lista que copia el marcador «Revisar rostro»">Pegar lista</button>
     <button type="button" class="btn" id="chIgual">Igual que la hora anterior</button>
     <div class="seg" id="chVer" role="group" aria-label="Mostrar"><button type="button" data-v="todos" aria-pressed="true">Todos</button><button type="button" data-v="falla" aria-pressed="false">Con falla o cambio</button></div>
-    <span style="flex:1"></span><button type="button" class="btn pri" id="chGuardar">Guardar ronda</button></div>
-   <p class="reg-msg" style="margin:2px 0 8px">Cada ronda empieza con el estado de la hora anterior: las rondas son <b>solo de cámaras de rostro</b>: toca <b>R</b> en los que cambiaron y guarda. Al guardar la última ronda del turno, el rostro del turno (reporte, imagen, WhatsApp y presentación) se actualiza con ella. El frontal, el audio y las novedades se siguen marcando arriba, una vez por turno.</p>
+    <span class="sp"></span><button type="button" class="btn" id="chImg">Imagen de la ronda</button><button type="button" class="btn pri" id="chGuardar">Guardar ronda</button></div>
+   <p class="reg-msg" style="margin:2px 0 8px">Toca <b>R</b> en los camiones que cambiaron, o pega la lista del marcador, y guarda. La última ronda guardada actualiza el rostro del turno en el reporte y la presentación.</p>
    <div class="ch-g"><div class="ch-tw" id="chTabla"></div><div class="ch-c"><div class="box" id="chRonda"></div><div class="box" id="chGraf"></div></div></div>
   </div>
-  <div class="box">
+  <div class="box cp" data-p="reporte">
    <div class="cam-bar"><h3 style="margin:0;flex:1">Reporte del turno</h3><button type="button" class="btn" id="camImg">Imagen de cámaras</button><button type="button" class="btn" id="camImgAud">Imagen de audio</button><button type="button" class="btn" id="camTxt">Copiar texto para WhatsApp</button><button type="button" class="btn pri" id="camPdf">Descargar PDF</button></div>
+   <div id="camRep"></div>
+  </div>
+  <div class="box cp" data-p="reporte"><h3>Historial</h3><p class="reg-msg">¿Ya tienes el Excel «Historial cámaras»? Súbelo una vez para pasar todos los turnos registrados a la base. Lo de la columna Novedades se guarda en el último turno.</p>
+   <div><label class="btn" for="camImport">Subir historial de Excel…</label><input type="file" id="camImport" accept=".xlsx,.xlsm,.xls" class="hidden"></div></div>
   <div class="modal hidden" id="camImgModal" role="dialog" aria-modal="true" aria-labelledby="camImgTit"><div class="box mbox cimg-box">
     <div class="cimg-top"><h3 id="camImgTit" style="margin:0;flex:1">Imagen de cámaras</h3><label id="camImgHoraW">Hora<select id="camImgHora"></select></label><button type="button" class="btn" id="camImgCopiar">Copiar imagen</button><button type="button" class="btn pri" id="camImgBajar">Descargar PNG</button><button type="button" class="btn" id="camImgXls">Descargar Excel</button><button type="button" class="btn" id="camImgCerrar" aria-label="Cerrar">✕</button></div>
     <div class="hint" id="camImgAviso"></div>
     <div class="cimg-prev"><img id="camImgPrev" alt="Estado de cámaras por equipo"></div>
   </div></div>
-   <div id="camRep"></div>
-  </div>
-  <div class="box"><h3>Historial</h3><p class="reg-msg">¿Ya tienes el Excel «Historial cámaras»? Súbelo una vez para pasar todos los turnos registrados a la base. Lo de la columna Novedades se guarda en el último turno.</p>
-   <div><label class="btn" for="camImport">Subir historial de Excel…</label><input type="file" id="camImport" accept=".xlsx,.xlsm,.xls" class="hidden"></div></div>
+  <div class="modal hidden" id="plModal" role="dialog" aria-modal="true" aria-labelledby="plTit"><div class="box mbox pl">
+   <div class="cam-bar" style="margin:0"><h3 id="plTit" style="margin:0;flex:1">Pegar la lista de «Revisar rostro»</h3><button type="button" class="btn" id="plCerrar" aria-label="Cerrar">✕</button></div>
+   <p class="reg-msg" style="margin:2px 0 8px">En el marcador pulsa «Copiar lista» y pégala aquí con Ctrl+V. Los camiones que no están en la lista quedan operativos.</p>
+   <div class="pl-g"><textarea id="plTxt" aria-label="Lista de camiones con falla" spellcheck="false" placeholder="DT-003	NO CARGA&#10;DT-046	NO VINCULADO"></textarea><div id="plVer" aria-live="polite"></div></div>
+   <div class="cam-bar"><span class="reg-msg" id="plInfo" style="flex:1"></span><button type="button" class="btn" id="plNo">Cancelar</button><button type="button" class="btn pri" id="plOk" disabled>Marcar en la ronda</button></div>
+  </div></div>
   </div>
  </div>
 </section>
@@ -1208,7 +1286,7 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
     <li><b>Cámaras rostro y frontal (láminas 6 y 7):</b> salen de la ronda horaria que elijas arriba (por defecto, la última ronda del último turno de la semana), con el motivo (no carga, no vinculado, pantalla negra). Debajo de la tabla va la disponibilidad de toda la semana según las rondas y las cámaras con más horas caídas.</li>
     <li><b>Audio (lámina 8):</b> igual que antes, sale del estado del audio de ese turno en <a href="#camaras">Cámaras</a>.</li>
    </ol>
-   <p class="reg-msg">Las láminas 2 a 6 salen de los reportes de la página y respetan «Alertas que se cuentan» de Reportes, salvo eventos de fatiga y uso de celular, que cuentan siempre todas. La presentación sale en español y chino.</p>
+   <p class="reg-msg">Las láminas 2 a 6 salen de los reportes de la página y respetan «Alertas que se cuentan» de Reportes, salvo eventos de fatiga, declaraciones de fatiga y uso de celular, que cuentan siempre todas. La presentación sale en español y chino.</p>
   </div>
   <div class="box"><h3>Imágenes de ejemplo de las cámaras (opcional)</h3>
    <p class="reg-msg">Capturas de E-Mine para las láminas de cámaras. Si no subes nada, se usan las de la plantilla.</p>
@@ -1251,8 +1329,17 @@ a.dcard{text-decoration:none;color:inherit;display:block}a.dcard:hover{border-co
   </div>
   <div class="cam-bar" style="margin-top:10px"><span class="reg-msg" id="novInfo" style="flex:1"></span><button type="button" class="btn" id="novNueva">Nueva</button><button type="button" class="btn pri" id="novGuardar">Guardar novedad</button></div>
 </div></div>
+<div class="modal hidden" id="rqModal" role="dialog" aria-modal="true" aria-labelledby="rqMTit"><div class="box mbox rq-mb"><div class="cam-bar"><h3 id="rqMTit"></h3><button type="button" class="btn" id="rqMCerrar">Cerrar</button></div><div id="rqMV"></div></div></div>
 <section class="sec" id="secReportes">
-<div class="app">
+<div class="app" id="repApp" data-rq="enviar">
+  <div class="rq">
+    <div class="rtabs" role="tablist" aria-label="Secciones de reportes"><button type="button" role="tab" data-rqt="enviar" aria-selected="true">Para enviar al grupo</button><button type="button" role="tab" data-rqt="consultas" aria-selected="false">Consultas</button></div>
+    <div id="rqPanel">
+      <div class="rq-tu"><button type="button" class="btn" id="rqPrev" aria-label="Turno anterior">◀</button><b id="rqTurno" aria-live="polite"></b><button type="button" class="btn" id="rqNext" aria-label="Turno siguiente">▶</button><button type="button" class="lnk hidden" id="rqHoy">Volver al turno actual</button><span class="rq-f hidden" id="rqFiltro"></span></div>
+      <div class="rq-g" id="rqG"></div>
+      <p class="rq-vac">Todavía no llegan los datos de la base. Los reportes aparecen aquí cuando arriba diga «Actualizado».</p>
+    </div>
+  </div>
   <aside class="panel rbar" aria-label="Controles del reporte">
     <div class="rb1">
       <div class="seg2 repmodo" id="repModo" role="group" aria-label="Tipo de reporte"><button type="button" data-m="alertas">Alertas</button><button type="button" data-m="top">Top 10 fatiga</button><button type="button" data-m="acum">Acumulado guardia</button><button type="button" data-m="noche">Última noche</button></div>
@@ -1609,7 +1696,7 @@ function fechaCard(){
   else if (t==='guardia14'){ const i=S.data.bloque(S.fecha,S.g14); top='GUARDIA '+S.g14; big=rango(i,i+13); bot=String(Y(i+13)); }
   else if (t==='operador'||t==='rango'){ top='PERIODO'; big=rango(S.desde,S.hasta); bot=String(Y(S.hasta)); }
   else if (t==='anual'){ top='AÑO'; big=String(Y(S.fecha)); bot='ENE – DIC'; }
-  else if (t==='historico'){ const D = S.data; top='HISTÓRICO'; big=Y(D.min)===Y(D.max) ? rango(D.min,D.max) : `${Y(D.min)}–${Y(D.max)}`; bot=`${fmt(D.min)} – ${fmt(D.max)}`; }
+  else if (t==='historico'){ const D = S.data, fin = S.corte ? Math.min(D.max, S.corte.f) : D.max; top='HISTÓRICO'; big=Y(D.min)===Y(fin) ? rango(D.min,fin) : `${Y(D.min)}–${Y(fin)}`; bot=`${fmt(D.min)} – ${fmt(fin)}`; }
   else { const f=S.fecha; top=DIAS[wd(f)].toUpperCase(); big=`${Dn(f)} ${M(f)}`; bot=Y(f)+(t==='dia'?' · TURNO DÍA':t==='noche'?' · TURNO NOCHE':''); }
   return `<div class="fcard"><span>${top}</span><b>${big}</b><i>${bot}</i></div>`;
 }
@@ -2116,7 +2203,7 @@ function periodoActual(){
   else if (t==='operador'){ const n = resolverOper(S.oper); ini = S.desde; fin = S.hasta; f = r => r.oper===n; nombre = 'periodo'; }
   else if (t==='rango'){ ini = S.desde; fin = S.hasta; nombre = 'periodo'; }
   else if (t==='anual'){ const y = dDate(S.fecha).getUTCFullYear(); ini = Math.round((Date.UTC(y,0,1)-EPOCH)/MS); fin = Math.round((Date.UTC(y,11,31)-EPOCH)/MS); nombre = 'año'; }
-  else if (t==='historico'){ ini = D.min; fin = D.max; nombre = 'histórico'; }
+  else if (t==='historico'){ ini = D.min; fin = S.corte ? Math.min(D.max, S.corte.f) : D.max; nombre = 'histórico'; }
   else { ini = fin = S.fecha; const tu = t==='dia'?'Día':t==='noche'?'Noche':null; f = r => !tu || r.turno===tu; nombre = t==='guardia' ? 'día' : 'turno'; }
   const en = (a, b) => D.recs.filter(r=>r.fg>=a && r.fg<=b && f(r));
   const art = /^(semana|guardia)/.test(nombre) ? 'la' : 'el';
@@ -2291,8 +2378,8 @@ function rsTablaCM(cm, fit, mx){
   return `<div class="box${fit?' rs-fitbox':''}">${tit}<table class="t rs-t${fit?' rs-fit':''}"><thead><tr><th>Fecha y hora</th><th>Turno</th><th>Equipo</th>${op?'':'<th class="l">Operador</th>'}<th class="l">Alerta</th><th class="l">Medida aplicada</th><th>Comunicó en</th></tr></thead><tbody>${cm.slice(0,mx).map(r=>`<tr><td style="white-space:nowrap">${fmtC(r.f)} <b>${hhmm(r.m)}</b></td><td style="white-space:nowrap">${r.turno==='Día'?'☀':'☾'} ${gChip(r.g)}</td><td>${esc(r.eq)}</td>${op?'':`<td class="l">${esc(r.oper)}</td>`}<td class="l"><i class="rs-dot" style="background:${NIV_COL[r.nivel]||'#A5ADBA'}"></i>${esc(r.tipo)}</td><td class="l">${esc(r.acc||'—')}</td><td class="${r.minCom!=null&&r.minCom>2?'rs-mal':''}">${r.minCom==null?'—':r.minCom+' min'}</td></tr>`).join('')}</tbody></table>${fit ? `<div class="nota rs-fitnota hidden" data-total="${cm.length}"></div>` : ''}</div>`;
 }
 // quita filas de la tabla de la Hoja 1 hasta que la hoja de presentación quepa en 1060 px (las demás siguen en la hoja «Seguimiento»)
-function rsAjustarTablas(){
-  document.querySelectorAll('#out .sheet.pres').forEach(sh=>{
+function rsAjustarTablas(raiz = $('out')){
+  raiz.querySelectorAll('.sheet.pres').forEach(sh=>{
     const tb = sh.querySelector('table.rs-fit'); if (!tb || !sh.offsetHeight) return;
     const nota = sh.querySelector('.rs-fitnota'), tot = +(nota?.dataset.total||0), filas = [...tb.tBodies[0].rows];
     let k = filas.length;
@@ -2637,7 +2724,7 @@ function topHojaOp(o, k, per, T, P, sub){
 S.acum = '';
 const acuMano = () => S.data ? S.data.recs.filter(r=>r.tipo===MANO) : [];
 /* vuelve Reportes al tipo «Alertas» (lo usan el correo diario y el Inicio, que abren reportes concretos) */
-function repModoAlertas(){ S.top = false; S.acum = ''; if (S.tipo==='operador') S.tipo = S.operBase || 'rango'; S.operBase = null; }
+function repModoAlertas(){ if (S.rqListo) RQ.una = true; S.top = false; S.acum = ''; if (S.tipo==='operador') S.tipo = S.operBase || 'rango'; S.operBase = null; }
 function acuModo(m){
   S.top = false; S.acum = m==='acum' ? 'guardia' : 'noche';
   if (S.tipo==='operador'){ S.tipo = S.operBase || 'rango'; S.operBase = null; }
@@ -2656,7 +2743,7 @@ function acuAgrupar(sys, mano, cols, colDe){
   return {ops: L, sin};
 }
 function acuGDatos(){
-  const D = S.data, g = S.g14, b = D.bloque(S.fecha, g), r = rbRef();
+  const D = S.data, g = S.g14, b = D.bloque(S.fecha, g), r = S.corte || rbRef();
   const enCurso = r.f>=b && r.f<=b+13, lim = enCurso ? r.f : b+13;
   const cols = [...Array(14)].map((_,i)=>{ const f = b+i, t = D.rol(f,'Día')===g ? 'Día' : 'Noche'; return {f, t, lbl: (t==='Día'?'☀ día ':'☾ noche ')+(i+1), fut: f>lim, hoy: enCurso && f===r.f}; });
   const en = x => x.g===g && x.fg>=b && x.fg<=lim;
@@ -2665,7 +2752,7 @@ function acuGDatos(){
   return Object.assign(A, {g, b, cols, lim, enCurso, r, nS: sys.filter(x=>x.oper && x.oper!==TOP_SIN).length, nM: mano.filter(x=>x.oper && x.oper!==TOP_SIN).length, hoyN: enCurso ? r.f-b+1 : 14});
 }
 function acuNDatos(){
-  const D = S.data, per = periodoActual(), r = rbRef(), gF = S.topG || '';
+  const D = S.data, per = periodoActual(), r = S.corte || rbRef(), gF = S.topG || '';
   const tues = []; for (let x = per.ini; x <= Math.min(per.fin, r.f); x++) if (dDate(x).getUTCDay()===2 && (!gF || D.rol(x,'Noche')===gF)) tues.push(x);
   const set = new Set(tues), cols = tues.map(f=>({f, g: D.rol(f,'Noche'), lbl: 'Guardia '+D.rol(f,'Noche')}));
   const en = x => x.turno==='Noche' && set.has(x.fg) && x.g===D.rol(x.fg,'Noche');
@@ -2706,7 +2793,7 @@ function acuGuardia(P){
 const ACU_MIN = 4; // guardias completas mínimas para comparar la última noche
 function acuNoche(P){
   const A = acuNDatos(), per = A.per, D = S.data;
-  const sub = `Top 10 de operadores con eventos en la última noche antes del descanso (martes 19:00 → miércoles 07:00) · ${fmt(per.ini)} al ${fmt(Math.min(per.fin, rbRef().f))}`;
+  const sub = `Top 10 de operadores con eventos en la última noche antes del descanso (martes 19:00 → miércoles 07:00) · ${fmt(per.ini)} al ${fmt(Math.min(per.fin, (S.corte || rbRef()).f))}`;
   const chips = A.gF ? `<span>Guardia ${gChip(A.gF)}</span>` : `<span>Guardias ${gChip('A')}${gChip('B')}${gChip('C')} · todas</span>`;
   const h0 = head('ACUMULADO ÚLTIMA NOCHE DE LA GUARDIA', sub, chips);
   const rep = A.ops.filter(o=>o.dias>=2).length, p16 = A.prom.slice(0,6).filter(v=>v!=null), m16 = p16.length ? p16.reduce((a,v)=>a+v,0)/p16.length : null, u = A.prom[6];
@@ -2820,6 +2907,7 @@ function render(){
   $('pdfBtn').textContent = P ? 'Descargar PDF' : 'Descargar PDF detallado';
   $('expMsg').textContent = P ? 'PDF con tarjetas, gráficos y todos los protocolos del periodo, sin cortes.' : 'Reporte completo en A4 horizontal, para enviar por correo.';
   infoFecha();
+  if (S.rqListo) try { rqPintar(); } catch(e){ console.error('Para enviar', e); }
 }
 function ajustarPres(){
   document.querySelectorAll('#out .sheet.pres').forEach(sh=>{
@@ -3325,6 +3413,23 @@ function pptGraficoEv(ev, ini, fin, eje='Cantidad de eventos · 事件数量', k
     .replace('>Cantidad de eventos</text>', `>${eje}</text>`);
   return `<div class="legend" style="justify-content:flex-end"><span><i style="background:#4F78B0"></i>Día<span class="zh">白班</span></span><span><i style="background:#0B2160"></i>Noche<span class="zh">夜班</span></span></div>${svg}`;
 }
+/* lámina «Declaraciones de fatiga» (Anexo 2): todas las alertas con declaración del periodo, sin el filtro «Alertas que se cuentan» */
+const declDe = (ini, fin) => ((S.full||S.data).recs).filter(r=>r.fg>=ini && r.fg<=fin && tieneDecl(r.acta, r.acc, r.evid)).sort((a,b)=>a.fg-b.fg || a.f-b.f || a.m-b.m);
+function pptDeclaraciones(ini, fin){
+  const L = declDe(ini, fin), max = 16, ops = groupBy(L, 'oper');
+  const conArch = count(L, r=>/^https?:/i.test(r.evid||'')), rev = count(L, r=>String(r.actaRev||'').trim()==='Sí'), rec = count(L, r=>String(r.acta||'').trim()==='Recibida' || /^https?:/i.test(r.evid||''));
+  const kc = (n, es, zh, col) => `<div class="tcard" style="--k:${col}"><span>${es}<span class="zh">${zh}</span></span><b>${n}</b></div>`;
+  const tarjetas = `<div class="tcards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">${kc(L.length,'Declaraciones de fatiga','疲劳声明书','#15388C')}${kc(ops.size,'Operadores','操作员','#0B2160')}${kc(rec,'Acta recibida','已收到声明书','#2E7D32')}${kc(conArch,'Con archivo adjunto','已上传文件','#4F78B0')}${kc(rev,'Acta revisada','已审核','#7B5BB5')}</div>`;
+  const th = (es, zh, l) => `<th${l?' class="l"':''}>${bi(es, zh)}</th>`;
+  const sn = (ok, es, zh) => ok ? `<b style="color:#2E7D32">Sí</b><span class="zh">是</span>` : `<b style="color:#C62828">${es}</b><span class="zh">${zh}</span>`;
+  const tabla = !L.length ? '<div class="nota">No hay declaraciones de fatiga registradas en el periodo.<span class="zh">本期无疲劳声明书记录。</span></div>' :
+    `<table class="t"><thead><tr>${th('Fecha','日期')}${th('Hora','时间')}${th('Turno','班次')}${th('Guardia','班组')}${th('Equipo','设备')}${th('Operador','操作员',1)}${th('Tipo de alerta','警报类型',1)}${th('Acción adoptada','采取的措施',1)}${th('Acta recibida','已收到')}${th('Archivo','文件')}${th('Revisada','已审核')}</tr></thead><tbody>`+
+    L.slice(0, max).map(r=>{ const za = zhFrase(r.acc), arch = /^https?:/i.test(r.evid||''), recb = String(r.acta||'').trim()==='Recibida' || arch;
+      return `<tr><td style="white-space:nowrap">${fmtS(r.f)}<span class="zh">${zhFecha(r.f)}</span></td><td>${hhmm(r.m)}</td><td>${r.turno}<span class="zh">${ZH_TURNO[r.turno]||''}</span></td><td>${gChip(r.g)}</td><td>${esc(r.eq)}</td><td class="l"><b>${esc(r.oper)}</b>${(ops.get(r.oper)||[]).length>1 && r.oper!=='SIN ASIGNAR' ? ` <b style="color:#C62828">(${ops.get(r.oper).length}×)</b>` : ''}</td><td class="l">${esc(r.tipo)}<span class="zh">${ZH_TIPO[r.tipo]||''}</span></td><td class="l" style="font-size:11px">${esc(r.acc)}${za?`<span class="zh">${za}</span>`:''}</td><td>${sn(recb,'Pendiente','待提交')}</td><td>${sn(arch,'Falta','未上传')}</td><td>${sn(String(r.actaRev||'').trim()==='Sí','No','否')}</td></tr>`; }).join('')+
+    '</tbody></table>'+(L.length>max?`<div class="nota">Se muestran ${max} de ${L.length} declaraciones. 共${L.length}份，显示${max}份。</div>`:'');
+  return `<div class="box"><h3>${bi('Operadores que hicieron su declaración de fatiga (Anexo 2)','已提交疲劳声明书的操作员（附件2）')}</h3><div class="sub">Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia<span class="zh">${zhPeriodo(ini, fin)} · 按班次日期</span></div>${tarjetas}</div>
+    <div class="box"><h3>${bi('Detalle de declaraciones','声明书明细')}</h3>${tabla}</div>`;
+}
 /* lámina «Uso de celular»: siempre todas las alertas de celular del periodo (no depende de «Alertas que se cuentan») */
 const CEL = 'Uso de celular';
 const celDe = (ini, fin) => ((S.full||S.data).recs).filter(r=>r.fg>=ini && r.fg<=fin && r.tipo===CEL).sort((a,b)=>a.fg-b.fg || a.f-b.f || a.m-b.m);
@@ -3363,7 +3468,8 @@ function pptBloques(ini, fin){
     `<div class="box"><h3>${bi(`Alertas críticas y moderadas del periodo (${cm.length})`, `本期严重及中度报警（${cm.length}）`)}</h3>${cm.length ? pptTablaAlertas(cm, 40) : '<div class="nota">Sin alertas críticas ni moderadas en el periodo.<span class="zh">本期无严重及中度报警。</span></div>'}</div>`,
     `<div class="box"><h3>${bi('Eventos por fecha y turno','按日期和班次统计的事件')}</h3><div class="sub">Del ${fmtS(ini)} al ${fmtY(fin)} · fecha de guardia · ${ev.length} evento${ev.length===1?'':'s'} (${evFatTxt(ev)})<span class="zh">${zhPeriodo(ini, fin)} · ${evZh}</span></div>${pptGraficoEv(ev, ini, fin)}</div>
       <div class="box"><h3>${bi('Operadores con 2 o más eventos','发生2次及以上事件的操作员')}</h3><div class="sub">${per.replace('fecha de guardia<', 'fecha de guardia · fila en rojo: 3 o más eventos<').replace('按班次日期<', '按班次日期 · 红色行：3次及以上<')}</div>${pptTablaEvOper(ev)}</div>`,
-    pptCelular(ini, fin)
+    pptCelular(ini, fin),
+    pptDeclaraciones(ini, fin)
   ];
 }
 async function pptCapturas(ini, fin){
@@ -3464,6 +3570,13 @@ async function pptGenerar(){
       x = setTextos(x, [['Uso de celular del periodo 2-8 dic 2026 ', `Uso de celular del periodo ${per} `], ['ZH_PER', zhPeriodo(ini, fin)]]);
       x = pptImagen(x, caps[4]); wr('ppt/slides/slide9.xml', x);
       zip.file('ppt/media/image90.png', caps[4].data, {base64:true});
+    }
+    // declaraciones de fatiga (en la plantilla es el archivo slide10.xml, antes de Uso de celular)
+    if (zip.file('ppt/slides/slide10.xml')){
+      let x = await rd('ppt/slides/slide10.xml');
+      x = setTextos(x, [['Declaraciones de fatiga del periodo 2-8 dic 2026 ', `Declaraciones de fatiga del periodo ${per} `], ['ZH_PER', zhPeriodo(ini, fin)]]);
+      x = pptImagen(x, caps[5]); wr('ppt/slides/slide10.xml', x);
+      zip.file('ppt/media/image91.png', caps[5].data, {base64:true});
     }
     // 6 y 7 · cámaras (rostro / frontal)
     const ce = pptCamElegido(), ct = ce ? ce.ct : null, E6 = ce ? ce.eq : null;
@@ -3579,7 +3692,7 @@ function pptPintar(){
   const ct = ce && ce.ct, E = ce && ce.eq, st = E ? camStats(E) : null, w = chSemana(ini, fin);
   const auds = ct ? CAM_EQ.filter(e=>(ct.eq[e]||{}).au).length : 0;
   const sinMot = E ? CAM_EQ.filter(e=>{ const x = E[e]||{}; return (x.r==='✘' && !x.rm) || (x.f==='✘' && !x.fm); }).length : 0;
-  $('pptInfo').innerHTML = `<b>Semana del ${fmtS(ini)} al ${fmtY(fin)}</b> · ${d.length} alertas · ${evFatDe(ini, fin).length} eventos de fatiga (${evFatTxt(evFatDe(ini, fin))}) · ${critMod(d).length} críticas y moderadas · ${celDe(ini, fin).length} de uso de celular`
+  $('pptInfo').innerHTML = `<b>Semana del ${fmtS(ini)} al ${fmtY(fin)}</b> · ${d.length} alertas · ${evFatDe(ini, fin).length} eventos de fatiga (${evFatTxt(evFatDe(ini, fin))}) · ${critMod(d).length} críticas y moderadas · ${celDe(ini, fin).length} de uso de celular · ${declDe(ini, fin).length} declaraciones de fatiga`
     + `<br>Cámaras: ${E ? `<b>${esc(camLbl(ce.f, ce.t))}${ce.h!=null ? ' · ronda '+chHH(ce.h) : ' · estado del turno'}</b> · ${st.base - st.r} sin rostro · ${st.base - st.fr} sin frontal · audio marcado en ${auds} de 65` : '<b style="color:#C62828">no hay turnos de cámaras guardados hasta esta semana</b>'}`
     + `<br>Disponibilidad de la semana: ${w.n ? `${w.n} rondas de rostro · ${w.r.toFixed(1)}%${(()=>{ const z = chSemanaK(ini, fin, 'f'); return z.pc!=null ? ` · frontal (por turno) ${z.pc.toFixed(1)}%` : ''; })()}${w.top.length ? ' · más horas caídas: '+w.top.map(([e,n])=>`${e} (${n} h)`).join(', ') : ''}` : 'sin rondas horarias guardadas en la semana'}`
     + (sinMot ? `<br><span style="color:#B26A00">${sinMot} cámara(s) sin motivo marcado: saldrán como «NO DISPONIBLE». Márcalo en Cámaras.</span>` : '')
@@ -3829,6 +3942,7 @@ const chStat = E => { const c = CAM_EQ.filter(e=>E[e].r!==SS); return {base:c.le
 function chPrevDe(f, t, h){ const L = chHoras(t), i = L.indexOf(h); for (let k=i-1; k>=0; k--){ const p = chEstado(f,t,L[k]); if (p) return {h:L[k], eq:p}; } return null; }
 function chPintar(){
   if (!CAM.cur || CH.h==null) return;
+  try { camTabPend(); } catch(e){}
   const {f,t} = CAM.cur, L = chHoras(t), g = new Set(chGuardadas(f,t)), E = CH.edit, h = CH.h, prev = chPrevDe(f,t,h);
   $('chSub').textContent = `· ${camLbl(f,t)}`;
   $('chChips').innerHTML = L.map(x=>`<button type="button" data-h="${x}" class="${x===h?'sel':g.has(x)?'ok':''}" title="${g.has(x)?'Ronda guardada':'Sin ronda'}">${g.has(x)&&x!==h?'✔ ':x===h?'● ':''}${String(x).padStart(2,'0')}</button>`).join('');
@@ -4456,7 +4570,7 @@ async function camImportar(file){
   } catch(e){ t0.set('No se importó el historial', e.message, 'err'); }
 }
 function camIrA(f, t){
-  if (CAM.tocado && !CAM.guardado && !confirm('Hay cambios sin guardar en este turno. ¿Salir sin guardar?')){ $('camFecha').value = toISO(CAM.cur.f); $('camTurno').value = CAM.cur.t; return; }
+  if (((CAM.tocado && !CAM.guardado) || CH.tocado) && !confirm('Hay cambios sin guardar en este turno. ¿Salir sin guardar?')){ $('camFecha').value = toISO(CAM.cur.f); $('camTurno').value = CAM.cur.t; return; }
   camAbrir(f, t);
 }
 
@@ -4549,7 +4663,7 @@ function camMostrar(){
   if (!ok) return;
   if (!CAM.cargado){ $('camEstado').textContent = 'Cargando la base…'; return; }
   if (!CAM.cur || !CAM.edit){ const v = $('camFecha').value; camAbrir(v ? fromISO(v) : camTurnoActual().f, $('camTurno').value); }
-  else if (!CAM.tocado) camAbrir(CAM.cur.f, CAM.cur.t); else camPintar();
+  else if (!CAM.tocado) camReabrir(); else camPintar();
 }
 
 
@@ -5116,6 +5230,7 @@ function mostrarSec(){
   document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('on', x.id===id));
   document.querySelectorAll('.topbar nav a').forEach(a=>a.classList.toggle('on', a.dataset.sec===h || (!h && a.dataset.sec==='') ));
   setTimeout(()=>{ try { shellSec(h); if (id==='home') dashPintar(); libSeccion(h); } catch(e){ console.error(e); } }, 0); // después de que cargue todo el script
+  if (S.rqListo){ if (id==='secReportes') rqTab(); else RQ.una = false; }
   if (id==='secReportes') requestAnimationFrame(()=>{ try{ render(); }catch(e){ try{ ajustarPres(); }catch(_){} } });
   if (id==='secMatriz') requestAnimationFrame(ajustarMatriz);
   if (id==='secCamaras') camMostrar();
@@ -6009,6 +6124,224 @@ function regInit(){
   if (REG.nuevoAcceso){ $('regEstado').className='reg-msg ok'; $('regEstado').textContent='Acceso guardado en esta computadora. Conectando…'; }
   if (regListo()) regAbrir().then(ok=>{ if (!ok) aviso('No se pudo conectar a la base', REG.copia ? `Se muestran los datos de las ${horaDe(REG.copiaTs)}. Se reintenta solo.` : $('regEstado').textContent.replace(/^No pude conectar: /,''), 'err'); else if (REG.nuevoAcceso) aviso('Computadora conectada a la base', `${REG.bd.length-1} alertas disponibles`, 'ok'); }); else { $('regEstado').textContent='Inicia sesión para usar la base.'; }
 }
+/* ===================== Mejoras del 31/12/2026 ===================== */
+/* ---- Cámaras por secciones: estado del turno, rondas y reporte ---- */
+function camTab(t){
+  if (!['estado','rondas','reporte'].includes(t)) t = 'estado';
+  CAM.tab = t; $('camMain').dataset.tab = t; document.querySelectorAll('[data-ctab]').forEach(b=>b.setAttribute('aria-selected', b.dataset.ctab===t));
+  try { localStorage.setItem('fatigaCamTab', t); } catch(e){}
+}
+// en la pestaña: cuántas rondas faltan hasta esta hora (solo si se está viendo el turno actual)
+function camTabPend(){
+  const a = camTurnoActual(), hoy = CAM.cur && CAM.cur.f===a.f && CAM.cur.t===a.t, L = chHoras(a.t), g = new Set(chGuardadas(a.f, a.t));
+  const n = hoy ? L.slice(0, L.indexOf(new Date().getHours())+1).filter(h=>!g.has(h)).length : 0, b = $('ctabRon');
+  b.textContent = n; b.classList.toggle('hidden', !n); b.title = n===1 ? 'Falta 1 ronda' : `Faltan ${n} rondas`;
+}
+/* lista del marcador «Revisar rostro»: una línea por camión con falla, «DT-003<tab>NO CARGA» */
+function plLeer(txt){
+  const M = new Map(), raras = [];
+  String(txt||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(s=>{
+    const m = s.match(/\bDT[-\s]*0*(\d{1,3})\b[\s:;,|–-]*(.*)$/i), e = m ? 'DT-'+m[1].padStart(3,'0') : '';
+    if (!e || !CAM_EQ.includes(e)){ raras.push(s); return; }
+    const v = m[2].toUpperCase(); if (/^OK\b/.test(v)) return;
+    M.set(e, /VINCULAD/.test(v) ? 'NO VINCULADO' : /NEGRA/.test(v) ? 'PANTALLA NEGRA' : /CARGA/.test(v) ? 'NO CARGA' : /OTRO/.test(v) ? 'OTRO' : '');
+  });
+  return {M, raras};
+}
+// cómo queda la ronda con la lista: los «Sin sistema» no se tocan y, si la lista no trae motivo, se conserva el que tenía
+function plAplicar(M, E){
+  const o = {}; CAM_EQ.forEach(e=>{ const x = E[e]; o[e] = x.r===SS ? {...x} : M.has(e) ? {...x, r:'✘', rm: M.get(e) || (x.r==='✘' ? x.rm : '') || ''} : {...x, r:'✔', rm:''}; }); return o;
+}
+const PL = {M:null};
+function plVer(){
+  const {M, raras} = plLeer($('plTxt').value), {f,t} = CAM.cur, prev = chPrevDe(f, t, CH.h), base = prev ? prev.eq : chBase(f, t, -1).eq, E = plAplicar(M, CH.edit), hay = M.size>0;
+  PL.M = hay ? M : null; $('plOk').disabled = !hay; $('plOk').textContent = `Marcar en la ronda de las ${chHH(CH.h)}`;
+  if (!hay){ $('plVer').innerHTML = `<p class="reg-msg">${raras.length ? 'No encontré camiones en ese texto. Cada línea debe empezar con el código, por ejemplo «DT-003».' : 'Aquí verás cuántos camiones fallan, por qué motivo y qué cambió desde la ronda anterior.'}</p>`; $('plInfo').textContent = ''; return; }
+  const mal = CAM_EQ.filter(e=>E[e].r==='✘'), mot = {}; mal.forEach(e=>{ const m = E[e].rm || 'Sin motivo'; mot[m] = (mot[m]||0)+1; });
+  const cae = mal.filter(e=>base[e].r==='✔'), vue = CAM_EQ.filter(e=>E[e].r==='✔' && base[e].r==='✘'), ss = [...M.keys()].filter(e=>CH.edit[e].r===SS), contra = prev ? `la ronda de las ${chHH(prev.h)}` : 'el estado del turno';
+  $('plVer').innerHTML = `<h4>${mal.length===1 ? '1 camión sin rostro' : `${mal.length} camiones sin rostro`}</h4><div class="pl-m">${Object.entries(mot).sort((a,b)=>b[1]-a[1]).map(([m,n])=>`<span><b>${n}</b>${esc(m)}</span>`).join('')}</div>`
+    + `<h4>Qué cambió desde ${contra}</h4>${cae.length || vue.length ? `<ul>${cae.map(e=>`<li><b>${e}</b><span class="m">▼ se cayó</span>, ${esc((E[e].rm||'sin motivo').toLowerCase())}</li>`).join('')}${vue.map(e=>`<li><b>${e}</b><span class="v">▲ volvió</span></li>`).join('')}</ul>` : '<p class="reg-msg" style="margin:0 0 12px">Nada: son los mismos camiones.</p>'}`
+    + (ss.length ? `<p class="reg-msg" style="margin:0 0 6px">${ss.join(', ')} sigue como «Sin sistema» y no se marca.</p>` : '') + (raras.length ? `<p class="reg-msg err" style="margin:0">No reconocí ${raras.length===1 ? 'esta línea' : `estas ${raras.length} líneas`}: ${esc(raras.slice(0,3).join(' / '))}${raras.length>3 ? '…' : ''}</p>` : '');
+  $('plInfo').textContent = 'Nada se guarda todavía: después revisas la ronda y pulsas «Guardar ronda».';
+}
+function plAbrir(txt){
+  if (!CAM.cur || CH.h==null) return; $('plTxt').value = txt||''; $('plModal').classList.remove('hidden'); plVer(); (txt ? $('plOk') : $('plTxt')).focus();
+}
+function plCerrar(){ $('plModal').classList.add('hidden'); $('chPegar').focus(); }
+function camTabsInit(){
+  let t = 'estado'; try { t = localStorage.getItem('fatigaCamTab') || t; } catch(e){} camTab(t);
+  document.querySelector('.cam-tabs').addEventListener('click', e=>{ const b = e.target.closest('[data-ctab]'); if (b) camTab(b.dataset.ctab); });
+  $('chPegar').addEventListener('click', ()=>plAbrir(''));
+  $('plTxt').addEventListener('input', plVer); $('plCerrar').addEventListener('click', plCerrar); $('plNo').addEventListener('click', plCerrar);
+  $('plModal').addEventListener('click', e=>{ if (e.target===$('plModal')) plCerrar(); });
+  document.addEventListener('keydown', e=>{ if (e.key==='Escape' && !$('plModal').classList.contains('hidden')) plCerrar(); });
+  $('plOk').addEventListener('click', ()=>{ if (!PL.M) return; CH.edit = plAplicar(PL.M, CH.edit); CH.tocado = true; chPintar(); plCerrar(); $('chGuardar').focus({preventScroll:true});
+    aviso(`Lista marcada en la ronda de las ${chHH(CH.h)}`, 'Revisa los cambios y pulsa «Guardar ronda».', 'ok'); });
+  // con la pestaña «Rondas» abierta basta Ctrl+V
+  document.addEventListener('paste', e=>{ if (location.hash!=='#camaras' || CAM.tab!=='rondas' || !$('plModal').classList.contains('hidden') || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
+    const x = (e.clipboardData && e.clipboardData.getData('text/plain')) || ''; if (plLeer(x).M.size){ e.preventDefault(); plAbrir(x); } });
+  // imagen de la ronda que se está viendo, sin pasar por «Reporte»
+  $('chImg').addEventListener('click', ()=>{ const {f,t} = CAM.cur; if (CH.tocado || !chGuardadas(f,t).includes(CH.h)){ aviso('Guarda la ronda primero', `La imagen sale de la ronda guardada de las ${chHH(CH.h)}.`, 'warn'); return; }
+    camImgAbrir('cam'); CAM.imgH = String(CH.h); $('camImgHora').value = CAM.imgH; camImgAbrir(); });
+}
+
+/* ---- Una ronda a medias no se borra al salir de Cámaras y volver ---- */
+// Cámaras: al volver se refresca el turno, pero la ronda a medias queda como estaba
+function camReabrir(){
+  const x = CH.tocado ? {h:CH.h, edit:CH.edit, de:CH.de, guardada:CH.guardada, tocado:true} : null;
+  camAbrir(CAM.cur.f, CAM.cur.t); if (x){ Object.assign(CH, x); chPintar(); }
+}
+
+/* ---- Reportes: «Para enviar al grupo» (los tres reportes que piden, listos) y «Consultas» (lo de siempre) ----
+   Cada reporte se arma con las mismas funciones de Consultas y no toca lo que esté elegido allí. */
+const RQ = {tab:'enviar', una:false, x:null, auto:true, ocu:'', html:{}, ya:{}, png:null};
+const RQ_N = {turno:'Reporte de turno', acum:'Reporte acumulado', noche:'Última noche de la guardia'};
+const rqMas = (x, d) => { const n = camOrd(x.f, x.t) + d; return {f:Math.floor(n/2), t:n%2 ? 'Noche' : 'Día'}; };
+const rqIgual = (a, b) => a.f===b.f && a.t===b.t;
+// un solo aviso a la vez, para no tapar los botones
+function rqAviso(t, x, c){ if (RQ.av) try { RQ.av.cerrar(); } catch(e){} RQ.av = aviso(t, x, c); }
+const rqLbl = x => `${fmtS(x.f)}, turno ${x.t.toLowerCase()}`;
+// turno que toca enviar: el de ahora; en sus 2 primeras horas, el que acaba de terminar
+function rqToca(){
+  const a = rbRef(); if (S.fuente!=='nube') return a;
+  const n = new Date(), m = (n.getHours()*60 + n.getMinutes() - (a.t==='Día' ? 420 : 1140) + 1440) % 1440;
+  return m < 120 ? rqMas(a, -1) : a;
+}
+const rqMartes = x => { let f = x.t==='Noche' ? x.f : x.f-1; while (dDate(f).getUTCDay()!==2) f--; return {f, t:'Noche'}; };
+// qué muestra cada reporte para el turno x y qué texto lleva en el grupo (los asteriscos son la negrita de WhatsApp)
+function rqDe(k, x){
+  const D = S.data, y = k==='noche' ? rqMartes(x) : x, g = D.rol(y.f, y.t), d = fmt(y.f), T = y.t==='Día' ? 'DIA' : 'NOCHE';
+  if (k==='turno') return {y, g, per: y.t==='Día' ? 'De 07:00 a 19:00' : 'De 19:00 a 07:00', est:{tipo: y.t==='Día' ? 'dia' : 'noche', fecha:y.f, acum:''}, txt:`REPORTE DE CONTROL DE FATIGA\n*TURNO ${T}*\n*${d.slice(0,2)}-${d.slice(3,5)}-${d.slice(8)}*`};
+  const txt = `REPORTE ACUMULADO DE FATIGA\n*GUARDIA: ${g}*\nACTUALIZADO AL *${d} - ${T}*`;
+  if (k==='acum'){ const i = D.bloque(y.f, g); return {y, g, per:`${fmtS(i).slice(4)} al ${fmtS(i+13).slice(4)}, día ${y.f-i+1} de 14`, est:{tipo:'guardia14', fecha:y.f, g14:g, acum:'guardia', corte:y}, txt}; }
+  return {y, g, per:`${fmtS(y.f)}, de 19:00 a 07:00`, est:{tipo:'historico', fecha:y.f, acum:'noche', corte:y}, txt};
+}
+// arma algo con otro periodo y deja Consultas como estaba
+function rqCon(est, fn){
+  const antes = {}, todo = Object.assign({vista:'pres', top:false, topTurno:'', topG:'', acum:'', operBase:null, corte:null}, est);
+  for (const c in todo) antes[c] = S[c];
+  Object.assign(S, todo); try { return fn(); } finally { Object.assign(S, antes); }
+}
+const rqHoja = k => document.querySelector(`#rqG [data-rqk="${k}"] .sheet`);
+function rqPintar(){
+  if (RQ.tab!=='enviar' || !S.data || location.hash!=='#reportes') return;
+  const hay = S.fuente==='nube' || S.fuente==='archivo';
+  $('rqPanel').classList.toggle('vacio', !hay); if (!hay) return; // nunca se arma un reporte con los datos de ejemplo
+  const toca = rqToca(), hoy = rbRef(); if (RQ.auto || !RQ.x) RQ.x = toca;
+  const x = RQ.x, G = $('rqG');
+  $('rqTurno').textContent = rqLbl(x);
+  $('rqNext').disabled = camOrd(x.f, x.t) >= camOrd(hoy.f, hoy.t); $('rqPrev').disabled = x.f <= S.data.min && x.t==='Día';
+  $('rqHoy').classList.toggle('hidden', rqIgual(x, toca)); $('rqHoy').textContent = 'Volver a ' + rqLbl(toca);
+  $('rqFiltro').classList.toggle('hidden', !S.excl.size); $('rqFiltro').textContent = S.excl.size ? `No se cuentan: ${[...S.excl].join(', ')}. Se cambia en Consultas, Opciones.` : '';
+  if (!G.firstChild) G.innerHTML = Object.keys(RQ_N).map(k=>`<section class="rq-c" data-rqk="${k}" aria-label="${RQ_N[k]}"><h3>${RQ_N[k]}<span></span></h3><p></p><div class="rq-b"><button type="button" class="btn" data-rqb="img"></button><button type="button" class="btn" data-rqb="txt"></button></div><div class="rq-m"><div class="rq-v"><div class="rq-s" inert></div><button type="button" class="rq-z" data-rqb="ver" aria-label="Ver en grande: ${RQ_N[k]}"></button></div><p></p></div></section>`).join('');
+  for (const k in RQ_N){
+    const r = rqDe(k, x), c = G.querySelector(`[data-rqk="${k}"]`), [per, txt] = [c.querySelector('.rq-c>p'), c.querySelector('.rq-m>p')];
+    const html = rqCon(r.est, ()=> k==='turno' ? rsReporte(true) : k==='acum' ? acuGuardia(true) : acuNoche(true)), id = r.txt+html;
+    if (RQ.html[k]===id) continue;
+    RQ.html[k] = id; delete RQ.ya[k]; // cambió el turno o llegaron datos: hay que copiar otra vez
+    c.querySelector('h3 span').innerHTML = gChip(r.g); per.textContent = r.per; txt.innerHTML = esc(r.txt).replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    const tp = document.createElement('template'); tp.innerHTML = html; c.querySelector('.rq-s').replaceChildren(tp.content.querySelector('.sheet'));
+    rqCon(r.est, ()=>rsAjustarTablas(c));
+  }
+  rqEscala(); rqBotones();
+}
+function rqEscala(){
+  document.querySelectorAll('#rqG .rq-v, #rqMV').forEach(v=>{
+    const sh = v.querySelector('.sheet'); if (!sh || !v.clientWidth) return;
+    const e = Math.min(1, v.clientWidth/sh.offsetWidth); sh.style.transform = `scale(${e})`; v.style.height = Math.floor(sh.offsetHeight*e)+'px';
+  });
+}
+const rqCel = () => !!navigator.canShare && matchMedia('(pointer:coarse)').matches; // en el celular se comparte; en la PC se copia
+const rqLista = k => !!RQ.png && RQ.png.id===RQ.html[k];
+function rqBotones(){
+  const cel = rqCel();
+  for (const k in RQ_N){
+    const ya = RQ.ya[k] || {}, b = document.querySelectorAll(`#rqG [data-rqk="${k}"] .rq-b .btn`), ocu = RQ.ocu===k; if (!b.length) return;
+    b[0].textContent = ocu ? 'Preparando…' : ya.img ? (cel ? '✓ Compartida' : '✓ Imagen copiada') : !cel ? 'Copiar imagen' : rqLista(k) ? 'Compartir ahora' : 'Compartir';
+    b[1].textContent = ya.txt ? '✓ Texto copiado' : 'Copiar texto';
+    b[0].disabled = !!RQ.ocu; b[0].className = 'btn' + (ya.img && !ocu ? ' ya' : ' primary'); b[1].className = 'btn' + (ya.txt ? ' ya' : ya.img && !cel ? ' primary' : '');
+  }
+}
+// si pasó más de un minuto, primero trae lo último de la base; si no responde en 12 s sigue con lo que hay y lo dice
+const rqAlDia = () => S.fuente!=='nube' || (!REG.copia && !!SHELL.sync && Date.now()-SHELL.sync <= 60e3);
+async function rqFresco(){
+  if (rqAlDia() || !regListo()) return;
+  const z = ms => new Promise(q=>setTimeout(q, ms));
+  await Promise.race([z(12000), (async()=>{ while (REG.refrescando) await z(250); if (!rqAlDia()) await regRefrescar(); })()]);
+}
+async function rqPng(k){
+  await rqFresco(); await document.fonts.ready; await lib('h2c');
+  const c = await html2canvas(rqHoja(k), {scale:2, backgroundColor:'#ffffff', useCORS:true, scrollX:0, scrollY:0, windowWidth:Math.max(1950, document.documentElement.scrollWidth),
+    onclone:(d, el)=>{ Object.assign(el.style, {transform:'none', position:'fixed', left:'0', top:'0'}); }});
+  return await new Promise(z=>c.toBlob(z, 'image/png'));
+}
+function rqDicho(k, t, x){
+  const bien = rqAlDia();
+  rqAviso(t, bien ? x : `Ojo: la base no respondió. Lleva los datos de las ${horaDe(REG.copiaTs)}.`, bien ? 'ok' : 'err');
+  logCliente(t, `${RQ_N[k]} · ${rqDe(k, RQ.x).txt.split('\n').slice(1).join(' ').replace(/\*/g, '')}`);
+}
+// celular: comparte la imagen con su texto; si armarla tardó mucho, el teléfono pide un toque más
+async function rqCompartir(k){
+  if (RQ.ocu) return;
+  try {
+    if (!rqLista(k)){
+      RQ.ocu = k; rqBotones(); const b = await rqPng(k);
+      RQ.png = {id:RQ.html[k], f:new File([b], rqCon(rqDe(k, RQ.x).est, ()=>nombreArchivo('png')), {type:'image/png'})};
+    }
+    await navigator.share({files:[RQ.png.f], text:rqDe(k, RQ.x).txt});
+    RQ.png = null; RQ.ya[k] = {img:true}; rqDicho(k, 'Imagen compartida', 'Si el texto no salió junto a la imagen, usa «Copiar texto».');
+  } catch(e){
+    if (e.name==='NotAllowedError' && RQ.png) rqAviso('La imagen está lista', 'Toca «Compartir ahora».', 'ok');
+    else if (e.name!=='AbortError') rqAviso('No se pudo compartir', e.message, 'err');
+  } finally { RQ.ocu = ''; rqBotones(); }
+}
+async function rqImg(k){
+  if (rqCel()) return rqCompartir(k);
+  if (RQ.ocu) return; RQ.ocu = k; rqBotones();
+  const png = rqPng(k); png.catch(()=>{});
+  try {
+    await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
+    RQ.ya[k] = {img:true}; rqDicho(k, 'Imagen copiada', 'Pégala en el grupo con Ctrl+V. Después copia el texto.');
+  } catch(e){
+    if (!document.hasFocus()) rqAviso('La imagen no se copió', 'Cambiaste de ventana antes de que terminara. Púlsalo otra vez.', 'err');
+    else try { await guardar(rqCon(rqDe(k, RQ.x).est, ()=>nombreArchivo('png')), await png); rqAviso('Este navegador no deja copiar imágenes', 'Quedó descargada: adjúntala en el grupo.', 'err'); }
+    catch(e2){ rqAviso('No se pudo armar la imagen', e2.message, 'err'); }
+  } finally { RQ.ocu = ''; rqBotones(); }
+}
+async function rqTxt(k){
+  try { await navigator.clipboard.writeText(rqDe(k, RQ.x).txt); RQ.ya[k] = Object.assign(RQ.ya[k]||{}, {txt:true}); rqBotones(); rqAviso('Texto copiado', 'Pégalo como comentario de la imagen.', 'ok'); }
+  catch(e){ rqAviso('No se pudo copiar el texto', 'Selecciónalo debajo de la imagen y cópialo con Ctrl+C.', 'err'); }
+}
+function rqVer(k){
+  $('rqMTit').textContent = `${RQ_N[k]}: ${rqDe(k, RQ.x).per}`; RQ.foco = document.activeElement;
+  $('rqMV').replaceChildren(rqHoja(k).cloneNode(true)); $('rqModal').classList.remove('hidden'); rqEscala(); $('rqMCerrar').focus();
+}
+function rqCerrar(){ if ($('rqModal').classList.contains('hidden')) return; $('rqModal').classList.add('hidden'); $('rqMV').replaceChildren(); if (RQ.foco) RQ.foco.focus(); }
+function rqMover(d){ const n = rqMas(RQ.x, d); RQ.auto = rqIgual(n, rqToca()); RQ.x = n; rqPintar(); }
+// la pestaña que se ve: la última que eligió el usuario; «Consultas» cuando Inicio o el correo abren un reporte concreto
+function rqTab(t){
+  if (t){ RQ.tab = RQ.usr = t; RQ.una = false; } else RQ.tab = RQ.una ? 'consultas' : RQ.usr || 'enviar';
+  $('repApp').dataset.rq = RQ.tab; document.querySelectorAll('[data-rqt]').forEach(b=>b.setAttribute('aria-selected', b.dataset.rqt===RQ.tab));
+  if (t) render(); if (RQ.tab==='enviar') rqFresco();
+}
+function rqInit(){
+  S.rqListo = true;
+  document.querySelectorAll('[data-rqt]').forEach(b=>b.addEventListener('click', ()=>rqTab(b.dataset.rqt)));
+  $('rqPrev').addEventListener('click', ()=>rqMover(-1)); $('rqNext').addEventListener('click', ()=>rqMover(1));
+  $('rqHoy').addEventListener('click', ()=>{ RQ.auto = true; rqPintar(); });
+  $('rqG').addEventListener('click', e=>{ const b = e.target.closest('[data-rqb]'); if (!b) return; ({img:rqImg, txt:rqTxt, ver:rqVer})[b.dataset.rqb](b.closest('[data-rqk]').dataset.rqk); });
+  $('rqMCerrar').addEventListener('click', rqCerrar); $('rqModal').addEventListener('click', e=>{ if (e.target===$('rqModal')) rqCerrar(); });
+  document.addEventListener('keydown', e=>{ if (e.key==='Escape') rqCerrar(); });
+  window.addEventListener('resize', rqEscala);
+  // con la pestaña abierta se trae la base cada 5 minutos y se pasa solo al turno que toca
+  setInterval(()=>{
+    if (document.hidden || location.hash!=='#reportes' || RQ.tab!=='enviar' || RQ.ocu) return;
+    if (RQ.auto && RQ.x && !rqIgual(RQ.x, rqToca())) rqPintar();
+    if (regListo() && SHELL.sync && Date.now()-SHELL.sync > 5*60e3) regRefrescar();
+  }, 30000);
+  if (location.hash==='#reportes'){ rqTab(); render(); }
+}
+
 try { colaInit(); } catch(e){ console.error(e); }
 try { regInit(); } catch(e){ console.error(e); }
 try { camInit(); } catch(e){ console.error(e); }
@@ -6017,6 +6350,8 @@ try { diaInit(); } catch(e){ console.error(e); }
 try { pptInit(); } catch(e){ console.error(e); }
 try { logInit(); } catch(e){ console.error(e); }
 try { sesionInit(); } catch(e){ console.error(e); }
+try { camTabsInit(); } catch(e){ console.error(e); }
+try { rqInit(); } catch(e){ console.error(e); }
 setTimeout(colaEnviar, 1500);
 
 async function descargarMatriz(){
